@@ -193,6 +193,9 @@
     --c3-color-glass-field: var(--c3-color-surface-input);
     --c3-color-glass-control: var(--c3-color-surface-control);
     --c3-color-glass-active: var(--c3-color-accent-subtle);
+    --c3-color-glass-line: var(--c3-color-border-subtle);
+    --c3-color-glass-edge: var(--c3-color-border-subtle);
+    --c3-color-glass-edge-low: var(--c3-color-border-subtle);
     --c3-glass-blur: 0px;
   }
 }
@@ -203,6 +206,9 @@
     --c3-color-glass-field: var(--c3-color-surface-input);
     --c3-color-glass-control: var(--c3-color-surface-control);
     --c3-color-glass-active: var(--c3-color-accent-subtle);
+    --c3-color-glass-line: var(--c3-color-border-subtle);
+    --c3-color-glass-edge: var(--c3-color-border-subtle);
+    --c3-color-glass-edge-low: var(--c3-color-border-subtle);
     --c3-glass-blur: 0px;
   }
 }

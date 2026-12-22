@@ -28,7 +28,7 @@ Symbol-Buttons sind so breit wie hoch, mit 16 px Symbol. Radius `control`, also 
 | Gedrückt | `accent.pressed`, Skalierung `scale.press` | `surface.controlPressed`, `scale.press` | wie Hover, `scale.press` |
 | Fokus | 2 px Ring `border.focus`, 2 px Abstand | gleich | gleich |
 | Deaktiviert | `surface.disabled`, Text `text.disabled` | gleich | gleich |
-| Laden | Spinner links, Text wird zur Verlaufsform (`Wird gespeichert`), gesperrt | gleich | gleich |
+| Laden | Spinner links, Text wird zur Verlaufsform (`Wird gespeichert`), gesperrt, die Farbe bleibt | gleich | gleich |
 
 Der destruktive Button wird beim Hover dunkler statt heller, damit der weiße Text lesbar bleibt.
 
@@ -36,7 +36,7 @@ Der destruktive Button wird beim Hover dunkler statt heller, damit der weiße Te
 
 - Beschriftung nennt die Geste: `Zum Löschen halten`.
 - Funktioniert mit Maus, Finger, Enter und Leertaste. Loslassen vor dem Ende bricht ab.
-- Ein kurzer Klick öffnet den Bestätigungsdialog. So bleibt die Aktion erreichbar, wenn jemand nicht halten kann.
+- Ein kurzer Klick unter 350 ms öffnet den Bestätigungsdialog. So bleibt die Aktion erreichbar, wenn jemand nicht halten kann.
 - Danach zeigt ein Toast das Ergebnis.
 
 ## Button wird Fortschritt

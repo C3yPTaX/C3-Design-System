@@ -72,7 +72,7 @@ Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing, System.Core
 [C3Ui.Theme]::Load($C3)
 ```
 
-[`examples/winforms-demo.ps1`](examples/winforms-demo.ps1) zeigt jeden Baustein im Einsatz.
+[`examples/winforms-demo.ps1`](examples/winforms-demo.ps1) zeigt jeden Baustein im Einsatz. In einem C#-Projekt wird die Datei mitkompiliert, `Theme.Load` bekommt dann ein verschachteltes Dictionary mit denselben Schlüsseln wie `$C3`. Die Datei lässt sich mit .NET Framework 4.8 und mit .NET 10 übersetzen.
 
 ### In anderen Technologien
 

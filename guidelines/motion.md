@@ -7,8 +7,8 @@ Ausprobieren: [`examples/preview.html`](../examples/preview.html), Seite Bewegun
 ## Prinzipien
 
 1. **Funktion vor Wirkung.** Jede Animation beantwortet eine Frage: Woher kommt das? Was hat sich geändert? Hat mein Klick funktioniert?
-2. **Kurz.** 120 bis 320 ms. Häufige Aktionen reagieren sofort, nur ihre Rückmeldung ist animiert.
-3. **Fließend.** Formen gehen ineinander über, statt ausgetauscht zu werden. Schneller Start, langes weiches Auslaufen. Linear nur für Fortschritt und Drehung.
+2. **Kurz.** 80 bis 320 ms. Häufige Aktionen reagieren sofort, nur ihre Rückmeldung ist animiert.
+3. **Fließend.** Formen gehen ineinander über, statt ausgetauscht zu werden. Schneller Start, langes weiches Auslaufen. Linear nur für Haltezeit und Drehung.
 4. **Klein.** Wege von 2 bis 8 px. Skalierung höchstens von 0,97 auf 1, nur Menüs wachsen von 0,9 aus ihrem Auslöser.
 5. **Leise.** Kein Bounce, kein Überschwingen, kein Pulsieren, kein dauerhaftes Leuchten.
 6. **Sparsam.** Es bewegt sich immer nur das, womit gerade interagiert wird.
@@ -20,8 +20,8 @@ Ausprobieren: [`examples/preview.html`](../examples/preview.html), Seite Bewegun
 | --- | --- | --- |
 | `motion.duration.instant` | 80 ms | Drücken |
 | `motion.duration.fast` | 120 ms | Hover, Fokus, Checkbox, alles Schließende |
-| `motion.duration.normal` | 180 ms | Tabs, Dropdowns, Schalter, Statuswechsel |
-| `motion.duration.slow` | 250 ms | Dialoge, aufklappende Bereiche, Toasts |
+| `motion.duration.normal` | 180 ms | Tabs, Schalter, Statuswechsel |
+| `motion.duration.slow` | 250 ms | Dialoge, Menüs, Dropdowns, aufklappende Bereiche, Toasts |
 | `motion.duration.glide` | 320 ms | Fließende Formwechsel. Längste erlaubte Dauer für Übergänge |
 | `motion.duration.stagger` | 40 ms | Versatz zwischen Elementen, höchstens sechs Stufen |
 | `motion.duration.hold` | 1200 ms | Haltezeit beim Bestätigen durch Halten |
@@ -31,7 +31,7 @@ Ausprobieren: [`examples/preview.html`](../examples/preview.html), Seite Bewegun
 | `motion.easing.enter` | `0.16, 1, 0.3, 1` | Erscheinen: schneller Start, langes weiches Auslaufen |
 | `motion.easing.exit` | `0.4, 0, 1, 1` | Verschwinden: beschleunigt hinaus |
 | `motion.easing.liquid` | `0.32, 0.72, 0, 1` | Fließende Formwechsel, ohne Überschwingen |
-| `motion.easing.linear` | `0, 0, 1, 1` | Fortschritt, Drehung, Halten |
+| `motion.easing.linear` | `0, 0, 1, 1` | Drehung, Halten |
 | `motion.distance.lift` | 2 px | Karte beim Hover |
 | `motion.distance.shift` | 4 px | Menü, Panelwechsel |
 | `motion.distance.enter` | 8 px | Dialog, Toast. Größter erlaubter Weg |
@@ -49,7 +49,7 @@ Umgesetzt für das Web in [`examples/c3-ui.css`](../examples/c3-ui.css) und [`ex
 | Interaktion | Ablauf | Einsatz |
 | --- | --- | --- |
 | **Schalter** | Beim Drücken wird der Knopf breiter. Unterwegs streckt er sich und wird flacher, am Ziel ist er wieder rund. Vorderkante `normal`, Hinterkante `glide` | Jeder Schalter |
-| **Halten zum Bestätigen** | Die rote Füllung läuft in `hold` linear durch. Loslassen holt sie in `normal` zurück. Ein kurzer Klick öffnet den Bestätigungsdialog | Endgültiges Löschen, das öfter vorkommt |
+| **Halten zum Bestätigen** | Die rote Füllung läuft in `hold` linear durch. Loslassen holt sie in `normal` zurück und bricht ab. Nur ein kurzer Klick öffnet den Bestätigungsdialog | Endgültiges Löschen, das öfter vorkommt |
 | **Gleitende Tabs** | Die Markierung gleitet zum neuen Tab und streckt sich dabei. Vorderkante `normal`, Hinterkante `glide`, beide `liquid` | Tabs, segmentierte Auswahl, Navigation |
 | **Skeleton-Übergabe** | Skeleton und Inhalt liegen übereinander. Zeile für Zeile wird das eine unscharf und das andere scharf, `slow` mit `stagger` | Listen und Karten, die nachladen |
 | **Button wird Fortschritt** | Die Fläche sinkt in `glide` zum Balken zusammen, darüber steht der Prozentwert. Am Ende wird sie wieder zum Button mit Ergebnis | Aktionen mit bekannter Dauer über 1 Sekunde |
@@ -62,7 +62,7 @@ Umgesetzt für das Web in [`examples/c3-ui.css`](../examples/c3-ui.css) und [`ex
 | --- | --- | --- |
 | Button | Hintergrund und Rahmen wechseln die Farbe | `fast`, `standard` |
 | Button gedrückt | Skalierung auf `scale.press` | `instant` |
-| Karte, interaktiv | Hebt sich 2 px, leichter Schatten | `normal`, `enter` |
+| Karte, interaktiv | Hebt sich 2 px, Schatten `md` | `normal`, `enter` |
 | Seitenwechsel | Karten blenden nacheinander ein und rücken 8 px hoch | `glide`, `enter`, Versatz `stagger` |
 | Karte | Lichtpunkt unter dem Mauszeiger blendet ein | `slow`, `standard` |
 | Eingabefeld | Rahmenfarbe beim Hover und Fokus | `fast` |

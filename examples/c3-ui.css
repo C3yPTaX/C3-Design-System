@@ -325,12 +325,57 @@ p { text-wrap: pretty; }
 .c3-input:hover { border-color: var(--c3-color-text-muted); }
 .c3-input:focus { --ring: 1px; outline: 0; border-width: 2px; border-color: var(--c3-color-accent-default); }
 .c3-input[aria-invalid="true"] { border-color: var(--c3-color-status-danger); }
+/* Nur lesen: ohne Rahmen, der Text bleibt markierbar */
+.c3-input[readonly] { border-color: transparent; }
 .c3-input:disabled {
   background: var(--c3-color-surface-disabled);
   border-color: var(--c3-color-border-subtle);
   color: var(--c3-color-text-disabled);
   cursor: not-allowed;
 }
+
+/* Zahlenfeld mit Minus und Plus */
+.c3-number { position: relative; display: block; }
+.c3-number > .c3-input { padding-right: 60px; appearance: textfield; -moz-appearance: textfield; font-variant-numeric: tabular-nums; }
+.c3-number > .c3-input::-webkit-inner-spin-button, .c3-number > .c3-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.c3-number__btn {
+  position: absolute; top: 50%; right: 4px; translate: 0 -50%;
+  display: grid; place-items: center; width: 24px; height: 24px; padding: 0;
+  border: 0; border-radius: var(--c3-radius-xs); background: none; color: var(--c3-color-text-muted); cursor: pointer;
+  transition: background-color var(--c3-motion-duration-fast) var(--c3-motion-easing-standard), color var(--c3-motion-duration-fast) var(--c3-motion-easing-standard);
+}
+.c3-number__btn[data-step="-1"] { right: 28px; }
+.c3-number__btn .c3-icon { width: 12px; height: 12px; }
+.c3-number__btn:hover { background: var(--c3-color-glass-line); color: var(--c3-color-text-primary); }
+.c3-number__btn:focus-visible { outline: 2px solid var(--c3-color-border-focus); outline-offset: 0; }
+.c3-number__btn:disabled { background: none; color: var(--c3-color-text-disabled); cursor: default; }
+
+/* Regler: Die zwei Farben der Spur sind der gefüllte und der offene Teil, kein Verlauf */
+.c3-range { --fill: 50%; -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 24px; margin: 0; background: none; cursor: pointer; }
+.c3-range::-webkit-slider-runnable-track {
+  height: 4px; border-radius: var(--c3-radius-full);
+  background: linear-gradient(to right, var(--c3-color-accent-default) var(--fill), var(--c3-color-surface-control-hover) var(--fill));
+}
+.c3-range::-moz-range-track { height: 4px; border-radius: var(--c3-radius-full); background: var(--c3-color-surface-control-hover); }
+.c3-range::-moz-range-progress { height: 4px; border-radius: var(--c3-radius-full); background: var(--c3-color-accent-default); }
+.c3-range::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px;
+  border: 0; border-radius: 50%; background: var(--c3-color-text-primary);
+  transition: scale var(--c3-motion-duration-fast) var(--c3-motion-easing-standard);
+}
+.c3-range::-moz-range-thumb {
+  width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--c3-color-text-primary);
+  transition: scale var(--c3-motion-duration-fast) var(--c3-motion-easing-standard);
+}
+.c3-range:hover::-webkit-slider-thumb, .c3-range:active::-webkit-slider-thumb { scale: 1.143; }
+.c3-range:hover::-moz-range-thumb, .c3-range:active::-moz-range-thumb { scale: 1.143; }
+.c3-range:focus { outline: 0; }
+.c3-range:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--c3-color-border-focus); outline-offset: 2px; }
+.c3-range:focus-visible::-moz-range-thumb { outline: 2px solid var(--c3-color-border-focus); outline-offset: 2px; }
+.c3-range:disabled { cursor: not-allowed; }
+.c3-range:disabled::-webkit-slider-thumb { background: var(--c3-color-text-disabled); }
+.c3-range__head { display: flex; justify-content: space-between; align-items: baseline; }
+.c3-range__value { font: var(--c3-typography-label); font-variant-numeric: tabular-nums; }
 
 .c3-input-group { position: relative; }
 .c3-input-group > .c3-icon {
@@ -388,7 +433,7 @@ p { text-wrap: pretty; }
 .c3-check input:checked + .c3-check__box { background: var(--c3-color-accent-default); border-color: var(--c3-color-accent-default); }
 .c3-check input:checked + .c3-check__box svg { stroke-dashoffset: 0; }
 .c3-check input:focus-visible + .c3-check__box { outline: var(--c3-size-focus-ring) solid var(--c3-color-border-focus); outline-offset: 2px; }
-.c3-check:hover .c3-check__box { border-color: var(--c3-color-text-disabled); }
+.c3-check:hover .c3-check__box { border-color: var(--c3-color-text-muted); }
 .c3-check input:checked:hover + .c3-check__box { background: var(--c3-color-accent-hover); }
 .c3-check input:disabled + .c3-check__box { background: var(--c3-color-surface-disabled); border-color: var(--c3-color-border-subtle); }
 .c3-check:has(input:disabled) { color: var(--c3-color-text-disabled); cursor: not-allowed; }
@@ -732,6 +777,8 @@ p { text-wrap: pretty; }
     opacity var(--c3-motion-duration-fast) var(--c3-motion-easing-exit),
     transform var(--c3-motion-duration-fast) var(--c3-motion-easing-exit);
 }
+/* Ohne Transparenz bekommt der Dialog einen deckenden Rahmen */
+@media (prefers-reduced-transparency: reduce) { .c3-dialog { outline: 1px solid var(--c3-color-border-default); outline-offset: -1px; } }
 .c3-overlay.is-open .c3-dialog {
   opacity: 1; transform: none;
   transition:
@@ -832,7 +879,9 @@ p { text-wrap: pretty; }
 [data-c3-profile="desktop"] .c3-switch input:checked + .c3-switch__track::after { --knob-l: 19px; --knob-r: 3px; }
 [data-c3-profile="desktop"] .c3-switch:active input:enabled + .c3-switch__track::after { --knob-r: 16px; }
 [data-c3-profile="desktop"] .c3-switch:active input:enabled:checked + .c3-switch__track::after { --knob-l: 16px; --knob-r: 3px; }
-[data-c3-profile="desktop"] .c3-btn--progress[data-state="running"] .c3-btn__bar { inset: 22px 0 3px; }
+[data-c3-profile="desktop"] .c3-btn--progress[data-state="running"] .c3-btn__bar { inset: 19px 0 3px; }
+[data-c3-profile="desktop"] .c3-list__item { min-height: 40px; }
+[data-c3-profile="desktop"] .c3-sidebar { padding: var(--c3-space-2); }
 [data-c3-profile="desktop"] .c3-btn--progress[data-state="running"] .c3-btn__label { transform: translateY(-6px); }
 
 /* Handy ---------------------------------------------------------------------- */

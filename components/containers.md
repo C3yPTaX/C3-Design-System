@@ -31,7 +31,7 @@ Ein Panel ist ein fester Bereich des Fensters wie Seitenleiste, Eigenschaftenlei
 | Radius | `xl` |
 | Schatten | `lg` |
 | Abdunklung | `bg.overlay` |
-| Kopf | Titel `heading`, optional Untertitel `small`. Schließen-Symbol rechts oben |
+| Kopf | Titel `heading`, optional Untertitel `small`. Schließen-Symbol rechts oben, nicht bei Rückfragen |
 | Inhalt | 20 px oben und unten, `space.card` seitlich, Felder mit Abstand wie im Formular |
 | Fuß | Buttons rechtsbündig mit 8 px Abstand, Hauptaktion ganz rechts |
 

@@ -7,7 +7,7 @@
 | Erfolg | `status.success` | `status.successSubtle` | `status.successBorder` |
 | Warnung | `status.warning` | `status.warningSubtle` | `status.warningBorder` |
 | Fehler | `status.danger` | `status.dangerSubtle` | `status.dangerBorder` |
-| Info | `accent.text` | `status.infoSubtle` | `status.infoBorder` |
+| Info | `accent.text`, Punkt im Badge `status.info` | `status.infoSubtle` | `status.infoBorder` |
 | Neutral | `text.secondary` | `surface.control` | `border.default` |
 
 Status wird immer mit Text oder Symbol gezeigt, nie nur über Farbe.
@@ -32,10 +32,12 @@ Für kurze Rückmeldungen auf eine Aktion, die nicht im Blickfeld liegt.
 | Breite | 360 px |
 | Fläche | `glass.float` mit Lichtkante, Radius `md`, Schatten `md` |
 | Inhalt | Statussymbol, Titel `label`, ein Satz `small`, Schließen-Symbol |
-| Dauer | 5 Sekunden, Fehler bleiben bis zum Schließen |
+| Dauer | 5 Sekunden, Fehler bleiben bis zum Schließen. Am Desktop schließt Escape den neuesten Fehler |
 | Anzahl | Höchstens drei gleichzeitig, der älteste geht zuerst |
 
 Bewegung: erscheint mit 8 px Weg nach oben in `slow` `enter`, geht in `fast` `exit`.
+
+Öffnet sich ein Dialog, machen Toasts mit Ablaufzeit sofort Platz.
 
 Keine Toasts für Fehler, die eine Entscheidung brauchen. Dafür ist ein Dialog oder eine Meldung am Ort des Problems richtig.
 
@@ -50,10 +52,10 @@ Keine Toasts für Fehler, die eine Entscheidung brauchen. Dafür ist ein Dialog 
 | Dauer eines Vorgangs bekannt | Fortschrittsbalken 4 px mit Prozentangabe |
 | Dauer unbekannt | Unbestimmter Balken oder Spinner mit kurzem Text (`Geräte werden gesucht`) |
 
-- Spinner 16 px, 2 px Linie, eine Umdrehung in `spin`, linear.
+- Spinner 16 px, im Button 14 px, 2 px Linie, eine Umdrehung in `spin`, linear.
 - Fortschrittsbalken: Spur `surface.controlHover`, Balken `accent.default`, rund.
 - Skeleton: Flächen in `surface.control`, sanftes Schimmern über `loop`. Zeilen, Symbole und Abstände haben die Maße des Inhalts, damit bei der Übergabe nichts springt. Übergeben wird Zeile für Zeile, siehe [motion.md](../guidelines/motion.md).
-- Bei reduzierter Bewegung schimmert nichts und der unbestimmte Balken steht still.
+- Bei reduzierter Bewegung schimmert nichts und der unbestimmte Balken steht still: volle Breite, halbe Deckkraft.
 
 ## Leerer Zustand
 

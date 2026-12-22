@@ -30,7 +30,8 @@ WINFORMS_FONTS = {"ui": "Segoe UI", "mono": "Consolas"}
 
 # Deckender Ersatz für Glas, wenn Transparenz abgeschaltet oder nicht verfügbar ist
 GLASS_SOLID = {"panel": "surface.card", "float": "surface.popover", "field": "surface.input",
-               "control": "surface.control", "active": "accent.subtle"}
+               "control": "surface.control", "active": "accent.subtle",
+               "line": "border.subtle", "edge": "border.subtle", "edgeLow": "border.subtle"}
 DESKTOP_SEL = '[data-c3-profile="desktop"]'
 
 

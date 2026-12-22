@@ -18,6 +18,7 @@ Regeln:
 - Text linksbündig, Zahlen rechtsbündig mit gleich breiten Ziffern.
 - Status als Badge in einer eigenen Spalte.
 - Zeilenaktionen rechts: höchstens eine sichtbare Aktion als kleiner Button, der Rest im Aktionsmenü. Die Aktionsspalte hat eine feste Breite, damit nichts springt.
+- Jede Spalte ist mindestens so breit wie ihr längster Inhalt. Der übrige Platz verteilt sich nach festen Anteilen.
 - Spaltenköpfe sind kurz und vollständig. Lange Werte in Zellen dürfen umbrechen oder die Tabelle scrollt waagerecht. Beschriftungen werden nicht abgeschnitten.
 - Über der Tabelle eine Werkzeugleiste: Suche links, Filter daneben, seltene Aktionen rechts.
 - Am Desktop scrollt die Tabelle in ihrer Karte, die Kopfzeile bleibt stehen. Die Bildlaufleiste ist 4 px breit und wird unter dem Mauszeiger breiter.

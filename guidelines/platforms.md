@@ -117,6 +117,7 @@ Nur Animationen, die zuverlässig und ohne spürbare Last laufen:
 | Dialog | Im Fenster statt als eigenes Fenster. Abdunklung und Dialog als Bild einblenden, 8 px hoch |
 | Menü, Toast, Tooltip | Eigene Fenster mit Deckkraft pro Pixel (`UpdateLayeredWindow`), 2 bis 8 px Weg. Menüs starten in voller Größe |
 | Skeleton | Zeile für Zeile überblenden, ohne Unschärfe |
+| Fenster einblenden | `Form.Opacity` von 0 auf 1 in `slow` |
 | Weiches Scrollen | Nur in eigengezeichneten Listen, `slow` mit `enter` |
 
 | Nicht erlaubt | Warum |
@@ -126,7 +127,7 @@ Nur Animationen, die zuverlässig und ohne spürbare Last laufen:
 | Menüs skalieren, Suche aufklappen, Lichtpunkt | Nur im Profil Web |
 | Ein Timer pro Animation, `System.Windows.Forms.Timer` als Takt | Ruckelt, weil er nur alle 15 ms und ungleichmäßig auslöst |
 
-Muster: Ein gemeinsamer Takt für alle Animationen. Ein Hintergrundthread wartet mit `DwmFlush` auf das nächste Bild des Monitors und stößt dann genau einen Schritt im Fenster an. Nach jedem Schritt bleibt mindestens halb so viel Zeit frei, wie er gekostet hat, sonst kommen Eingaben nicht mehr durch. Ohne laufende Animation steht der Takt still. Fertig umgesetzt in `C3Ui.Motion`. Fortschritt `t` von 0 bis 1 aus der verstrichenen Zeit, dann Kurve anwenden:
+Muster: Ein gemeinsamer Takt für alle Animationen. Ein Hintergrundthread wartet mit `DwmFlush` auf das nächste Bild des Monitors und stößt dann genau einen Schritt im Fenster an. Nach jedem Schritt bleibt mindestens halb so viel Zeit frei, wie er gekostet hat, sonst kommen Eingaben nicht mehr durch. Ohne laufende Animation steht der Takt still. Fertig umgesetzt in `C3Ui.Motion`. Ereignisse am Ende einer Animation werden erst nach dem Schritt ausgelöst (`Motion.Post`). Öffnet der Empfänger einen Dialog, stünde der Takt sonst still. Fortschritt `t` von 0 bis 1 aus der verstrichenen Zeit, dann Kurve anwenden:
 
 ```csharp
 // Kubische Bézierkurve wie in CSS. p = Tokenwerte, z. B. motion.easing.standard

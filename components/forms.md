@@ -37,7 +37,7 @@ Validierung erst beim Verlassen des Feldes oder beim Absenden, nicht bei jedem T
 
 ## Suche
 
-- Am Desktop ein rundes Feld, etwa 200 px breit, immer offen.
+- Am Desktop ein rundes Feld, 200 bis 240 px breit, immer offen.
 - Im Web in Werkzeugleisten ein runder Symbol-Button (40 px), der beim Fokus auf 240 px aufgeht. Mit Inhalt bleibt sie offen, leer geht sie beim Verlassen zu.
 - Es ist immer ein echtes Eingabefeld mit Bezeichnung, auch geschlossen. Tab öffnet es.
 - Escape leert zuerst, dann schließt es.
@@ -58,7 +58,7 @@ Validierung erst beim Verlassen des Feldes oder beim Absenden, nicht bei jedem T
 | --- | --- |
 | Größe | Web 20 x 20 px, Desktop 18 x 18 px |
 | Radius | `xs`, Radio rund |
-| Rahmen | `border.control` |
+| Rahmen | `border.control`, beim Hover `text.muted` |
 | Aktiv | Fläche `accent.default`, Haken in `text.onAccent` |
 | Abstand zur Beschriftung | 8 px |
 
@@ -80,7 +80,7 @@ Die Beschriftung ist klickbar. Der Haken zeichnet sich in `fast` mit `enter`. Ch
 ## Regler
 
 - Für Werte, die man nach Gefühl einstellt. Zählt der genaue Wert, ist ein Zahlenfeld richtig.
-- Spur 4 px in `surface.controlHover`, gefüllter Teil `accent.default`, Knopf 14 px in `text.primary`, beim Hover 16 px.
+- Spur 4 px in `surface.controlHover`, gefüllter Teil `accent.default`, Knopf 14 px in `text.primary`, unter dem Mauszeiger 16 px.
 - Der aktuelle Wert steht rechts über dem Regler in `label`.
 - Ein Klick auf die Spur lässt den Knopf in `normal` mit `liquid` hingleiten. Beim Ziehen folgt er sofort.
 

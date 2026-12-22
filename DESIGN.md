@@ -113,7 +113,7 @@ Regeln:
 - Lichtverläufe laufen über viele Stufen aus und tragen ein feines Rauschen, damit keine Streifen oder Ränder entstehen. Fertig umgesetzt in `c3-lights`.
 - Zusammengehörige Werte stehen in einer Karte mit Trennlinien, nicht in einer Reihe gleicher Karten.
 - Glas liegt nicht auf Glas. In einer Karte gliedern Linien in `glass.line` und vertiefte Flächen in `glass.field`. Nur Schwebendes wie Menüs und Dialoge darf darüber.
-- Ohne Transparenz (Systemeinstellung, alte Browser) treten die deckenden Farben aus `surface` an die Stelle. `c3.css` erledigt das selbst, WinForms liest die Einstellung beim Start.
+- Ohne Transparenz (Systemeinstellung, alte Browser) treten die deckenden Farben aus `surface` an die Stelle. Kanten und Linien werden dann `border.subtle`, der Dialog bekommt einen Rahmen in `border.default`. `c3.css` erledigt das selbst, WinForms liest die Einstellung beim Start und lässt zusätzlich die Lichtfelder weg.
 
 ## 4. Typografie
 
@@ -126,8 +126,8 @@ Systemschriften statt Webfonts: Segoe UI unter Windows, SF Pro unter macOS. Für
 | `heading` | 16 px | 16 px | Semibold | Karten- und Dialogtitel, Kennzahlen am Desktop |
 | `label` | 13 px | 13 px | Semibold | Feldbeschriftungen, Buttons, Tabs |
 | `body` | 14 px | 13 px | Regular | Fließtext, Tabellen, Eingaben |
-| `small` | 13 px | 12 px | Regular | Hilfetexte, Metadaten |
-| `caption` | 12 px | 12 px | Regular | Zeitstempel, Badges, Spaltenköpfe |
+| `small` | 13 px | 12 px | Regular | Hilfetexte, Metadaten, Badges |
+| `caption` | 12 px | 12 px | Regular | Zeitstempel, Spaltenköpfe |
 | `code` | 13 px | 13 px | Regular, Monospace | Pfade, Werte |
 
 Regeln:
@@ -170,14 +170,14 @@ Ausrichtung: Beschriftungen stehen über den Feldern und sind linksbündig. Akti
 | Radius | Wert | Für |
 | --- | --- | --- |
 | `xs` | 4 px | Checkbox, Tooltip |
-| `sm` | 8 px | Eingabefelder, Navigations- und Menüeinträge, ausgewählte Zeilen |
-| `md` | 12 px | Menüs, Toasts, Hinweisboxen |
+| `sm` | 8 px | Eingabefelder, Hinweisboxen, Navigations- und Menüeinträge, ausgewählte Zeilen |
+| `md` | 12 px | Menüs, Toasts |
 | `lg` | 16 px | Karten, Seitenleiste |
 | `xl` | 20 px | Dialoge |
 | `control` | rund | Buttons, Tabs, Suche |
 | `full` | rund | Schalter, Radio, Fortschritt, Statuspunkte |
 
-Radien sind konzentrisch: Der innere Radius ist der äußere minus Abstand. Ein Menü mit 12 px und 4 px Innenabstand hat Einträge mit 8 px, ebenso eine Seitenleiste mit 16 px und 8 px Innenabstand.
+Radien sind konzentrisch: Der innere Radius ist der äußere minus Abstand. Ein Menü mit 12 px und 4 px Innenabstand hat Einträge mit 8 px, ebenso die Seitenleiste am Desktop mit 16 px und 8 px Innenabstand.
 
 Text steht optisch mittig: Die Mitte der Großbuchstaben liegt auf der Mitte von Button, Zeile und Symbol, nicht die Mitte der Zeilenhöhe.
 
@@ -191,8 +191,8 @@ Bewegung erklärt, was passiert: Etwas erscheint, wechselt oder reagiert. Sie so
 | --- | --- | --- |
 | `instant` | 80 ms | Drücken |
 | `fast` | 120 ms | Hover, Fokus, Checkbox, Schließen |
-| `normal` | 180 ms | Tabs, Dropdowns, Statuswechsel |
-| `slow` | 250 ms | Dialoge, aufklappende Bereiche, Toasts |
+| `normal` | 180 ms | Tabs, Schalter, Statuswechsel |
+| `slow` | 250 ms | Dialoge, Menüs, Dropdowns, aufklappende Bereiche, Toasts |
 | `glide` | 320 ms | Fließende Formwechsel: gleitende Markierungen, Suche, Button zu Fortschritt |
 
 Bewegungswege sind klein: 2 px Anheben, 4 px Verschieben, höchstens 8 px. Was seine Form ändert, fließt mit `liquid`: Die vordere Kante geht vor, die hintere zieht nach. Nichts schwingt über. Elemente erscheinen mit `enter` (schneller Start, weiches Abbremsen) und verschwinden schneller mit `exit`. Reduzierte Bewegung entfernt Wege und Skalierung, Farbwechsel bleiben.
@@ -208,7 +208,7 @@ Jedes interaktive Element hat diese Zustände, in dieser Reihenfolge der Wichtig
 | Normal | Ruhig, ohne Akzent |
 | Hover | Fläche eine Stufe heller oder Rahmen kräftiger, 120 ms |
 | Gedrückt | Fläche dunkler, Button minimal kleiner (`scale.press`), 80 ms |
-| Fokus (Tastatur) | 2 px Ring in `accent.hover` mit 2 px Abstand. Nie entfernen |
+| Fokus (Tastatur) | 2 px Ring in `border.focus` mit 2 px Abstand. Nie entfernen. Eingabefelder zeigen den Fokus über ihren Rahmen, siehe [forms.md](components/forms.md) |
 | Ausgewählt | Hintergrund `glass.active`, Text oder Symbol in `accent.text` |
 | Deaktiviert | Fläche `surface.disabled`, Text `text.disabled`, keine Hover-Reaktion |
 | Fehler | Rahmen und Meldung in `status.danger`, Meldung direkt unter dem Feld |
@@ -223,7 +223,7 @@ Texte sind Teil des Designs. Kurz, natürlich, vollständig lesbar. Keine Gedank
 - Kontraste wie unter Farbe beschrieben, automatisch geprüft.
 - Alles ist per Tastatur bedienbar, die Reihenfolge folgt dem Layout.
 - Fokus ist immer sichtbar.
-- Klickflächen mindestens 32 px hoch, im Profil Desktop 28 px, in Touch-Oberflächen 44 px.
+- Buttons, Felder und Zeilen sind mindestens 32 px hoch, im Profil Desktop 28 px, in Touch-Oberflächen 44 px. Schalter, Checkboxen und Segmente sind kleiner, dafür ist ihre Beschriftung mit klickbar.
 - Symbole ohne Text haben einen Tooltip und eine zugängliche Bezeichnung.
 - Systemeinstellungen für reduzierte Bewegung und reduzierte Transparenz werden respektiert.
 - Was Halten verlangt, geht auch mit einem Klick und einer Rückfrage.

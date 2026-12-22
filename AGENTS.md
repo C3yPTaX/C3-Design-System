@@ -18,15 +18,15 @@ Im Zweifel zeigt [examples/preview.html](examples/preview.html), wie das Ergebni
 ### Pflicht
 
 - Zuerst das Profil wählen: **Web** für alles im Browser, **Desktop** für jedes Programm in einem Windows-Fenster. Unterschiede in [DESIGN.md](DESIGN.md), Abschnitt Web und Desktop. Nie mischen.
-- Werte ausschließlich aus den Tokens übernehmen. Keine eigenen Farben, Abstände, Radien oder Dauern erfinden. Fehlt ein Wert, den nächstliegenden Token nehmen und das im Ergebnis erwähnen.
+- Werte ausschließlich aus den Tokens übernehmen. Keine eigenen Farben, Abstände, Radien oder Dauern erfinden. Maße einzelner Bausteine ohne eigenes Token stehen in `components/` und gelten genauso. Fehlt ein Wert, den nächstliegenden Token nehmen und das im Ergebnis erwähnen.
 - Token-Dateien ins Zielprojekt kopieren (Web: `c3.css`. Desktop: `c3-theme.ps1` für PowerShell, `tokens-desktop.json` für alles andere) statt Hex-Werte im Code zu verstreuen.
-- Glas nach [DESIGN.md](DESIGN.md): `bg.canvas` mit einmal `color.light` als Fenster, `glass.panel` für Karten, `glass.float` für Schwebendes, `glass.field` für Eingaben. Gilt für beide Profile. Nur bei abgeschalteter Transparenz die deckenden `surface`-Farben.
+- Glas nach [DESIGN.md](DESIGN.md): `bg.canvas` mit einmal `color.light` als Fenster, `glass.panel` für Karten, `glass.float` für Schwebendes (am Desktop `surface.popover`), `glass.field` für Eingaben. Gilt für beide Profile. Nur bei abgeschalteter Transparenz die deckenden `surface`-Farben.
 - Radien konzentrisch, Buttons, Tabs und Suche mit `radius.control`.
 - Für Schalter, Tabs, Menüs, Suche, Skeleton, Fortschritt und Löschen die sieben Interaktionen aus [guidelines/motion.md](guidelines/motion.md) nutzen. Am Desktop nur die in [guidelines/platforms.md](guidelines/platforms.md) erlaubten. Im Web `examples/c3-ui.css` und `examples/c3-ui.js` übernehmen, für Windows-Programme `examples/c3-winforms.cs`, statt neu bauen.
 - Cyan (`accent.default`) nur für die eine Hauptaktion pro Bereich, für Fokus, Auswahl und aktive Navigation.
 - Grün nur als Status (Erfolg, verbunden), nie als Dekoration.
 - Jeder interaktive Zustand ist definiert: Hover, gedrückt, Fokus, deaktiviert, Laden, Fehler.
-- Sichtbarer Tastaturfokus mit 2 px Ring in `border.focus`.
+- Sichtbarer Tastaturfokus mit 2 px Ring in `border.focus`. Eingabefelder zeigen ihn über ihren Rahmen.
 - Status immer mit Text oder Symbol, nie nur mit Farbe.
 - Animationen nur mit den Motion-Tokens, 80 bis 320 ms, kleine Wege. Reduzierte Bewegung respektieren.
 - Programmicon für EXE, Fenster und Taskleiste: das eigene Produkt-Icon nach [guidelines/branding.md](guidelines/branding.md), erzeugt mit `scripts/build-product-icon.py`. Hat das Produkt noch keins, `assets/icon/c3yptax.ico`.
@@ -39,7 +39,7 @@ Im Zweifel zeigt [examples/preview.html](examples/preview.html), wie das Ergebni
 - Wallpaper oder Logos als Hintergrund hinter Formularen, Tabellen oder Text.
 - Farbverläufe auf Flächen und Buttons. Ausnahmen sind die ruhenden Lichtfelder, und der Lichtpunkt aus den Tokens.
 - Reihen gleich aussehender Karten für einzelne Werte, farbige Symbolkreise, getönte Flächen nur zur Dekoration.
-- Glas auf Glas, außer bei Menüs, Toasts und Dialogen.
+- Glas auf Glas, außer bei Menüs und Toasts.
 - Bounce, Überschwingen, große Zooms, Animationen über 320 ms (Ausnahmen: Ladeschleifen, Haltezeit, Ausklingen neuer Tabellenzeilen).
 - Animationsbibliotheken für einfache Übergänge.
 - Eigenes Ordnersymbol für den Ordner `App` oder andere Ordner, keine `desktop.ini`.

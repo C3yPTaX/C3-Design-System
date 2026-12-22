@@ -16,7 +16,7 @@
 
 Die Seitenleiste schwebt als Glasfläche mit `space.page` Abstand zum Rand. Im Web entfällt die Titelleiste, am Desktop bleibt es die native. Bei abgeschalteter Transparenz bleibt die Form gleich, nur die Fläche wird deckend.
 
-Unter 760 px Breite wird aus der Seitenleiste eine schwebende untere Leiste mit höchstens fünf Einträgen, Symbol über Beschriftung, 52 px hoch.
+Unter 760 px Breite wird aus der Seitenleiste eine schwebende untere Leiste, Symbol über Beschriftung, 52 px hoch. Am besten höchstens fünf Einträge. Sind es mehr, zeigt nur der aktive seinen Namen.
 
 Kleine Werkzeuge mit wenigen Funktionen brauchen keine Seitenleiste. Dann gliedern Tabs unter dem Seitentitel.
 
@@ -27,7 +27,7 @@ Kleine Werkzeuge mit wenigen Funktionen brauchen keine Seitenleiste. Dann gliede
 | Breite | Web 232 px, Desktop 200 px |
 | Fläche | `glass.panel` mit Lichtkante und Radius `lg`, ohne Glas `surface.card` |
 | Innenabstand | Web 12 px, Desktop 8 px |
-| Eintrag | Web 40 px, Desktop 32 px hoch, Radius `sm`, Symbol 16 px plus Text `body` |
+| Eintrag | Web 40 px, Desktop 32 px hoch, 2 px Abstand, Radius `sm`, Symbol 16 px plus Text `body` |
 | Abschnittstitel | `caption`, `text.muted`, normale Schreibweise |
 | Normal | Text `text.secondary`, Symbol `text.muted` |
 | Hover | Fläche `glass.line`, Text `text.primary` |
@@ -52,7 +52,7 @@ Höchstens sieben Einträge pro Abschnitt. Einstellungen und Hilfe stehen unten.
 
 - Tabs wechseln Ansichten desselben Inhalts. Sie lösen keine Aktionen aus.
 - Die Markierung gleitet zum neuen Tab, die vordere Kante geht vor, die hintere zieht nach. Der neue Inhalt blendet ein und rückt 4 px hoch (`normal`).
-- Tastatur: Pfeiltasten links und rechts wechseln den Tab.
+- Tastatur: Pfeiltasten links und rechts wechseln den Tab, am Ende geht es vorne weiter.
 - Höchstens sechs Tabs. Beschriftungen ein Wort, höchstens zwei.
 
 ## Menüs

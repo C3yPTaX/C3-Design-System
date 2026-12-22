@@ -136,7 +136,7 @@
   .win .table-wrap { padding: var(--c3-space-1); }
   .setting { display: flex; align-items: center; justify-content: space-between; gap: var(--c3-space-3); min-height: 48px; padding: var(--c3-space-2) 0; border-top: 1px solid var(--c3-color-glass-line); }
   .setting:last-child { min-height: 40px; padding-bottom: 0; }
-  .setting .c3-input { width: 84px; }
+  .setting .c3-number { width: 108px; }
   .setting .c3-select { width: 140px; }
   .compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--c3-space-4); }
   .compare__side { padding: var(--c3-space-card); border-radius: var(--c3-radius-lg); background: var(--c3-color-glass-panel); box-shadow: inset 0 0 0 1px var(--c3-color-glass-edge-low), inset 0 1px 0 var(--c3-color-glass-edge); display: grid; gap: var(--c3-space-4); align-content: start; }
@@ -179,6 +179,7 @@
     <symbol id="i-image" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="m2.5 11 3.5-3.5 3 3 2-2 2.5 2.5"/></g></symbol>
     <symbol id="i-settings" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2.25"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></g></symbol>
     <symbol id="i-search" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></g></symbol>
+    <symbol id="i-minus" viewBox="0 0 16 16"><path d="M3 8h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
     <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-check" viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -330,7 +331,7 @@
                   <div class="c3-card__header"><div class="card-title">Standardprofil</div><button class="c3-btn c3-btn--ghost c3-btn--sm">Umbenennen</button></div>
                   <div class="setting"><div><div>Beim Start laden</div><div class="c3-caption">Aktiv nach jedem Neustart</div></div><label class="c3-switch"><input type="checkbox" role="switch" aria-label="Beim Start laden" checked><span class="c3-switch__track"></span></label></div>
                   <div class="setting"><div><div>Automatisch sichern</div><div class="c3-caption">Nach jeder Änderung</div></div><label class="c3-switch"><input type="checkbox" role="switch" aria-label="Automatisch sichern"><span class="c3-switch__track"></span></label></div>
-                  <div class="setting"><div><label for="deskSens">Empfindlichkeit</label><div class="c3-caption">1 bis 100</div></div><input class="c3-input" id="deskSens" type="number" min="1" max="100" value="50"></div>
+                  <div class="setting"><div><label for="deskSens">Empfindlichkeit</label><div class="c3-caption">1 bis 100</div></div><span class="c3-number"><input class="c3-input" id="deskSens" type="number" min="1" max="100" value="50"><button type="button" class="c3-number__btn" data-step="-1" aria-label="Weniger" tabindex="-1"><svg class="c3-icon"><use href="#i-minus"/></svg></button><button type="button" class="c3-number__btn" data-step="1" aria-label="Mehr" tabindex="-1"><svg class="c3-icon"><use href="#i-plus"/></svg></button></span></div>
                 </div>
               </div>
             </div>
@@ -453,10 +454,11 @@
             <label class="c3-field"><span class="c3-label">Speicherort</span><input class="c3-input" placeholder="Ordner auswählen"><span class="c3-field__hint">Leer lassen für den Standardordner</span></label>
             <label class="c3-field"><span class="c3-label">Port</span><input class="c3-input" value="COM99" aria-invalid="true"><span class="c3-field__error"><svg class="c3-icon"><use href="#i-error"/></svg>Dieser Port ist nicht verfügbar.</span></label>
             <label class="c3-field"><span class="c3-label">Seriennummer</span><input class="c3-input" value="Wird automatisch erkannt" disabled></label>
+            <label class="c3-field"><span class="c3-label">Firmware</span><input class="c3-input" value="2.4.1" readonly></label>
           </div>
 
           <div class="c3-card stack">
-            <div><div class="card-title">Auswahl</div><div class="card-sub">Dropdown, Checkbox, Radio, Schalter</div></div>
+            <div><div class="card-title">Auswahl</div><div class="card-sub">Dropdown, Zahlenfeld, Regler, Checkbox, Radio, Schalter</div></div>
             <div class="c3-field">
               <span class="c3-label" id="lblLang">Sprache</span>
               <div class="c3-select">
@@ -467,6 +469,14 @@
                   <button class="c3-menu__item" role="option">Français</button>
                 </div>
               </div>
+            </div>
+            <div class="grid-2">
+              <label class="c3-field"><span class="c3-label">Verzögerung in ms</span>
+                <span class="c3-number"><input class="c3-input" type="number" min="0" max="500" step="5" value="120"><button type="button" class="c3-number__btn" data-step="-1" aria-label="Weniger" tabindex="-1"><svg class="c3-icon"><use href="#i-minus"/></svg></button><button type="button" class="c3-number__btn" data-step="1" aria-label="Mehr" tabindex="-1"><svg class="c3-icon"><use href="#i-plus"/></svg></button></span>
+              </label>
+              <label class="c3-field"><span class="c3-range__head"><span class="c3-label">Empfindlichkeit</span><span class="c3-range__value" id="sensValue">60 %</span></span>
+                <input class="c3-range" id="sens" type="range" min="0" max="100" value="60">
+              </label>
             </div>
             <div class="row" style="gap:var(--c3-space-5)">
               <label class="c3-check"><input type="checkbox" checked><span class="c3-check__box"><svg viewBox="0 0 12 12"><path d="m2.5 6.2 2.3 2.3 4.7-5"/></svg></span>Beim Start laden</label>
@@ -524,7 +534,7 @@
           </div>
 
           <div class="c3-card stack">
-            <div><div class="card-title">Benachrichtigungen und Dialoge</div><div class="card-sub">Erscheinen unten rechts und verschwinden nach fünf Sekunden</div></div>
+            <div><div class="card-title">Benachrichtigungen und Dialoge</div><div class="card-sub">Erscheinen unten rechts. Fehler bleiben, bis man sie schließt</div></div>
             <div class="row">
               <button class="c3-btn" data-toast="success" data-title="Gespeichert" data-text="Die Einstellungen wurden übernommen.">Erfolg</button>
               <button class="c3-btn" data-toast="info" data-title="Hinweis" data-text="Ein Neustart ist nicht erforderlich.">Hinweis</button>
@@ -629,11 +639,12 @@
 
         <h2 class="section-title">Dauer</h2>
         <div class="c3-card">
-          <div class="motion-row"><span class="c3-label">Sofort</span><span class="c3-code">80 ms</span><div class="hover-chip" style="transition-duration:var(--c3-motion-duration-instant)">Mit der Maus darüberfahren</div></div>
+          <div class="motion-row"><span class="c3-label">Sofort</span><span class="c3-code">80 ms</span><div class="hover-chip" style="transition-duration:var(--c3-motion-duration-instant)">Drücken</div></div>
           <div class="motion-row"><span class="c3-label">Schnell</span><span class="c3-code">120 ms</span><div class="hover-chip" style="transition-duration:var(--c3-motion-duration-fast)">Hover, Fokus, Checkbox</div></div>
-          <div class="motion-row"><span class="c3-label">Normal</span><span class="c3-code">180 ms</span><div class="hover-chip" style="transition-duration:var(--c3-motion-duration-normal)">Tabs, Dropdowns, Status</div></div>
-          <div class="motion-row"><span class="c3-label">Langsam</span><span class="c3-code">250 ms</span><div class="hover-chip" style="transition-duration:var(--c3-motion-duration-slow)">Dialoge, Toasts, Bereiche</div></div>
+          <div class="motion-row"><span class="c3-label">Normal</span><span class="c3-code">180 ms</span><div class="hover-chip" style="transition-duration:var(--c3-motion-duration-normal)">Tabs, Schalter, Status</div></div>
+          <div class="motion-row"><span class="c3-label">Langsam</span><span class="c3-code">250 ms</span><div class="hover-chip" style="transition-duration:var(--c3-motion-duration-slow)">Dialoge, Menüs, Toasts, Bereiche</div></div>
           <div class="motion-row"><span class="c3-label">Fließend</span><span class="c3-code">320 ms</span><div class="hover-chip" style="transition-duration:var(--c3-motion-duration-glide)">Markierungen, Suche, Button zu Fortschritt</div></div>
+          <div class="c3-caption" style="margin-top:var(--c3-space-3)">Mit der Maus über eine Zeile fahren. Die Farbe wechselt in der genannten Dauer.</div>
         </div>
 
         <h2 class="section-title">Verlauf der Beschleunigung</h2>
@@ -689,7 +700,7 @@
             </ul>
           </div>
           <div class="c3-card stack">
-            <div><div class="card-title">Wallpaper</div><div class="card-sub">Desktop, Präsentationen, Splash</div></div>
+            <div><div class="card-title">Wallpaper</div><div class="card-sub">Desktop und Präsentationen</div></div>
             <div class="brand-tile brand-tile--cover"><img src="../assets/wallpaper/c3yptax-wallpaper-1920x1080.png" alt="C3yPTaX Wallpaper" loading="lazy"></div>
             <ul class="rules">
               <li><svg class="c3-icon no"><use href="#i-x"/></svg>Nie als Hintergrund hinter Formularen oder Tabellen.</li>
@@ -785,6 +796,8 @@
   }
   function closeDialog(ov) {
     ov.classList.remove('is-open'); ov.setAttribute('aria-hidden', 'true');
+    $$('input:not([type="checkbox"])', ov).forEach(i => { i.value = ''; i.removeAttribute('aria-invalid'); });
+    $$('.c3-field__error', ov).forEach(x => { x.hidden = true; });
     if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
   }
   document.addEventListener('click', e => {
@@ -793,11 +806,13 @@
     const c = e.target.closest('[data-close]');
     if (c) closeDialog(c.closest('.c3-overlay'));
   });
-  $$('.c3-overlay').forEach(ov => ov.addEventListener('mousedown', e => { if (e.target === ov) closeDialog(ov); }));
+  // Mit ungespeicherten Eingaben schließen Escape und ein Klick daneben nicht
+  const dirty = ov => $$('input:not([type="checkbox"])', ov).some(i => i.value.trim());
+  $$('.c3-overlay').forEach(ov => ov.addEventListener('mousedown', e => { if (e.target === ov && !dirty(ov)) closeDialog(ov); }));
   document.addEventListener('keydown', e => {
     const ov = $('.c3-overlay.is-open');
     if (!ov) return;
-    if (e.key === 'Escape') closeDialog(ov);
+    if (e.key === 'Escape' && !dirty(ov)) closeDialog(ov);
     if (e.key === 'Tab') {
       const f = $$('button, input, [tabindex="0"]', ov).filter(x => !x.disabled && x.offsetParent);
       if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
@@ -817,7 +832,7 @@
     $('button', el).addEventListener('click', remove);
     $('#toasts').appendChild(el);
     while ($('#toasts').children.length > 3) $('#toasts').firstElementChild.remove();
-    setTimeout(remove, 5000);
+    if (type !== 'danger') setTimeout(remove, 5000);   // Fehler bleiben bis zum Schließen
   }
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-toast]');
@@ -852,8 +867,9 @@
   }
   $$('[data-check]').forEach(btn => btn.addEventListener('click', () => {
     const b = $('[data-status]', btn.closest('tr'));
-    btn.disabled = true; btn.setAttribute('aria-busy', 'true');
-    btn.innerHTML = '<span class="c3-spinner"></span>Verbinde';
+    if (btn.getAttribute('aria-busy')) return;
+    btn.setAttribute('aria-busy', 'true');   // gesperrt, die Farbe bleibt
+    btn.innerHTML = '<span class="c3-spinner"></span>Wird verbunden';
     setBadge(b, 'c3-badge--info', 'Wird verbunden');
     setTimeout(() => {
       setBadge(b, 'c3-badge--success', 'Verbunden');
@@ -928,9 +944,10 @@
   /* Button mit Ladezustand */
   $('#busyBtn').addEventListener('click', e => {
     const b = e.currentTarget, label = b.textContent;
-    b.setAttribute('aria-busy', 'true'); b.disabled = true;
+    if (b.getAttribute('aria-busy')) return;
+    b.setAttribute('aria-busy', 'true');   // gesperrt, die Farbe bleibt
     b.innerHTML = '<span class="c3-spinner"></span>Wird synchronisiert';
-    setTimeout(() => { b.removeAttribute('aria-busy'); b.disabled = false; b.textContent = label; toast('success', 'Synchronisiert', 'Alle Geräte sind auf dem neuesten Stand.'); }, 1600);
+    setTimeout(() => { b.removeAttribute('aria-busy'); b.textContent = label; toast('success', 'Synchronisiert', 'Alle Geräte sind auf dem neuesten Stand.'); }, 1600);
   });
 
   /* Fortschritt */
@@ -990,6 +1007,8 @@
 
   /* Marke: Icongrößen */
   $('#iconRow').innerHTML = [16, 24, 32, 48, 64, 128].map(s => `<figure><img src="../assets/icon/c3yptax-icon-${s}.png" width="${s}" height="${s}" alt="Icon ${s} px"><figcaption>${s}</figcaption></figure>`).join('');
+
+  $('#sens').addEventListener('input', e => { $('#sensValue').textContent = e.target.value + ' %'; });
 
   /* Bewegung */
   $('#reduceMotion').addEventListener('change', e => document.documentElement.classList.toggle('c3-reduce-motion', e.target.checked));

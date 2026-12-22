@@ -31,7 +31,9 @@ function Add-C3($parent, [string]$type, [System.Collections.IDictionary]$set) {
 function Set-C3Bounds($c, $x, $y, $w, $h, [string]$anchor = 'Top, Left') {
     if ($c.Parent -and $c.Parent.Tag -eq 'area') { $x += 8 }
     # Bedienbares hat außen Platz für den Fokusring, deshalb Place statt SetBounds
-    if ($c -is [C3Ui.C3Interactive]) { $c.Place((S $x), (S $y), (S $w), (S $h)) } else { $c.SetBounds((S $x), (S $y), (S $w), (S $h)) }
+    # Die Breite ergibt sich aus beiden Kanten. So schließen Dinge mit gleicher Kante bei jeder Skalierung bündig ab.
+    $left = S $x; $width = (S ($x + $w)) - $left
+    if ($c -is [C3Ui.C3Interactive]) { $c.Place($left, (S $y), $width, (S $h)) } else { $c.SetBounds($left, (S $y), $width, (S $h)) }
     $c.Anchor = $anchor
 }
 
@@ -151,10 +153,10 @@ function Update-C3Count {
     $stats.Set(0, "$($script:profiles)")
     $nav.SetCount(1, "$($script:profiles)")
 }
-function Add-C3Profile([string]$name) {
+function Add-C3Profile([string]$name, [string]$device = 'Kein Gerät') {
     $script:profiles++
-    $list.Prepend($name, 'Entwurf', '', 'Gerade eben')
-    $table.Prepend('', $name, 'Entwurf', 'Kein Gerät', 'Gerade eben')
+    $list.Prepend($name, 'Neu', 'info', 'Gerade eben')
+    $table.Prepend('info', $name, $device, 'Neu', 'Gerade eben')
     Update-C3Count
 }
 
@@ -180,20 +182,20 @@ $field.Box.Add_KeyDown({ param($s, $e)
 
 # Profile --------------------------------------------------------------------------
 
-$search = Add-C3 $pageProfiles 'C3Field' @{ Placeholder = 'Profile suchen'; Icon = 'search'; Pill = $true }
-Set-C3Bounds $search 0 80 196 $md
-$search.Box.AccessibleName = 'Profile suchen'
+$search = Add-C3 $pageProfiles 'C3Field' @{ Placeholder = 'Profile durchsuchen'; Icon = 'search'; Pill = $true }
+Set-C3Bounds $search 0 80 200 $md
+$search.Box.AccessibleName = 'Profile durchsuchen'
 $filter = Add-C3 $pageProfiles 'C3Select' @{ AccessibleName = 'Status' }
 foreach ($o in 'Alle Status', 'Verbunden', 'Getrennt', 'Entwurf', 'Firmware veraltet') { $filter.Add($o) }
-Set-C3Bounds $filter 204 80 156 $md
+Set-C3Bounds $filter 208 80 156 $md
 $btnExport = Add-C3Button $pageProfiles 'Exportieren' 'Secondary' 'download' 0 80
 $btnNew = Add-C3Button $pageProfiles 'Neues Profil' 'Primary' 'plus' 0 80
 $btnNew.Left = (S 652) - $btnNew.Width + (S 4); $btnNew.Anchor = 'Top, Right'
 $btnExport.Left = $btnNew.Left - $btnExport.Width; $btnExport.Anchor = 'Top, Right'
 
 $table = Add-C3 $pageProfiles 'C3Table' @{}
-$table.AddColumn('Name', 30, $false, $false); $table.AddColumn('Status', 27, $true, $false)
-$table.AddColumn('Gerät', 21, $false, $false); $table.AddColumn('Geändert', 22, $false, $true)
+$table.AddColumn('Name', 30, $false, $false); $table.AddColumn('Gerät', 21, $false, $false)
+$table.AddColumn('Status', 27, $true, $false); $table.AddColumn('Geändert', 22, $false, $true)
 $rows = @(
     @('ok', 'Standardprofil', 'Verbunden', 'Controller A', 'Heute, 09:42'), @('', 'Präzision', 'Getrennt', 'Controller B', 'Gestern, 18:10'),
     @('warn', 'Streaming', 'Firmware veraltet', 'Controller C', '12. Nov.'), @('', 'Testlauf', 'Entwurf', 'Kein Gerät', '8. Nov.'),
@@ -202,7 +204,7 @@ $rows = @(
     @('', 'Zweitgerät', 'Getrennt', 'Controller B', '21. Okt.'), @('warn', 'Werkstatt', 'Firmware veraltet', 'Controller C', '18. Okt.'),
     @('', 'Unterwegs', 'Getrennt', 'Controller A', '11. Okt.'), @('', 'Vorführung', 'Getrennt', 'Controller B', '4. Okt.'),
     @('', 'Vorlage', 'Entwurf', 'Kein Gerät', '1. Okt.'), @('', 'Sicherung', 'Getrennt', 'Controller A', '24. Sept.'))
-foreach ($r in $rows) { $table.AddRow($r[0], [string[]]$r[1..4]) }
+foreach ($r in $rows) { $table.AddRow($r[0], [string[]]@($r[1], $r[3], $r[2], $r[4])) }
 Set-C3Bounds $table 0 124 644 324 'Top, Bottom, Left, Right'
 $count = Add-C3Text $pageProfiles "$($table.Count) Profile" $T::Caption '' 0 456 300 20
 $count.Anchor = 'Bottom, Left'
@@ -217,11 +219,11 @@ $filter.Add_SelectedChanged($applyFilter)
 function Remove-C3Profile {
     $name = $table.SelectedName
     if (-not $name) { return }
-    if (-not [C3Ui.C3Dialog]::Ask($form, 'Profil löschen?', "$name wird dauerhaft entfernt.", 'Löschen', $true)) { return }
+    if (-not [C3Ui.C3Dialog]::Ask($form, 'Profil löschen?', "Das Profil $name wird dauerhaft entfernt. Das lässt sich nicht rückgängig machen.", 'Löschen', $true)) { return }
     $table.RemoveSelected()
     $script:profiles--
     Update-C3Count
-    [C3Ui.C3Toast]::Show($form, 'ok', 'Profil gelöscht', "$name wurde entfernt.")
+    [C3Ui.C3Toast]::Show($form, 'ok', 'Gelöscht', "Das Profil $name wurde entfernt.")
 }
 $rowMenu = New-Object C3Ui.C3Menu
 $rowMenu.Add('Duplizieren', 'copy', '', [Action] { Add-C3Profile "$($table.SelectedName) 2" })
@@ -240,26 +242,31 @@ $btnExport.Add_Click({
 })
 
 function Show-C3NewProfile {
-    $d = New-Object C3Ui.C3Dialog $form, 'Neues Profil', 'Name und Gerät sind später änderbar', 460, 140
+    $d = New-Object C3Ui.C3Dialog $form, 'Neues Profil', 'Das Profil kann später jederzeit geändert werden.', 460, 172
     $y = $d.ContentTop
-    [void](Add-C3Text $d.Body 'Profilname' $T::Label 'secondary' 20 ($y + 8) 420 18)
+    [void](Add-C3Text $d.Body 'Name' $T::Label 'secondary' 16 ($y + 8) 428 18)
     $name = Add-C3 $d.Body 'C3Field' @{ Placeholder = 'Zum Beispiel Turnier' }
-    Set-C3Bounds $name 20 ($y + 30) 420 $md
-    $name.Box.MaxLength = 18; $name.Box.AccessibleName = 'Profilname'
-    [void](Add-C3Text $d.Body 'Gerät' $T::Label 'secondary' 20 ($y + 74) 420 18)
+    Set-C3Bounds $name 16 ($y + 30) 428 $md
+    $name.Box.MaxLength = 18; $name.Box.AccessibleName = 'Name'
+    [void](Add-C3Text $d.Body 'Gerät' $T::Label 'secondary' 16 ($y + 74) 428 18)
     $pick = Add-C3 $d.Body 'C3Select' @{ AccessibleName = 'Gerät' }
     foreach ($o in 'Controller A', 'Controller B', 'Controller C') { $pick.Add($o) }
-    Set-C3Bounds $pick 20 ($y + 96) 420 $md
-    $ok = New-Object C3Ui.C3Button; $ok.Text = 'Anlegen'; $ok.Kind = 'Primary'
+    Set-C3Bounds $pick 16 ($y + 96) 428 $md
+    $standard = Add-C3 $d.Body 'C3Check' @{ Text = 'Als Standard verwenden'; Checked = $true }
+    Set-C3Bounds $standard 16 ($y + 140) ($standard.FitWidth() / $T::Scale) 24
+    $ok = New-Object C3Ui.C3Button; $ok.Text = 'Profil anlegen'; $ok.Kind = 'Primary'
     $no = New-Object C3Ui.C3Button; $no.Text = 'Abbrechen'
-    $ok.Add_Click({ $script:newName = $name.Box.Text.Trim(); if ($script:newName) { $d.CloseDialog($true) } else { $name.Error = $true; [void]$name.Box.Focus() } })
+    $ok.Add_Click({
+        $script:newName = $name.Box.Text.Trim(); $script:newDevice = $pick.Selected
+        if ($script:newName) { $d.CloseDialog($true) } else { $name.Error = $true; [void]$name.Box.Focus() }
+    })
     $no.Add_Click({ $d.CloseDialog($false) })
     $name.Box.Add_TextChanged({ $name.Error = $false; $d.KeepOpen = [bool]$name.Box.Text.Trim() })
     $name.Box.Add_KeyDown({ param($s, $e) if ($e.KeyCode -eq 'Return') { $e.SuppressKeyPress = $true; $ok.PerformClick() } })
     $d.AddAction($ok); $d.AddAction($no)
     if ($d.Wait()) {
-        Add-C3Profile $script:newName
-        [C3Ui.C3Toast]::Show($form, 'ok', 'Profil angelegt', "$($script:newName) ist jetzt in der Liste.")
+        Add-C3Profile $script:newName $script:newDevice
+        [C3Ui.C3Toast]::Show($form, 'ok', 'Profil angelegt', "$($script:newName) wurde hinzugefügt.")
     }
 }
 $btnNew.Add_Click({ Show-C3NewProfile })
@@ -412,8 +419,8 @@ $b.Tone = 'error'
 $b.Add_Click({ [C3Ui.C3Toast]::Show($form, 'error', 'Verbindung verloren', 'Prüfe das Kabel und verbinde das Gerät neu.') })
 
 # Dialoge
-$c = Add-C3Card $partDialogs 'Dialoge' 0 0 316 148
-$answer = Add-C3Text $c 'Noch keine Antwort' $T::Caption '' 16 104 284 20
+$c = Add-C3Card $partDialogs 'Dialoge' 0 0 316 132
+$answer = Add-C3Text $c 'Noch keine Antwort' $T::Caption '' 16 100 284 20
 $b = Add-C3Button $c 'Rückfrage' 'Secondary' '' 16 56
 $b.Add_Click({
     $yes = [C3Ui.C3Dialog]::Ask($form, 'Profil löschen?', 'Das Profil wird dauerhaft entfernt. Verbundene Geräte wechseln zum Standardprofil.', 'Löschen', $true)
@@ -424,12 +431,12 @@ $b.Add_Click({ [C3Ui.C3Dialog]::Tell($form, 'Neustart nötig', 'Die neue Firmwar
 $b = Add-C3Button $c 'Formular' 'Secondary' '' ((Get-C3Right $b) + 8) 56
 $b.Add_Click({ Show-C3NewProfile })
 
-$c = Add-C3Card $partDialogs 'Aufklappen' 0 160 316 192
+$c = Add-C3Card $partDialogs 'Aufklappen' 0 144 316 208
 $acc = Add-C3 $c 'C3Accordion' @{}
 $acc.Add('Erweiterte Optionen', 'Hier stehen Einstellungen, die man selten braucht.')
 $acc.Add('Protokoll', 'Die letzten Ereignisse werden sieben Tage aufbewahrt.')
 $acc.Add('Diagnose', 'Prüft Kabel, Treiber und Firmware.')
-Set-C3Bounds $acc 16 44 284 144
+Set-C3Bounds $acc 16 44 284 152
 
 $c = Add-C3Card $partDialogs '' 328 0 316 352 'Top, Left, Right'
 $empty = Add-C3 $c 'C3Empty' @{ Icon = 'layers'; Title = 'Noch keine Profile'; Text = 'Lege ein Profil an, um schnell zu wechseln.' }
@@ -458,12 +465,14 @@ foreach ($o in @(@('Vibration', $true), @('Automatik', $false), @('Ton', $true))
 }
 
 $c = Add-C3Card $pageMotion 'Halten' 218 80 208 192
-$holdText = Add-C3Text $c 'Halte ihn gedrückt, bis die Fläche voll ist.' $T::Caption '' 16 48 176 36 -wrap
-$hold = Add-C3 $c 'C3HoldButton' @{ Text = 'Profil löschen' }
+$holdText = Add-C3Text $c 'Ein kurzer Klick fragt stattdessen nach.' $T::Caption '' 16 48 176 36 -wrap
+$hold = Add-C3 $c 'C3HoldButton' @{ Text = 'Zum Löschen halten' }
 Set-C3Bounds $hold 16 144 176 $md
-$hold.Add_Held({ $holdText.Text = 'Gelöscht. Du kannst es noch einmal versuchen.' })
+$hold.Add_Held({ [C3Ui.C3Toast]::Show($form, 'ok', 'Gelöscht', 'Das Profil Testlauf wurde entfernt.') })
 $hold.Add_Click({
-    if ([C3Ui.C3Dialog]::Ask($form, 'Profil löschen?', 'Das Profil wird dauerhaft entfernt.', 'Löschen', $true)) { $holdText.Text = 'Über die Rückfrage gelöscht.' }
+    if ([C3Ui.C3Dialog]::Ask($form, 'Profil löschen?', 'Das Profil Testlauf wird dauerhaft entfernt. Das lässt sich nicht rückgängig machen.', 'Löschen', $true)) {
+        [C3Ui.C3Toast]::Show($form, 'ok', 'Gelöscht', 'Das Profil Testlauf wurde entfernt.')
+    }
 })
 
 $c = Add-C3Card $pageMotion 'Button wird Fortschritt' 438 80 206 192

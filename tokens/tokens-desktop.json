@@ -36,7 +36,7 @@
       },
       "subtle": {
         "$value": "#0E1215",
-        "$description": "Nebenhintergrund: Seitenleiste, Titelleiste, Statusleiste"
+        "$description": "Nebenhintergrund für selbst gezeichnete Titel- und Statusleisten"
       },
       "overlay": {
         "$value": "#030507B8",
@@ -71,7 +71,7 @@
       }
     },
     "glass": {
-      "$description": "Durchscheinende Flächen über den Lichtfeldern, glass.float zusammen mit glass.blur. Wo es keine Transparenz gibt (WinForms, reduzierte Transparenz), gelten die deckenden Farben aus surface.",
+      "$description": "Durchscheinende Flächen über den Lichtfeldern, glass.float zusammen mit glass.blur. Bei abgeschalteter Transparenz gelten die deckenden Farben aus surface.",
       "panel": {
         "$value": "#14181DA3",
         "$description": "Karten, Seitenleiste. Deckend: surface.card"
@@ -332,7 +332,7 @@
         "fontWeight": "{font.weight.semibold}",
         "lineHeight": "{font.lineHeight.tight}"
       },
-      "$description": "Seitentitel und Kennzahlen"
+      "$description": "Seitentitel"
     },
     "title": {
       "$value": {
@@ -341,7 +341,7 @@
         "fontWeight": "{font.weight.semibold}",
         "lineHeight": "{font.lineHeight.tight}"
       },
-      "$description": "Dialoge, Anmeldung, kleine Fenster"
+      "$description": "Anmeldung, kleine Fenster, Kennzahlen im Web"
     },
     "heading": {
       "$value": {
@@ -386,7 +386,7 @@
         "fontWeight": "{font.weight.regular}",
         "lineHeight": "{font.lineHeight.normal}"
       },
-      "$description": "Zeitstempel, Badges, Statusleiste"
+      "$description": "Zeitstempel, Spaltenköpfe, Statusleiste"
     },
     "code": {
       "$value": {
@@ -453,11 +453,11 @@
     },
     "sm": {
       "$value": "8px",
-      "$description": "Eingabefelder, Navigations- und Menüeinträge"
+      "$description": "Eingabefelder, Hinweisboxen, Navigations- und Menüeinträge"
     },
     "md": {
       "$value": "12px",
-      "$description": "Menüs, Toasts, Hinweisboxen"
+      "$description": "Menüs, Toasts"
     },
     "lg": {
       "$value": "16px",
@@ -539,7 +539,7 @@
         "blur": "2px",
         "spread": "0px"
       },
-      "$description": "Hover auf Karten"
+      "$description": "Ohne feste Verwendung, für kleine erhabene Elemente"
     },
     "md": {
       "$value": {
@@ -549,7 +549,7 @@
         "blur": "24px",
         "spread": "0px"
       },
-      "$description": "Menüs, Toasts"
+      "$description": "Menüs, Toasts, interaktive Karten beim Hover"
     },
     "lg": {
       "$value": {
@@ -575,11 +575,11 @@
       },
       "normal": {
         "$value": "180ms",
-        "$description": "Tabs, Dropdowns, Statuswechsel"
+        "$description": "Tabs, Schalter, Statuswechsel"
       },
       "slow": {
         "$value": "250ms",
-        "$description": "Dialoge, aufklappende Bereiche, Toasts"
+        "$description": "Dialoge, Menüs, Dropdowns, aufklappende Bereiche, Toasts"
       },
       "glide": {
         "$value": "320ms",
@@ -647,7 +647,7 @@
           1,
           1
         ],
-        "$description": "Nur für Fortschritt und Drehung"
+        "$description": "Nur für Haltezeit und Drehung"
       }
     },
     "distance": {
@@ -658,7 +658,7 @@
       },
       "shift": {
         "$value": "4px",
-        "$description": "Dropdowns, Toasts beim Erscheinen"
+        "$description": "Panelwechsel, Menüs am Desktop, Toasts beim Verschwinden"
       },
       "enter": {
         "$value": "8px",

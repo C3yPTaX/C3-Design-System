@@ -10,7 +10,7 @@
   C3.glide(container)               Markierung neu ausrichten
 
   Ereignis c3-hold am Button        Halten abgeschlossen
-  Ereignis c3-hold-tap              nur kurz geklickt oder von einer Sprachausgabe ausgelöst
+  Ereignis c3-hold-tap              nur kurz geklickt (unter 350 ms) oder von einer Sprachausgabe ausgelöst
 */
 const C3 = (() => {
   const all = (s, r) => [...(r.matches && r.matches(s) ? [r] : []), ...r.querySelectorAll(s)];
@@ -88,7 +88,8 @@ const C3 = (() => {
     btn.append(fill);
     let since = 0, done = false, key = false;
     const start = () => { if (btn.disabled || since) return; since = performance.now(); done = false; btn.classList.add('is-holding'); };
-    const stop = () => { since = 0; btn.classList.remove('is-holding'); };
+    // Wer länger hält und dann loslässt, bricht ab. Das ist kein Klick mehr.
+    const stop = () => { if (since && performance.now() - since > 350) done = true; since = 0; btn.classList.remove('is-holding'); };
     fill.addEventListener('transitionend', e => {
       if (e.propertyName !== 'clip-path' || !btn.classList.contains('is-holding')) return;
       done = true; stop();
@@ -193,6 +194,35 @@ const C3 = (() => {
       if (i.value) { i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); } else i.blur();
     }));
     all('.c3-btn--hold', root).filter(once).forEach(hold);
+    all('.c3-number', root).filter(once).forEach(box => {
+      const input = box.querySelector('input'), btns = [...box.querySelectorAll('.c3-number__btn')];
+      const sync = () => btns.forEach(b => { b.disabled = input.disabled || (+b.dataset.step < 0 ? input.min !== '' && +input.value <= +input.min : input.max !== '' && +input.value >= +input.max); });
+      const step = dir => { dir < 0 ? input.stepDown() : input.stepUp(); input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true })); };
+      btns.forEach(b => {
+        let timer = 0;
+        const halt = () => { clearTimeout(timer); clearInterval(timer); timer = 0; };
+        // Gehalten läuft der Wert weiter
+        b.addEventListener('pointerdown', e => { if (e.button !== 0) return; step(+b.dataset.step); timer = setTimeout(() => { timer = setInterval(() => b.disabled ? halt() : step(+b.dataset.step), 50); }, 400); });
+        ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(n => b.addEventListener(n, halt));
+        b.addEventListener('click', e => { if (e.detail === 0) step(+b.dataset.step); });   // Tastatur
+      });
+      input.addEventListener('input', sync);
+      // Eigene Eingaben beim Verlassen auf den erlaubten Bereich bringen
+      input.addEventListener('change', () => {
+        if (input.value === '') input.value = input.min || 0;
+        if (input.min !== '' && +input.value < +input.min) input.value = input.min;
+        if (input.max !== '' && +input.value > +input.max) input.value = input.max;
+        sync();
+      });
+      sync();
+    });
+    all('.c3-range', root).filter(once).forEach(range => {
+      const fill = () => {
+        const min = +range.min || 0, max = range.max === '' ? 100 : +range.max;
+        range.style.setProperty('--fill', (max > min ? (range.value - min) / (max - min) * 100 : 0) + '%');
+      };
+      range.addEventListener('input', fill); fill();
+    });
     all('.c3-select', root).filter(once).forEach(sel => {
       const btn = sel.querySelector('.c3-select__button'), m = sel.querySelector('.c3-menu');
       m.setAttribute('popover', 'manual');
