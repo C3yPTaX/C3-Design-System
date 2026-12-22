@@ -138,7 +138,7 @@ Ohne Platz im Fenster:
 
 **Dialoge erscheinen immer.** Normalerweise liegen sie im Fenster. Fehlt es (`$null`), ist es noch nicht gezeigt, versteckt, minimiert, gesperrt oder kleiner als der Dialog, bekommt der Dialog ein eigenes Fenster in der Mitte des Bildschirms. Das Hauptfenster ist so lange gesperrt. Aufrufe vor dem ersten `Show`, in `FormClosing` und mit `ShowDialog` gehen damit wie bei `MessageBox`.
 
-- `Countdown` mit `$true` am Ende, bei eigenen Dialogen `Above = $true`: eigenes Fenster über allen anderen, ohne dem Programm davor den Fokus zu nehmen. Für Rückfragen, die erscheinen, während ein anderes Programm vorne ist. Vor einem Programm im exklusiven Vollbild zeigt Windows kein anderes Fenster.
+- `Countdown` mit `$true` am Ende, bei eigenen Dialogen `Above = $true`: eigenes Fenster über allen anderen, ohne dem Programm davor den Fokus zu nehmen. Für Rückfragen, die erscheinen, während ein anderes Programm vorne ist. Vor einem Programm im exklusiven Vollbild zeigt Windows kein anderes Fenster. Auch dann setzen, wenn das Hauptfenster während der Frist minimiert oder verdeckt werden kann, sonst läuft sie ungesehen ab.
 - Liegt ein anderes Programm vorne, nimmt ein Dialog im Hauptfenster ihm den Fokus nicht. Er bekommt ihn, sobald das Fenster nach vorne kommt.
 - Schließt das Hauptfenster, während ein Dialog wartet, gilt das als abgebrochen: `false`, `-1` oder `Canceled`.
 - Liegt über einem Countdown ein weiterer Dialog, kommt `Elapsed` erst zurück, wenn dieser beantwortet ist. Er wird nicht von selbst geschlossen. Während einer Ablaufzeit also keine Mitteilungen öffnen, die niemand bestätigt.
@@ -213,7 +213,7 @@ Eigene Skalierung oder Schriftgröße: `$C3` aus `c3-theme.ps1` laden, bei Bedar
 [C3Ui.Native]::Picture($form, 'bild.png')     # Bild des Fensters samt offenem Dialog, Menüs und Toasts sind eigene Fenster
 ```
 
-Fenster außerhalb des Bildschirms gelten als verdeckt und zeigen keine Übergänge. Mit `[C3Ui.Motion]::Unseen = $true` laufen sie zum Prüfen trotzdem, und eigene Fenster von Dialogen bleiben außerhalb des Bildschirms.
+Fenster außerhalb des Bildschirms gelten als verdeckt und zeigen keine Übergänge. Mit `[C3Ui.Motion]::Unseen = $true` laufen sie zum Prüfen trotzdem, und eigene Fenster von Dialogen bleiben außerhalb des Bildschirms. Dialoge nehmen dabei den Fokus, auch wenn ein anderes Programm vorne ist: nur in Tests setzen.
 
 So lassen sich die Punkte der Abnahme prüfen, ohne Windows umzustellen. Für einen Test ohne Bedienung das Fenster mit `$form.Show()` statt `ShowDialog()` öffnen, kurz `[System.Windows.Forms.Application]::DoEvents()` in einer Schleife aufrufen und mit `PerformClick()` bedienen. Ein Dialog wartet auf Antwort, deshalb vorher mit `[C3Ui.Motion]::Later(500, { })` einen Schritt einplanen, der ihn schließt.
 
