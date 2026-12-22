@@ -201,6 +201,11 @@ $d.AddAction($ok); $d.AddAction($no)                               # Hauptaktion
 if ($d.Wait()) { $script:newName }                                 # Werte vorher sichern, danach ist der Dialog weg
 ```
 
+- `KeepOpen`: Escape, Schließen-Knopf und ein Klick daneben schließen nicht, solange Eingaben ungespeichert sind.
+- `Outside = $false`: ein Klick neben den Dialog schließt ihn nicht. Bei Rückfragen gilt das immer.
+- `Start`: dieses Control bekommt beim Öffnen den Fokus, sonst das erste Feld oder die sichere Antwort.
+- Liegt ein Dialog im Fenster, schließen X, Alt+F4 und die Taskleiste nur ihn. `Close()` aus dem Programm schließt weiter das Fenster, ein wartender Dialog endet dann ohne Antwort (`Lost`, bei `Choose` -1).
+
 ## Helfer in PowerShell
 
 `New-C3Window titel breite höhe symboldatei`, `Add-C3Card eltern titel x y b h anker`, `Add-C3Text eltern text schrift ton x y b h`, `Add-C3Button eltern text art symbol x y`, `Add-C3 eltern klasse eigenschaften`, `Set-C3Bounds baustein x y b h anker`, `Add-C3Area eltern x y b h` für Seiten (oben mindestens 4 px frei lassen, sonst fehlt der Fokusring), `Add-C3Scroll eltern x y b h anker` (Inhalt in `.Body`, `0 0` liegt dort bei `x y`), `Connect-C3Pages navigation seiten`, `Add-C3Image eltern datei x y größe`, `Get-C3Right button`, `S px`. Hat das Programm schon eine Funktion `S`, bleibt sie bestehen.

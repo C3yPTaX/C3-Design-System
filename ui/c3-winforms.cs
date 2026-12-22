@@ -1122,6 +1122,18 @@ namespace C3Ui
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
+        // Liegt ein Dialog im Fenster, gelten Schließen-Knopf, Alt+F4 und Taskleiste ihm, wie bei ShowDialog.
+        // Close aus dem Programm schließt das Fenster wie immer.
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == 0x0112 && ((long)m.WParam & 0xFFF0) == 0xF060)
+            {
+                var top = C3Dialog.Upper(this);
+                if (top != null) { top.Dismiss(); return; }
+            }
+            base.WndProc(ref m);
+        }
+
         // Wieder sichtbar oder minimiert: Schleifen laufen weiter oder ruhen
         protected override void OnActivated(EventArgs e) { base.OnActivated(e); Motion.Check(); }
         protected override void OnVisibleChanged(EventArgs e) { base.OnVisibleChanged(e); Motion.Check(); }
@@ -3473,6 +3485,8 @@ namespace C3Ui
         readonly object shadeKey = new object();
         public bool Result;
         public bool KeepOpen;      // bei ungespeicherten Eingaben schließen Escape und ein Klick daneben nicht
+        public bool Outside = true;// ein Klick daneben schließt. Bei Rückfragen nie, die beantwortet man über ihre Buttons.
+        public Control Start;      // bekommt beim Öffnen den Fokus, sonst das erste Feld oder die sichere Antwort
         public bool Above;         // immer im eigenen Fenster über allen anderen, ohne einem fremden Programm den Fokus zu nehmen
         public event EventHandler Closed;
         public Control Body { get { return body; } }
@@ -3619,6 +3633,27 @@ namespace C3Ui
             if (host != null && Parent == host) foreach (Control c in host.Controls) { var d = c as C3Dialog; if (d != null && d != this && !d.closing) all.Add(d); }
             return all;
         }
+        // Oberster offener Dialog, der im Fenster selbst liegt
+        internal static C3Dialog Upper(Control window)
+        {
+            foreach (Control c in window.Controls) { var d = c as C3Dialog; if (d != null && !d.closing) return d; }
+            return null;
+        }
+        internal void Dismiss() { if (!KeepOpen) CloseDialog(false); }
+
+        // Der Fokus bleibt im obersten Dialog, auch wenn das Programm dessen Inhalt kurz sperrt.
+        // Sonst wanderte er auf das Fenster dahinter und Escape ginge ins Leere.
+        protected override void OnLeave(EventArgs e) { base.OnLeave(e); Hold(); }
+        void Hold()
+        {
+            if (closing || stage != null || host == null || !IsHandleCreated) return;
+            BeginInvoke((Action)delegate
+            {
+                if (closing || IsDisposed || stage != null || host.IsDisposed || Upper(host) != this || !host.ContainsFocus) return;
+                if (body.Enabled ? body.ContainsFocus : ContainsFocus) return;
+                if (body.Enabled) First().Focus(); else Focus();
+            });
+        }
         bool Over(C3Dialog lower) { return host.Controls.GetChildIndex(this) < host.Controls.GetChildIndex(lower); }
 
         class Veil : C3Veil
@@ -3643,9 +3678,11 @@ namespace C3Ui
         {
             this.host = host;
             before = host == null ? null : Deep(host);
+            SetStyle(ControlStyles.Selectable, true); TabStop = false;   // hält den Fokus, solange der Inhalt gesperrt ist
             body = new Surface { Title = title, Sub = sub ?? "", AccessibleRole = AccessibleRole.Dialog, AccessibleName = title };
             int top = body.Sub == "" ? 48 : 64;
             body.Size = new Size(Theme.S(width), Theme.S(top + content + 64));
+            body.EnabledChanged += delegate { Hold(); };
             ContentTop = top;
             var x = new C3Button { Kind = C3Kind.Ghost, Icon = "close", AccessibleName = Texts.Get("close") };
             x.Place(body.Width - Theme.S(12 + 28), Theme.S(14), Theme.S(28), Theme.S(28));
@@ -3752,6 +3789,7 @@ namespace C3Ui
         // Fokus beim Öffnen: das erste Feld, sonst die sichere Antwort
         Control First()
         {
+            if (Start != null && !Start.IsDisposed && Start.CanFocus) return Start;
             foreach (Control c in body.Controls) if (c is C3Field) return c.Controls[0];
             Control first = null;
             foreach (Control c in body.Controls) { var b = c as C3Button; if (b != null && b != close && b.Kind == C3Kind.Secondary) first = b; }
@@ -3824,7 +3862,7 @@ namespace C3Ui
 
         protected override void OnPaintBackground(PaintEventArgs e) { }
         protected override void OnPaint(PaintEventArgs e) { if (dark != null) dark.To(e.Graphics, e.ClipRectangle, e.ClipRectangle.X, e.ClipRectangle.Y); }
-        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); if (e.Button == MouseButtons.Left && !KeepOpen) CloseDialog(false); }
+        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); if (e.Button == MouseButtons.Left && Outside) Dismiss(); }
 
         bool Typing()
         {
@@ -3835,7 +3873,7 @@ namespace C3Ui
         // Tab bleibt im Dialog, Escape schließt, Enter in einem Feld löst die Hauptaktion aus
         protected override bool ProcessDialogKey(Keys k)
         {
-            if (k == Keys.Escape) { if (!KeepOpen) CloseDialog(false); return true; }
+            if (k == Keys.Escape) { Dismiss(); return true; }
             if (k == Keys.Enter && main != null && Typing()) { main.PerformClick(); return true; }
             if (pane != null && pane.Press(k)) return true;   // langer Text ohne eigenen Fokus
             if ((k & Keys.KeyCode) != Keys.Tab || (k & (Keys.Control | Keys.Alt)) != 0) return base.ProcessDialogKey(k);
@@ -3891,7 +3929,7 @@ namespace C3Ui
             bool apart = above || !Fits(host, Theme.S(width + 16), frame + Math.Min(full, Theme.S(160)));
             int most = Math.Max(Theme.S(64), (apart ? Room(host).Height : host.ClientSize.Height) - frame);
             int h = (int)Math.Ceiling(Math.Min(full, most) / Theme.Scale);
-            var d = new C3Dialog(host, title, "", width, h + 16) { apart = apart, Above = above };
+            var d = new C3Dialog(host, title, "", width, h + 16) { apart = apart, Above = above, Outside = false };
             label = new C3Text { Font = Theme.Body, Tone = "secondary", Wrap = true, Text = text };
             if (full <= most)
             {
