@@ -84,7 +84,7 @@ Alles, was an `C3.toast`, `C3.confirm`, `C3.dialog` und `log.add` übergeben wir
 
 **Sparsamer Betrieb:** `C3.quiet(true)` hält alles an, was endlos läuft (Ladekreis, Skeleton, unbestimmter Fortschritt), und schaltet den Lichtpunkt der Karten ab. Dasselbe gilt von selbst, solange das Dokument verdeckt oder minimiert ist. Zustände bleiben lesbar, weil neben jedem Ladezeichen ein Text steht. Das Ereignis `c3-quiet` am Dokument meldet den Wechsel, damit eigene Takte mitgehen können.
 
-Symbole: `<svg class="c3-icon"><use href="#i-search"/></svg>`. Den Satz bringt `c3-ui.js` mit: `grid`, `layers`, `window`, `device`, `list`, `palette`, `blocks`, `motion`, `image`, `settings`, `search`, `minus`, `plus`, `chevron`, `check`, `close`, `info`, `warn`, `error`, `ok`, `more`, `download`, `refresh`, `copy`, `edit`, `trash`, `folder`, `cloud-off`.
+Symbole: `<svg class="c3-icon"><use href="#i-search"/></svg>`. Den Satz bringt `c3-ui.js` mit: `grid`, `layers`, `window`, `device`, `list`, `palette`, `blocks`, `motion`, `image`, `settings`, `search`, `minus`, `plus`, `chevron`, `check`, `close`, `info`, `warn`, `error`, `ok`, `more`, `download`, `refresh`, `copy`, `edit`, `trash`, `folder`, `cloud-off`, `play`, `stop`, `pause`, `lock`, `key`, `user`, `eye`, `eye-off`, `bell`, `upload`, `globe`, `external`, `record`, `camera`, `clock`, `power`, `log`, `mouse`, `keyboard`.
 
 ## Bausteine
 

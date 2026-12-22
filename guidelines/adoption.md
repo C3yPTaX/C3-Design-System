@@ -43,7 +43,7 @@ Schrittweise, nach jedem Schritt muss das Programm starten:
 | `Button` | `C3Button` | Eine Hauptaktion pro Bereich mit `Primary` |
 | `TextBox` | `C3Field` | Text und Ereignisse über `.Box` |
 | `ComboBox` | `C3Select` | `Items.Add` wird `Add`, `SelectedItem` wird `Selected` |
-| `NumericUpDown` | `C3Number` | Nur ganze Zahlen. Erst Grenzen, dann `Value` |
+| `NumericUpDown` | `C3Number` | `DecimalPlaces` wird `Decimals`, `Increment` wird `Step`. Erst Grenzen, dann `Value` |
 | `TrackBar` | `C3Slider` | `Scroll` wird `ValueChanged` |
 | `CheckBox` | `C3Switch`, wenn es sofort wirkt, sonst `C3Check` | |
 | `RadioButton` | `C3Radio`, bei zwei bis vier Ansichten `C3Tabs` mit `Segment` | |
@@ -61,6 +61,7 @@ Fehlt ein Baustein, im Projekt von `C3Interactive` ableiten oder aus vorhandenen
 
 **PowerShell**
 
+- **Helfer oder Maße plötzlich falsch:** PowerShell unterscheidet `$T` und `$t` nicht. Wer `$t` selbst verwendet, schreibt `[C3Ui.Theme]::Label` statt `$T::Label`.
 - **Umlaute kaputt:** Skripte mit Umlauten als UTF-8 mit BOM speichern. Windows PowerShell 5.1 liest sie sonst falsch.
 - **Startet nur mit `powershell.exe`:** PowerShell 7 wird nicht unterstützt.
 - **Variable im Ereignis leer:** Ein `Add_Click` in einer Funktion sieht deren Variablen nur, solange sie läuft. Was länger lebt, gehört nach `$script:`. Schreiben geht immer nur über `$script:`.

@@ -20,7 +20,7 @@ $side = Add-C3Card $form '' 16 16 $C3.Size.Sidebar 460 'Top, Bottom, Left'
 [void](Add-C3Text $side 'Anwendung' $T::Caption '' 20 64 160 16)
 
 $nav = Add-C3 $side 'C3Nav' @{}
-$nav.Add('Übersicht', 'grid'); $nav.Add('Profile', 'layers'); $nav.Add('Bausteine', 'blocks'); $nav.Add('Bewegung', 'motion'); $nav.Add('Einstellungen', 'settings')
+$nav.Add('Übersicht', 'grid'); $nav.Add('Profile', 'layers'); $nav.Add('Bausteine', 'blocks'); $nav.Add('Einrichtung', 'device'); $nav.Add('Bewegung', 'motion'); $nav.Add('Einstellungen', 'settings')
 Set-C3Bounds $nav 8 88 184 ($nav.FitHeight / $T::Scale)
 
 $status = Add-C3 $side 'C3Status' @{ Text = 'Verbunden'; Info = 'Version 2.0' }
@@ -28,14 +28,14 @@ Set-C3Bounds $status 20 424 160 20 'Bottom, Left'
 
 $pages = foreach ($p in @(
         @('Übersicht', 'Profile, Geräte und letzte Aktivitäten'), @('Profile', 'Suchen, filtern und bearbeiten'),
-        @('Bausteine', 'Alle Bedienelemente mit ihren Zuständen'), @('Bewegung', 'Die Interaktionen zum Ausprobieren'),
+        @('Bausteine', 'Alle Bedienelemente mit ihren Zuständen'), @('Einrichtung', 'Gerät wählen, verbinden und mitlesen'), @('Bewegung', 'Die Interaktionen zum Ausprobieren'),
         @('Einstellungen', 'Änderungen gelten sofort'))) {
     $page = Add-C3Area $form 240 0 660 492
     [void](Add-C3Text $page $p[0] $T::Display 'text' 0 16 400 28)
     [void](Add-C3Text $page $p[1] $T::Body 'secondary' 0 44 400 20)
     $page
 }
-$pageHome, $pageProfiles, $pageParts, $pageMotion, $pageOptions = $pages
+$pageHome, $pageProfiles, $pageParts, $pageSetup, $pageMotion, $pageOptions = $pages
 
 # Übersicht ------------------------------------------------------------------------
 
@@ -259,11 +259,12 @@ $f2.Box.Add_LostFocus({ if (-not (& $isAddress)) { $f2.Error = $true; $h2.Show('
 $f3 = Add-C3 $c 'C3Field' @{ Multiline = $true }
 $f3.Box.Text = "Für Turniere am Wochenende.`r`nEmpfindlichkeit vorher prüfen."
 Set-C3Bounds $f3 16 226 284 66
-$f4 = Add-C3 $c 'C3Field' @{ Enabled = $false }
-$f4.Box.Text = 'Gesperrt'
+$f4 = Add-C3 $c 'C3Field' @{ Secret = $true; Placeholder = 'Passwort' }
+$f4.Box.Text = 'Beispielwort'
+$f4.Box.AccessibleName = 'Passwort'
 Set-C3Bounds $f4 16 304 138 $md
-$f5 = Add-C3 $c 'C3Field' @{ ReadOnly = $true }
-$f5.Box.Text = 'Nur lesen'
+$f5 = Add-C3 $c 'C3Field' @{ Enabled = $false }
+$f5.Box.Text = 'Gesperrt'
 Set-C3Bounds $f5 162 304 138 $md
 
 $c = Add-C3Card $partForms 'Auswahl' 328 0 316 352 'Top, Left, Right'
@@ -271,9 +272,9 @@ $c = Add-C3Card $partForms 'Auswahl' 328 0 316 352 'Top, Left, Right'
 $s1 = Add-C3 $c 'C3Select' @{ AccessibleName = 'Gerät' }
 foreach ($o in 'Controller A', 'Controller B', 'Controller C') { $s1.Add($o) }
 Set-C3Bounds $s1 16 70 138 $md
-[void](Add-C3Text $c 'Verzögerung in ms' $T::Label 'secondary' 162 48 138 18)
-$n1 = Add-C3 $c 'C3Number' ([ordered]@{ Maximum = 500; Step = 5; Value = 120 })
-$n1.Box.AccessibleName = 'Verzögerung in Millisekunden'
+[void](Add-C3Text $c 'Haltezeit' $T::Label 'secondary' 162 48 138 18)
+$n1 = Add-C3 $c 'C3Number' ([ordered]@{ Maximum = 30; Step = 0.1; Decimals = 1; Unit = 's'; Value = 0.8 })
+$n1.Box.AccessibleName = 'Haltezeit in Sekunden'
 Set-C3Bounds $n1 162 70 138 $md
 [void](Add-C3Text $c 'Empfindlichkeit' $T::Label 'secondary' 16 114 200 18)
 $sv = Add-C3Text $c '60 %' $T::Label 'text' 220 114 80 18
@@ -343,8 +344,8 @@ $b.Tone = 'error'
 $b.Add_Click({ [C3Ui.C3Toast]::Show($form, 'error', 'Verbindung verloren', 'Prüfe das Kabel und verbinde das Gerät neu.') })
 
 # Dialoge
-$c = Add-C3Card $partDialogs 'Dialoge' 0 0 316 132
-$answer = Add-C3Text $c 'Noch keine Antwort' $T::Caption '' 16 100 284 20
+$c = Add-C3Card $partDialogs 'Dialoge' 0 0 316 172
+$answer = Add-C3Text $c 'Noch keine Antwort' $T::Caption '' 16 140 284 20
 $b = Add-C3Button $c 'Rückfrage' 'Secondary' '' 16 56
 $b.Add_Click({
     $yes = [C3Ui.C3Dialog]::Ask($form, 'Profil löschen?', 'Das Profil wird dauerhaft entfernt. Verbundene Geräte wechseln zum Standardprofil.', 'Löschen', $true)
@@ -355,12 +356,38 @@ $b.Add_Click({ [C3Ui.C3Dialog]::Tell($form, 'Neustart nötig', 'Die neue Firmwar
 $b = Add-C3Button $c 'Formular' 'Secondary' '' ((Get-C3Right $b) + 8) 56
 $b.Add_Click({ Show-C3NewProfile })
 
-$c = Add-C3Card $partDialogs 'Aufklappen' 0 144 316 208
+$b = Add-C3Button $c 'Mit Ablaufzeit' 'Secondary' 'clock' 16 96
+$b.Add_Click({
+    $how = [C3Ui.C3Dialog]::Countdown($form, 'Gerät neu starten?', 'Der Neustart beginnt in {0} Sekunden von selbst.', 'Jetzt neu starten', 10, $false)
+    $answer.Text = $(switch ("$how") { 'Confirmed' { 'Antwort: sofort' } 'Elapsed' { 'Zeit abgelaufen' } default { 'Antwort: Abbrechen' } })
+})
+$longText = @'
+Neu in dieser Version:
+
+Profile lassen sich jetzt als Datei sichern und auf einem anderen PC einlesen. Vorhandene Profile mit gleichem Namen bleiben erhalten.
+
+Die Verbindung zum Gerät wird nach dem Ruhezustand von selbst wieder aufgebaut. Dauert das länger als zehn Sekunden, erscheint ein Hinweis.
+
+Die Liste der Geräte zeigt den Stand der Firmware. Veraltete Geräte lassen sich dort direkt aktualisieren.
+
+Das Protokoll merkt sich die letzten sieben Tage. Ältere Einträge fallen von selbst weg.
+
+Behoben:
+
+Nach dem Umbenennen eines Profils sprang die Auswahl an den Anfang der Liste. Beim Export fehlten Umlaute im Dateinamen.
+'@
+$b = Add-C3Button $c 'Drei Buttons' 'Secondary' '' ((Get-C3Right $b) + 8) 96
+$b.Add_Click({
+    $pick = [C3Ui.C3Dialog]::Choose($form, 'Version 2.5 installieren?', $longText, @('Installieren', 'Beim Beenden', 'Später'))
+    $answer.Text = "Antwort: $(@('keine', 'Installieren', 'Beim Beenden', 'Später')[$pick + 1])"
+})
+
+$c = Add-C3Card $partDialogs 'Aufklappen' 0 184 316 168
 $acc = Add-C3 $c 'C3Accordion' @{}
 $acc.Add('Erweiterte Optionen', 'Hier stehen Einstellungen, die man selten braucht.')
 $acc.Add('Protokoll', 'Die letzten Ereignisse werden sieben Tage aufbewahrt.')
 $acc.Add('Diagnose', 'Prüft Kabel, Treiber und Firmware.')
-Set-C3Bounds $acc 16 44 284 152
+Set-C3Bounds $acc 16 40 284 124
 
 $c = Add-C3Card $partDialogs '' 328 0 316 352 'Top, Left, Right'
 $empty = Add-C3 $c 'C3Empty' @{ Icon = 'layers'; Title = 'Noch keine Profile'; Text = 'Lege ein Profil an, um schnell zu wechseln.' }
@@ -370,6 +397,56 @@ $b.Left = [int](((S 316) - $b.Width) / 2); $b.Anchor = 'Top'
 $b.Add_Click({ Show-C3NewProfile })
 
 Connect-C3Pages $tabs $parts
+
+# Einrichtung ----------------------------------------------------------------------
+
+$steps = Add-C3 $pageSetup 'C3Steps' @{}
+foreach ($o in 'Gerät wählen', 'Verbinden', 'Firmware prüfen', 'Fertig') { $steps.Add($o) }
+$steps.Active = 0
+Set-C3Bounds $steps 0 84 644 48 'Top, Left, Right'
+
+# Karten im selben Behälter gehören zusammen, deshalb liegen sie auf einer eigenen Fläche
+$choices = Add-C3Area $pageSetup 0 148 316 268
+$choices.Visible = $true
+$y = 0
+foreach ($o in @(
+        @{ Text = 'Controller A'; Sub = 'Firmware 2.4.1'; Status = 'Bereit'; Tone = 'ok'; Icon = 'device'; Badge = 'Neu' },
+        @{ Text = 'Controller B'; Sub = 'Firmware 2.4.1'; Status = 'Getrennt'; Icon = 'device' },
+        @{ Text = 'Controller C'; Sub = 'Firmware 2.2.0'; Icon = 'device'; Locked = 'Erst Firmware aktualisieren' })) {
+    $k = Add-C3 $choices 'C3Choice' $o
+    Set-C3Bounds $k 0 $y 316 80
+    $y += 88
+}
+$choices.Controls[0].Checked = $true
+
+$log = Add-C3 $pageSetup 'C3Log' @{}
+Set-C3Bounds $log 328 148 316 256 'Top, Bottom, Left, Right'
+$btnConnect = Add-C3Button $pageSetup 'Verbinden' 'Primary' '' 0 420
+$btnConnect.Anchor = 'Bottom, Left'
+$btnClear = Add-C3Button $pageSetup 'Leeren' 'Ghost' 'trash' 0 420
+$btnClear.Left = (S 644) - $btnClear.Width + (S 4); $btnClear.Anchor = 'Bottom, Right'
+$btnClear.Add_Click({ $log.Clear() })
+
+$script:setup = 0
+$setupTimer = New-Object System.Windows.Forms.Timer
+$setupTimer.Interval = 900
+$setupTimer.Add_Tick({
+    $script:setup++
+    $steps.Active = [Math]::Min(4, $script:setup + 1)
+    switch ($script:setup) {
+        1 { $log.Add('ok', "$($script:chosen.Text) ist verbunden.") }
+        2 { $log.Add('warn', 'Es gibt eine neuere Firmware. Die Verbindung klappt trotzdem, manche Funktionen fehlen aber.') }
+        3 { $log.Add('ok', 'Einrichtung fertig.'); $setupTimer.Stop(); $script:chosen.Loading = $false; $btnConnect.Enabled = $true }
+    }
+})
+$btnConnect.Add_Click({
+    $script:chosen = $choices.Controls | Where-Object { $_.Checked }
+    $script:setup = 0
+    $btnConnect.Enabled = $false; $script:chosen.Loading = $true
+    $steps.Active = 1
+    $log.Add('info', "Verbindung zu $($script:chosen.Text) wird aufgebaut.")
+    $setupTimer.Start()
+})
 
 # Bewegung -------------------------------------------------------------------------
 
@@ -450,21 +527,37 @@ $calm.Add_CheckedChanged({ [C3Ui.Motion]::Enabled = -not $calm.Checked })
 
 # Einstellungen --------------------------------------------------------------------
 
-$c = Add-C3Card $pageOptions '' 0 80 644 192 'Top, Left, Right'
+$scroll = Add-C3Scroll $pageOptions 0 80 652 396
+$options = $scroll.Body
+$c = Add-C3Card $options '' 0 0 636 384
 $y = 0
-foreach ($o in @(@('Beim Start laden', 'Aktiv nach jedem Neustart', $true), @('Automatisch sichern', 'Nach jeder Änderung', $false), @('Mitteilungen', 'Bei Fehlern und Updates', $true))) {
-    if ($y) { $rule = Add-C3 $c 'C3Rule' @{}; Set-C3Bounds $rule 16 $y 612 1 'Top, Left, Right' }
+foreach ($o in @(
+        @('Beim Start laden', 'Aktiv nach jedem Neustart', $true), @('Automatisch sichern', 'Nach jeder Änderung', $false),
+        @('Mitteilungen', 'Bei Fehlern und Updates', $true), @('Ton', 'Bei Fehlern kurz ankündigen', $false),
+        @('Protokoll führen', 'Bleibt sieben Tage auf diesem PC', $true), @('Vorabversionen', 'Neue Funktionen früher ausprobieren', $false))) {
+    if ($y) { $rule = Add-C3 $c 'C3Rule' @{}; Set-C3Bounds $rule 16 $y 604 1 'Top, Left, Right' }
     [void](Add-C3Text $c $o[0] $T::Label 'text' 16 ($y + 14) 480 18)
     [void](Add-C3Text $c $o[1] $T::Caption '' 16 ($y + 33) 480 16)
     $sw = Add-C3 $c 'C3Switch' @{ AccessibleName = $o[0]; Checked = $o[2] }
-    Set-C3Bounds $sw 592 ($y + 22) 36 20 'Top, Right'
+    Set-C3Bounds $sw 584 ($y + 22) 36 20 'Top, Right'
     $y += 64
 }
-$c = Add-C3Card $pageOptions '' 0 284 644 64 'Top, Left, Right'
+
+# Die Sprache gilt hier für die festen Texte der Bausteine, zum Beispiel in Dialogen und im Protokoll
+$c = Add-C3Card $options '' 0 396 636 64
+[void](Add-C3Text $c 'Sprache' $T::Label 'text' 16 14 200 18)
+[void](Add-C3Text $c 'Feste Texte der Bausteine' $T::Caption '' 16 33 200 16)
+$language = Add-C3 $c 'C3Tabs' @{ Style = 'Segment'; AccessibleName = 'Sprache' }
+foreach ($o in 'Deutsch', 'English', 'Ελληνικά') { $language.Add($o) }
+$w = $language.FitWidth() / [C3Ui.Theme]::Scale
+Set-C3Bounds $language (620 - $w) 18 $w $C3.Size.Control.Sm 'Top, Right'
+$language.Add_SelectedChanged({ [C3Ui.Texts]::Use(@('de', 'en', 'el')[$language.Selected]) })
+
+$c = Add-C3Card $options '' 0 472 636 64
 [void](Add-C3Text $c 'Zurücksetzen' $T::Label 'text' 16 14 400 18)
 [void](Add-C3Text $c 'Stellt alle Einstellungen wieder auf Standard' $T::Caption '' 16 33 400 16)
 $reset = Add-C3Button $c 'Zurücksetzen' 'Secondary' '' 0 16
-$reset.Left = (S 628) - $reset.Width + (S 4); $reset.Anchor = 'Top, Right'
+$reset.Left = (S 620) - $reset.Width + (S 4); $reset.Anchor = 'Top, Right'
 $reset.Add_Click({
     if ([C3Ui.C3Dialog]::Ask($form, 'Einstellungen zurücksetzen?', 'Deine Profile bleiben erhalten.', 'Zurücksetzen', $false)) {
         [C3Ui.C3Toast]::Show($form, 'ok', 'Zurückgesetzt', 'Alle Einstellungen stehen auf Standard.')
