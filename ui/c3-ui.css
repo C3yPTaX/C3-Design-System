@@ -895,7 +895,7 @@ p { text-wrap: pretty; }
    Als Radio-Gruppe (label mit input), als Link oder als Button. Gewählt ist, was :checked,
    aria-pressed="true" oder aria-current trägt. Gesperrt: input disabled oder aria-disabled="true". */
 
-.c3-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: var(--c3-space-3); margin: 0; padding: 0; border: 0; min-width: 0; }
+.c3-choices { container-type: inline-size; display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: var(--c3-space-3); margin: 0; padding: 0; border: 0; min-width: 0; }
 .c3-choices--list { grid-template-columns: minmax(0, 1fr); gap: var(--c3-space-2); }
 .c3-choice {
   --choice-edge: var(--c3-color-glass-line);
@@ -954,14 +954,21 @@ p { text-wrap: pretty; }
 .c3-choice--tile .c3-choice__body { grid-area: body; padding: var(--c3-space-3) 0 var(--c3-space-3) var(--c3-space-4); }
 .c3-choice--tile .c3-choice__status { grid-area: status; align-self: center; }
 .c3-choice--tile::after { grid-area: mark; align-self: center; }
-/* Schmal: Der Status rückt unter den Text, damit der Titel seine Breite behält */
-@media (max-width: 480px) {
-  .c3-choice:not(.c3-choice--tile) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--c3-space-1) var(--c3-space-3); }
-  .c3-choice:not(.c3-choice--tile):has(> .c3-choice__media) { grid-template-columns: auto minmax(0, 1fr) auto; }
-  .c3-choice:not(.c3-choice--tile) > .c3-choice__media { grid-row: 1 / span 2; align-self: start; }
-  .c3-choice:not(.c3-choice--tile) > .c3-choice__status { grid-row: 2; grid-column: 1; }
-  .c3-choice:not(.c3-choice--tile):has(> .c3-choice__media) > .c3-choice__status { grid-column: 2; }
-  .c3-choice:not(.c3-choice--tile)::after { grid-row: 1 / span 2; grid-column: -2; align-self: center; }
+/* Der Status steht rechts, solange die Karte breit genug ist: in der Liste ab 380 px. Im Raster und in schmalen
+   Listen rückt er unter den Text, damit der Titel seine Breite behält. */
+.c3-choices:not(.c3-choices--list) > .c3-choice:not(.c3-choice--tile) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--c3-space-1) var(--c3-space-3); }
+.c3-choices:not(.c3-choices--list) > .c3-choice:not(.c3-choice--tile):has(> .c3-choice__media) { grid-template-columns: auto minmax(0, 1fr) auto; }
+.c3-choices:not(.c3-choices--list) > .c3-choice:not(.c3-choice--tile) > .c3-choice__media { grid-row: 1 / span 2; align-self: start; }
+.c3-choices:not(.c3-choices--list) > .c3-choice:not(.c3-choice--tile) > .c3-choice__status { grid-row: 2; grid-column: 1 / -1; }
+.c3-choices:not(.c3-choices--list) > .c3-choice:not(.c3-choice--tile):has(> .c3-choice__media) > .c3-choice__status { grid-column: 2 / -1; }
+.c3-choices:not(.c3-choices--list) > .c3-choice:not(.c3-choice--tile)::after { grid-row: 1; grid-column: -2; align-self: center; }
+@container (max-width: 380px) {
+  .c3-choices--list > .c3-choice:not(.c3-choice--tile) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--c3-space-1) var(--c3-space-3); }
+  .c3-choices--list > .c3-choice:not(.c3-choice--tile):has(> .c3-choice__media) { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .c3-choices--list > .c3-choice:not(.c3-choice--tile) > .c3-choice__media { grid-row: 1 / span 2; align-self: start; }
+  .c3-choices--list > .c3-choice:not(.c3-choice--tile) > .c3-choice__status { grid-row: 2; grid-column: 1 / -1; }
+  .c3-choices--list > .c3-choice:not(.c3-choice--tile):has(> .c3-choice__media) > .c3-choice__status { grid-column: 2 / -1; }
+  .c3-choices--list > .c3-choice:not(.c3-choice--tile)::after { grid-row: 1; grid-column: -2; align-self: center; }
 }
 
 /* Schritte --------------------------------------------------------------------
@@ -998,7 +1005,7 @@ p { text-wrap: pretty; }
 /* Protokoll -------------------------------------------------------------------
    C3.log(element) füllt es. Folgt dem Ende, bis jemand nach oben scrollt. */
 
-.c3-log { position: relative; height: 240px; border-radius: var(--c3-radius-sm); background: var(--c3-color-glass-field); }
+.c3-log { container-type: inline-size; position: relative; height: 240px; border-radius: var(--c3-radius-sm); background: var(--c3-color-glass-field); }
 .c3-log__list { height: 100%; padding: var(--c3-space-2) 0; border-radius: inherit; }
 .c3-log__row { display: grid; grid-template-columns: auto 14px minmax(0, 1fr); gap: var(--c3-space-2); align-items: start; padding: 2px var(--c3-space-3); font: var(--c3-typography-code); font-size: var(--c3-font-size-xs); color: var(--c3-color-text-secondary); }
 .c3-log__time { color: var(--c3-color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -1010,6 +1017,13 @@ p { text-wrap: pretty; }
 .c3-log__row--warning .c3-log__tone { color: var(--c3-color-status-warning); }
 .c3-log__row--danger .c3-log__tone { color: var(--c3-color-status-danger); }
 .c3-log__row--warning .c3-log__text, .c3-log__row--danger .c3-log__text { color: var(--c3-color-text-primary); }
+/* Schmal: Die Zeit steht über dem Text, damit er die ganze Breite bekommt */
+@container (max-width: 360px) {
+  .c3-log__row { grid-template-columns: 14px minmax(0, 1fr); }
+  .c3-log__time { grid-column: 1 / -1; }
+  .c3-log__row:not([class*="--"]) .c3-log__tone { display: none; }
+  .c3-log__row:not([class*="--"]) .c3-log__text { grid-column: 1 / -1; }
+}
 .c3-log__jump { position: absolute; right: var(--c3-space-3); bottom: var(--c3-space-3); --btn-bg: var(--c3-color-surface-popover); box-shadow: var(--c3-shadow-sm); animation: c3-fade var(--c3-motion-duration-normal) var(--c3-motion-easing-enter); }
 
 /* Verdecktes Feld für Passwort und Key ---------------------------------------- */
@@ -1098,9 +1112,8 @@ p { text-wrap: pretty; }
 .c3-prose :is(th, td):first-child { padding-left: 0; }
 .c3-prose :is(th, td):last-child { padding-right: 0; }
 .c3-prose tr:last-child td { border-bottom: 0; }
-/* Breite Tabellen scrollen in ihrem Rahmen statt die Seite zu verbreitern */
+/* Tabellen, die sich nicht weiter umbrechen lassen, scrollen in ihrem Rahmen statt die Seite zu verbreitern */
 .c3-prose .c3-table-wrap { padding: 0; }
-.c3-prose .c3-table-wrap table { min-width: max-content; }
 
 /* Profil Desktop ---------------------------------------------------------------
    Die meisten Maße kommen aus den Tokens. Hier steht nur, was sich in der Form unterscheidet. */

@@ -458,7 +458,7 @@
             <div><div class="card-title">Verdeckte Felder und Kommazahlen</div><div class="card-sub">Das Auge zeigt die Eingabe, Plus und Minus rechnen ohne Rundungsfehler</div></div>
             <label class="c3-field"><span class="c3-label">Passwort</span><span class="c3-secret"><input class="c3-input" type="password" id="secretPass" value="Beispielwert" autocomplete="off"></span></label>
             <label class="c3-field"><span class="c3-label">Lizenzschlüssel</span><span class="c3-secret"><input class="c3-input" type="password" id="secretKey" value="ABCD-EFGH-IJKL-MNOP" autocomplete="off"></span><span class="c3-field__hint">Steht in der Bestätigung</span></label>
-            <div class="c3-grid-2">
+            <div class="c3-stack">
               <label class="c3-field"><span class="c3-label">Wartezeit in s</span>
                 <span class="c3-number"><input class="c3-input" type="number" id="numTenth" min="0" max="2" step="0.1" value="0.1"><button type="button" class="c3-number__btn" data-step="-1" tabindex="-1"><svg class="c3-icon"><use href="#i-minus"/></svg></button><button type="button" class="c3-number__btn" data-step="1" tabindex="-1"><svg class="c3-icon"><use href="#i-plus"/></svg></button></span>
               </label>
@@ -484,9 +484,9 @@
             </div>
             <div class="c3-caption" id="dlgResult" aria-live="polite">Das Ergebnis steht nach dem Schließen hier.</div>
             <hr class="c3-divider p-m-0">
-            <div class="c3-setting p-no-top"><div><div>Sprache der festen Texte</div><div class="c3-caption">Abbrechen, Schließen, Anzeigen und weitere</div></div>
+            <div class="c3-setting p-no-top"><div><div>Sprache</div><div class="c3-caption">Feste Texte der Bausteine</div></div>
               <div class="c3-segmented" role="group" aria-label="Sprache der festen Texte" id="langPick"><span class="c3-glide" aria-hidden="true"></span><button aria-pressed="true" data-lang="de">de</button><button aria-pressed="false" data-lang="en">en</button><button aria-pressed="false" data-lang="el">el</button></div></div>
-            <div class="c3-setting"><div><div>Sparsamer Betrieb</div><div class="c3-caption">Nichts läuft endlos, kein Lichtpunkt</div></div><label class="c3-switch"><input type="checkbox" role="switch" id="quietMode" aria-label="Sparsamer Betrieb"><span class="c3-switch__track"></span></label></div>
+            <div class="c3-setting"><div><div>Sparsam</div><div class="c3-caption">Nichts läuft endlos</div></div><label class="c3-switch"><input type="checkbox" role="switch" id="quietMode" aria-label="Sparsamer Betrieb"><span class="c3-switch__track"></span></label></div>
           </div>
 
           <div class="c3-card">
@@ -502,8 +502,8 @@
 
           <div class="c3-card c3-stack">
             <div><div class="card-title">Bild im Rahmen</div><div class="card-sub">Festes Seitenverhältnis, auch solange noch kein Bild da ist</div></div>
-            <div class="c3-grid-2">
-              <figure class="c3-media"><img src="../assets/wallpaper/c3yptax-wallpaper-1920x1080.png" alt="Beispielbild" loading="lazy"><figcaption class="c3-media__caption">Vor 2 s</figcaption></figure>
+            <div class="c3-stack">
+              <figure class="c3-media"><img src="../assets/wallpaper/c3yptax-wallpaper-1920x1080.png" alt="Beispielbild"><figcaption class="c3-media__caption">Vor 2 s</figcaption></figure>
               <figure class="c3-media"><div class="c3-media__empty"><svg class="c3-icon"><use href="#i-image"/></svg>Noch kein Bild empfangen</div></figure>
             </div>
           </div>
