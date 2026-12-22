@@ -186,7 +186,6 @@ function Show-C3NewProfile {
     })
     $no.Add_Click({ $d.CloseDialog($false) })
     $name.Box.Add_TextChanged({ $name.Error = $false; $d.KeepOpen = [bool]$name.Box.Text.Trim() })
-    $name.Box.Add_KeyDown({ param($s, $e) if ($e.KeyCode -eq 'Return') { $e.SuppressKeyPress = $true; $ok.PerformClick() } })
     $d.AddAction($ok); $d.AddAction($no)
     if ($d.Wait()) {
         Add-C3Profile $script:newName $script:newDevice
@@ -378,8 +377,8 @@ Nach dem Umbenennen eines Profils sprang die Auswahl an den Anfang der Liste. Be
 '@
 $b = Add-C3Button $c 'Drei Buttons' 'Secondary' '' ((Get-C3Right $b) + 8) 96
 $b.Add_Click({
-    $pick = [C3Ui.C3Dialog]::Choose($form, 'Version 2.5 installieren?', $longText, @('Installieren', 'Beim Beenden', 'Später'))
-    $answer.Text = "Antwort: $(@('keine', 'Installieren', 'Beim Beenden', 'Später')[$pick + 1])"
+    $pick = [C3Ui.C3Dialog]::Choose($form, 'Version 2.5 installieren?', $longText, @('Installieren', 'Später', 'Beim Beenden'))
+    $answer.Text = "Antwort: $(@('keine', 'Installieren', 'Später', 'Beim Beenden')[$pick + 1])"
 })
 
 $c = Add-C3Card $partDialogs 'Aufklappen' 0 184 316 168
