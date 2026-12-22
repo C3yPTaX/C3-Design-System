@@ -1,4 +1,4 @@
-/* Version 2.0.0. Generiert aus tokens/tokens.json mit scripts/build-tokens.py. Nicht von Hand bearbeiten. */
+/* Version 2.0.2. Generiert aus tokens/tokens.json mit scripts/build-tokens.py. Nicht von Hand bearbeiten. */
 
 :root {
   color-scheme: dark;
@@ -28,9 +28,9 @@
   --c3-color-glass-edge: #D5FDFE1F;
   --c3-color-glass-edge-low: #D5FDFE0F;
   --c3-color-glass-sheen: #D5FDFE0A;
-  --c3-color-light-accent: #19D4DC24;
-  --c3-color-light-secondary: #1FC7B612;
-  --c3-color-light-base: #1D6A7033;
+  --c3-color-light-accent: #19D4DC2E;
+  --c3-color-light-secondary: #1FC7B626;
+  --c3-color-light-base: #1D6A7059;
   --c3-color-border-subtle: #232A31;
   --c3-color-border-default: #2E363F;
   --c3-color-border-strong: #3D4752;

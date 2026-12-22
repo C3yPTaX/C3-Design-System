@@ -16,7 +16,7 @@ Die Dateien werden ins Projekt kopiert, nicht verlinkt. So bleibt jedes Projekt 
 ## HTML und CSS
 
 - `c3.css` enthält nur Variablen und die Regeln für reduzierte Bewegung und fehlende Transparenz.
-- Als erstes Element in `body` steht `<div class="c3-lights" aria-hidden="true"></div>`. Ohne die Lichtfelder wirkt das Glas grau.
+- Als erstes Element in `body` steht `<div class="c3-lights" aria-hidden="true"></div>`. Ohne die Lichtfelder wirkt das Glas grau. `c3-ui.js` zeichnet sie stufenlos in ein Bild, das CSS allein ist nur der Ersatz ohne JavaScript und zeigt leichte Ringe.
 - Menüs nutzen das `popover`-Attribut. Ein Element mit `backdrop-filter` bildet eine eigene Ebene, ein normal positioniertes Menü würde unter der nächsten Karte verschwinden.
 - Dialoge blenden über die Hintergrundfarbe der Abdunklung ein, nicht über deren Deckkraft. Sonst fehlt dem Glas während der Animation die Unschärfe.
 - In Frameworks wie React oder Vue werden die Variablen genauso verwendet. Für Tailwind lassen sich die Variablen in der Theme-Konfiguration referenzieren.
@@ -47,7 +47,7 @@ Kleiner als 9 pt wird nichts.
 
 Der Glas-Look funktioniert auch ohne echte Transparenz des Systems:
 
-- Das Fenster zeichnet die drei Lichtfelder (`Color.Light`) einmal pro Größe in ein Bitmap, mit feinem Rauschen gegen Streifen.
+- Das Fenster zeichnet die drei Lichtfelder (`Color.Light`) einmal pro Größe in ein Bitmap, gemeinsam berechnet und mit feinem Rauschen vor dem Runden.
 - Karten und Controls setzen `BackColor = Transparent`. WinForms zeichnet dann zuerst das Elternelement, darüber kommt die Füllung aus `Color.Glass`.
 - Karten bekommen `Glass.Panel` und eine Kante in `Glass.EdgeLow`, oben auslaufend in `Glass.Edge`. Die aktive Auswahl ist `Glass.Active`, Linien sind `Glass.Line`.
 - Die native `TextBox` braucht eine deckende Farbe. Dafür `Glass.Field` über `Glass.Panel` über `Bg.Canvas` rechnen.

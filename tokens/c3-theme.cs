@@ -1,4 +1,4 @@
-// Version 2.0.0. Generiert aus tokens/tokens.json mit scripts/build-tokens.py. Nicht von Hand bearbeiten.
+// Version 2.0.2. Generiert aus tokens/tokens.json mit scripts/build-tokens.py. Nicht von Hand bearbeiten.
 // Profil Desktop für C#. Verwendung: Theme.Load(C3Theme.Create());
 
 using System.Collections;
@@ -47,9 +47,9 @@ namespace C3Ui
                         { "Sheen", Color.FromArgb(10, 213, 253, 254) },
                     } },
                     { "Light", new Hashtable {
-                        { "Accent", Color.FromArgb(36, 25, 212, 220) },
-                        { "Secondary", Color.FromArgb(18, 31, 199, 182) },
-                        { "Base", Color.FromArgb(51, 29, 106, 112) },
+                        { "Accent", Color.FromArgb(46, 25, 212, 220) },
+                        { "Secondary", Color.FromArgb(38, 31, 199, 182) },
+                        { "Base", Color.FromArgb(89, 29, 106, 112) },
                     } },
                     { "Border", new Hashtable {
                         { "Subtle", Color.FromArgb(255, 35, 42, 49) },
