@@ -706,7 +706,8 @@ const C3 = (() => {
       m.append(head, list, empty); translate(m);
       search.addEventListener('input', filter);
       search.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
-      sel.c3Reset = () => { if (search.value) { search.value = ''; filter(); } };
+      // Escape leert ein Suchfeld von selbst und meldet das nicht immer, deshalb wird beim Öffnen stets neu gefiltert
+      sel.c3Reset = () => { search.value = ''; filter(); };
     }
     btn.addEventListener('click', () => { if (menu !== m && sel.c3Reset) sel.c3Reset(); toggleMenu(m, btn); });
     m.addEventListener('click', e => {
