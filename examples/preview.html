@@ -25,18 +25,17 @@
 
   .split { display: grid; grid-template-columns: minmax(0, 1fr) 288px; gap: var(--c3-space-4); align-items: start; }
 
-  .toolbar { display: flex; gap: var(--c3-space-2); padding: var(--c3-space-4) var(--c3-space-5); align-items: center; flex-wrap: wrap; }
+  .toolbar { display: flex; gap: var(--c3-space-2); padding: var(--c3-space-4) var(--c3-space-card); align-items: center; flex-wrap: wrap; }
   .toolbar .c3-select { width: 170px; }
   .toolbar__end { margin-left: auto; }
   .table-card { padding: 0; }
-  .table-card__head { padding: var(--c3-space-5) var(--c3-space-5) 0; }
+  .table-card__head { padding: var(--c3-space-card) var(--c3-space-card) 0; }
   .table-wrap { position: relative; overflow-x: auto; padding: 0 var(--c3-space-2); }
   .table-foot { display: flex; justify-content: space-between; align-items: center; padding: var(--c3-space-3) var(--c3-space-6) var(--c3-space-5); font: var(--c3-typography-caption); color: var(--c3-color-text-muted); }
-  .cell-device { display: flex; align-items: center; gap: var(--c3-space-2); }
   .cell-actions { display: flex; justify-content: flex-end; gap: var(--c3-space-1); }
   .c3-table th:last-child { width: 132px; }
 
-  .devices { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--c3-space-3); padding: var(--c3-space-4) var(--c3-space-5) var(--c3-space-5); }
+  .devices { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--c3-space-3); padding: var(--c3-space-4) var(--c3-space-card) var(--c3-space-card); }
   .device { padding: var(--c3-space-4); border-radius: var(--c3-radius-sm); background: var(--c3-color-glass-field); }
   .device__top { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--c3-space-3); }
   .device__name { font: var(--c3-typography-label); color: var(--c3-color-text-primary); }
@@ -56,7 +55,7 @@
   .demo__stage { margin: auto 0; min-height: 44px; }
   .demo__ends { display: flex; justify-content: space-between; gap: var(--c3-space-2); }
 
-  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--c3-space-4); }
+  .grid-2 { align-items: stretch; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--c3-space-4); }
   .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--c3-space-4); }
   .stack { display: grid; gap: var(--c3-space-4); align-content: start; }
   .row { display: flex; gap: var(--c3-space-2); flex-wrap: wrap; align-items: center; }
@@ -65,7 +64,7 @@
   .card-title { font: var(--c3-typography-heading); }
   .card-sub { font: var(--c3-typography-small); color: var(--c3-color-text-muted); margin-top: 2px; }
 
-  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--c3-space-3); }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: var(--c3-space-3); }
   .swatch { border: 1px solid var(--c3-color-glass-line); border-radius: var(--c3-radius-md); overflow: hidden; background: var(--c3-color-surface-card); }
   .swatch__color { height: 56px; border-bottom: 1px solid var(--c3-color-glass-line); }
   .swatch__meta { padding: var(--c3-space-2) var(--c3-space-3); }
@@ -73,17 +72,21 @@
   .swatch__hex { font: var(--c3-typography-code); font-size: var(--c3-font-size-xs); color: var(--c3-color-text-muted); }
 
   .type-row { display: grid; grid-template-columns: 140px 1fr; gap: var(--c3-space-4); align-items: baseline; padding: var(--c3-space-3) 0; border-bottom: 1px solid var(--c3-color-glass-line); }
-  .type-row:last-child { border-bottom: 0; }
+  .type-row:first-child, .motion-row:first-child { padding-top: 0; }
+  .type-row:last-child { padding-bottom: 0; border-bottom: 0; }
   .space-row { display: flex; align-items: center; gap: var(--c3-space-3); font: var(--c3-typography-caption); color: var(--c3-color-text-muted); }
+  .fill { display: grid; grid-template-rows: auto 1fr; }
+  .variant { display: grid; gap: var(--c3-space-2); }
   .space-row span:first-child { width: 72px; }
   .space-bar { height: 8px; border-radius: 2px; background: var(--c3-color-accent-border); }
-  .radius-box { width: 72px; height: 64px; background: var(--c3-color-surface-control); border: 1px solid var(--c3-color-border-strong); }
+  .radii { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--c3-space-3); }
+  .radius-box { height: 56px; background: var(--c3-color-surface-control); border: 1px solid var(--c3-color-border-strong); }
 
   .demo-label { font: var(--c3-typography-caption); color: var(--c3-color-text-muted); margin-bottom: var(--c3-space-2); }
 
   .motion-row .c3-code { white-space: nowrap; }
   .motion-row { display: grid; grid-template-columns: 150px 130px 1fr; gap: var(--c3-space-4); align-items: center; padding: var(--c3-space-3) 0; border-bottom: 1px solid var(--c3-color-glass-line); }
-  .motion-row:last-child { border-bottom: 0; }
+  .motion-row:last-child { padding-bottom: 0; border-bottom: 0; }
   .hover-chip {
     height: 32px; border-radius: var(--c3-radius-sm); background: var(--c3-color-surface-control);
     display: grid; place-items: center; font: var(--c3-typography-caption); color: var(--c3-color-text-secondary);
@@ -98,9 +101,12 @@
   }
   .track.is-on .track__dot { transform: translateX(calc(var(--track-w, 200px) - 28px)); }
 
-  .brand-tile { display: grid; place-items: center; min-height: 220px; background: var(--c3-color-brand-deep); border-radius: var(--c3-radius-md); border: 1px solid var(--c3-color-border-subtle); overflow: hidden; }
-  .brand-tile img { max-width: 100%; display: block; -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent); mask-image: radial-gradient(closest-side, #000 72%, transparent); }
-  .icon-row { display: flex; align-items: flex-end; gap: var(--c3-space-5); flex-wrap: wrap; padding: var(--c3-space-5); background: var(--c3-color-bg-canvas); border-radius: var(--c3-radius-md); border: 1px solid var(--c3-color-border-subtle); }
+  .brand-tile { display: grid; place-items: center; height: 264px; background: var(--c3-color-brand-deep); border-radius: var(--c3-radius-md); border: 1px solid var(--c3-color-border-subtle); overflow: hidden; }
+  .brand-tile img { max-width: 100%; mix-blend-mode: lighten; display: block; }
+  .brand-tile--fade img { -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent); mask-image: radial-gradient(closest-side, #000 72%, transparent); }
+  .brand-tile--row { grid-auto-flow: column; justify-content: space-evenly; }
+  .brand-tile--cover img { width: 100%; height: 100%; object-fit: cover; }
+  .icon-row { display: flex; align-items: flex-end; justify-content: space-evenly; gap: var(--c3-space-5); flex-wrap: wrap; padding: var(--c3-space-5); background: var(--c3-color-bg-canvas); border-radius: var(--c3-radius-md); border: 1px solid var(--c3-color-border-subtle); }
   .icon-row figure { margin: 0; display: grid; justify-items: center; gap: var(--c3-space-2); font: var(--c3-typography-caption); color: var(--c3-color-text-muted); }
   .rules { display: grid; gap: var(--c3-space-2); margin: var(--c3-space-3) 0 0; padding: 0; list-style: none; font: var(--c3-typography-small); color: var(--c3-color-text-secondary); }
   .rules li { display: flex; gap: var(--c3-space-2); }
@@ -116,7 +122,7 @@
   .win__keys span { display: grid; place-items: center; width: 46px; }
   .win__nav { display: flex; align-items: center; gap: var(--c3-space-4); padding: 0 var(--c3-space-page); border-bottom: 1px solid var(--c3-color-border-subtle); background: var(--c3-color-bg-subtle); }
   .win__nav .c3-badge { margin-left: auto; }
-  .win__body { min-height: 412px; padding: var(--c3-space-page); }
+  .win__body { min-height: 330px; padding: var(--c3-space-page); }
   .win__status { display: flex; gap: var(--c3-space-4); height: var(--c3-size-row-compact); align-items: center; padding: 0 var(--c3-space-page); border-top: 1px solid var(--c3-color-border-subtle); background: var(--c3-color-bg-subtle); font: var(--c3-typography-caption); color: var(--c3-color-text-muted); }
   .win__status span:last-child { margin-left: auto; }
   .win__cols { display: grid; grid-template-columns: minmax(0, 1fr) 312px; gap: var(--c3-space-gap); align-items: start; }
@@ -127,15 +133,15 @@
   .win .c3-table th:last-child { width: auto; }
   .win .table-wrap { padding: var(--c3-space-1); }
   .setting { display: flex; align-items: center; justify-content: space-between; gap: var(--c3-space-3); min-height: 48px; padding: var(--c3-space-2) 0; border-top: 1px solid var(--c3-color-glass-line); }
-  .setting:first-of-type { border-top: 0; }
+  .setting:last-child { min-height: 40px; padding-bottom: 0; }
   .setting .c3-input { width: 84px; }
   .setting .c3-select { width: 140px; }
   .compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--c3-space-4); }
   .compare__side { padding: var(--c3-space-card); border-radius: var(--c3-radius-lg); border: 1px solid var(--c3-color-border-subtle); background: var(--c3-color-surface-card); display: grid; gap: var(--c3-space-4); align-content: start; }
 
+  @media (max-width: 1279px) { .split { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 1100px) {
     .win__cols { grid-template-columns: minmax(0, 1fr); }
-    .split { grid-template-columns: minmax(0, 1fr); }
     .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .stat:nth-child(odd) { padding-left: 0; border-left: 0; }
     .demo { grid-column: span 3; }
@@ -256,9 +262,9 @@
                 <table class="c3-table" id="profiles">
                   <thead><tr><th>Name</th><th>Gerät</th><th>Status</th><th>Geändert</th><th><span class="c3-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Aktionen</span></th></tr></thead>
                   <tbody>
-                    <tr aria-selected="true"><td class="is-primary">Standardprofil</td><td><span class="cell-device"><svg class="c3-icon"><use href="#i-cpu"/></svg>Controller A</span></td><td><span class="c3-badge c3-badge--success">Verbunden</span></td><td>Heute, 09:42</td><td><div class="cell-actions"><button class="c3-btn c3-btn--ghost c3-btn--icon c3-btn--sm" data-menu="ctxMenu" aria-label="Weitere Aktionen"><svg class="c3-icon"><use href="#i-more"/></svg></button></div></td></tr>
-                    <tr><td class="is-primary">Präzision</td><td><span class="cell-device"><svg class="c3-icon"><use href="#i-cpu"/></svg>Controller B</span></td><td><span class="c3-badge" data-status>Getrennt</span></td><td>Gestern, 18:10</td><td><div class="cell-actions"><button class="c3-btn c3-btn--sm" data-check>Verbinden</button><button class="c3-btn c3-btn--ghost c3-btn--icon c3-btn--sm" data-menu="ctxMenu" aria-label="Weitere Aktionen"><svg class="c3-icon"><use href="#i-more"/></svg></button></div></td></tr>
-                    <tr><td class="is-primary">Streaming</td><td><span class="cell-device"><svg class="c3-icon"><use href="#i-cpu"/></svg>Controller C</span></td><td><span class="c3-badge c3-badge--warning">Firmware veraltet</span></td><td>12. Nov.</td><td><div class="cell-actions"><button class="c3-btn c3-btn--ghost c3-btn--icon c3-btn--sm" data-menu="ctxMenu" aria-label="Weitere Aktionen"><svg class="c3-icon"><use href="#i-more"/></svg></button></div></td></tr>
+                    <tr aria-selected="true"><td class="is-primary">Standardprofil</td><td>Controller A</td><td><span class="c3-badge c3-badge--success">Verbunden</span></td><td>Heute, 09:42</td><td><div class="cell-actions"><button class="c3-btn c3-btn--ghost c3-btn--icon c3-btn--sm" data-menu="ctxMenu" aria-label="Weitere Aktionen"><svg class="c3-icon"><use href="#i-more"/></svg></button></div></td></tr>
+                    <tr><td class="is-primary">Präzision</td><td>Controller B</td><td><span class="c3-badge" data-status>Getrennt</span></td><td>Gestern, 18:10</td><td><div class="cell-actions"><button class="c3-btn c3-btn--sm" data-check>Verbinden</button><button class="c3-btn c3-btn--ghost c3-btn--icon c3-btn--sm" data-menu="ctxMenu" aria-label="Weitere Aktionen"><svg class="c3-icon"><use href="#i-more"/></svg></button></div></td></tr>
+                    <tr><td class="is-primary">Streaming</td><td>Controller C</td><td><span class="c3-badge c3-badge--warning">Firmware veraltet</span></td><td>12. Nov.</td><td><div class="cell-actions"><button class="c3-btn c3-btn--ghost c3-btn--icon c3-btn--sm" data-menu="ctxMenu" aria-label="Weitere Aktionen"><svg class="c3-icon"><use href="#i-more"/></svg></button></div></td></tr>
                     <tr><td class="is-primary">Testlauf</td><td><span class="c3-small">Kein Gerät</span></td><td><span class="c3-badge">Entwurf</span></td><td>8. Nov.</td><td><div class="cell-actions"><button class="c3-btn c3-btn--ghost c3-btn--icon c3-btn--sm" data-menu="ctxMenu" aria-label="Weitere Aktionen"><svg class="c3-icon"><use href="#i-more"/></svg></button></div></td></tr>
                   </tbody>
                 </table>
@@ -364,10 +370,14 @@
       <section class="page" data-page-panel="foundations" hidden>
         <div class="page__header"><div><h1 class="c3-display">Grundlagen</h1><p>Farben, Glas, Schrift, Abstände und Radien. Alle Werte stammen aus tokens/tokens.json.</p></div></div>
 
-        <h2 class="section-title">Flächen und Rahmen</h2>
-        <div class="swatches" data-swatches="bg-canvas bg-subtle surface-card surface-input surface-popover surface-control surface-control-hover border-subtle border-default border-strong border-control"></div>
-        <h2 class="section-title">Glas und Licht</h2>
-        <div class="swatches" data-swatches="glass-panel glass-float glass-field glass-control glass-active glass-line glass-edge light-accent light-secondary light-base"></div>
+        <h2 class="section-title">Flächen</h2>
+        <div class="swatches" data-swatches="bg-canvas bg-subtle surface-card surface-input surface-popover surface-control surface-control-hover"></div>
+        <h2 class="section-title">Rahmen</h2>
+        <div class="swatches" data-swatches="border-subtle border-default border-strong border-control"></div>
+        <h2 class="section-title">Glas</h2>
+        <div class="swatches" data-swatches="glass-panel glass-float glass-field glass-control glass-active glass-line glass-edge"></div>
+        <h2 class="section-title">Licht</h2>
+        <div class="swatches" data-swatches="light-accent light-secondary light-base"></div>
         <h2 class="section-title">Text</h2>
         <div class="swatches" data-swatches="text-primary text-secondary text-muted text-disabled text-on-accent"></div>
         <h2 class="section-title">Akzent</h2>
@@ -390,18 +400,15 @@
         </div>
 
         <div class="grid-2" style="margin-top:var(--c3-space-8)">
-          <div>
+          <div class="fill">
             <h2 class="section-title" style="margin-top:0">Abstände</h2>
-            <div class="c3-card stack" id="spaces"></div>
+            <div class="c3-card stack" id="spaces" style="gap:var(--c3-space-3)"></div>
           </div>
-          <div>
+          <div class="fill">
             <h2 class="section-title" style="margin-top:0">Radien</h2>
-            <div class="c3-card row" style="gap:var(--c3-space-5)">
-              <div><div class="radius-box" style="border-radius:var(--c3-radius-xs)"></div><div class="c3-caption" style="margin-top:6px">xs 4</div></div>
-              <div><div class="radius-box" style="border-radius:var(--c3-radius-sm)"></div><div class="c3-caption" style="margin-top:6px">sm 8</div></div>
-              <div><div class="radius-box" style="border-radius:var(--c3-radius-md)"></div><div class="c3-caption" style="margin-top:6px">md 12</div></div>
-              <div><div class="radius-box" style="border-radius:var(--c3-radius-lg)"></div><div class="c3-caption" style="margin-top:6px">lg 16</div></div>
-              <div><div class="radius-box" style="border-radius:var(--c3-radius-xl)"></div><div class="c3-caption" style="margin-top:6px">xl 20</div></div>
+            <div class="c3-card stack" id="radii" style="gap:var(--c3-space-6)">
+              <div class="variant"><div class="c3-label">Web</div><div class="radii"></div></div>
+              <div class="variant" data-c3-profile="desktop"><div class="c3-label">Desktop</div><div class="radii"></div></div>
             </div>
           </div>
         </div>
@@ -414,24 +421,26 @@
         <div class="grid-2">
           <div class="c3-card stack">
             <div><div class="card-title">Buttons</div><div class="card-sub">Eine Hauptaktion pro Bereich</div></div>
-            <div class="row">
+            <div class="variant"><div class="c3-caption">Varianten</div><div class="row">
               <button class="c3-btn c3-btn--primary">Speichern</button>
               <button class="c3-btn">Abbrechen</button>
               <button class="c3-btn c3-btn--ghost">Zurücksetzen</button>
+            </div></div>
+            <div class="variant"><div class="c3-caption">Löschen</div><div class="row">
               <button class="c3-btn c3-btn--danger" data-open="dlgDelete">Löschen</button>
-            </div>
-            <div class="row">
-              <button class="c3-btn c3-btn--primary" id="busyBtn">Synchronisieren</button>
-              <button class="c3-btn" disabled>Deaktiviert</button>
               <button class="c3-btn c3-btn--hold" data-hold-demo><svg class="c3-icon"><use href="#i-trash"/></svg>Zum Löschen halten</button>
+            </div></div>
+            <div class="variant"><div class="c3-caption">Laden und deaktiviert</div><div class="row">
+              <button class="c3-btn" id="busyBtn">Synchronisieren</button>
+              <button class="c3-btn" disabled>Deaktiviert</button>
+            </div></div>
+            <div class="variant"><div class="c3-caption">Größen und Symbole</div><div class="row">
+              <button class="c3-btn c3-btn--sm">Klein</button>
+              <button class="c3-btn">Standard</button>
+              <button class="c3-btn c3-btn--lg">Groß</button>
               <span class="c3-tooltip"><button class="c3-btn c3-btn--icon" aria-label="Kopieren"><svg class="c3-icon"><use href="#i-copy"/></svg></button><span class="c3-tooltip__bubble">Kopieren</span></span>
               <span class="c3-tooltip"><button class="c3-btn c3-btn--icon c3-btn--ghost" aria-label="Bearbeiten"><svg class="c3-icon"><use href="#i-edit"/></svg></button><span class="c3-tooltip__bubble">Bearbeiten</span></span>
-            </div>
-            <div class="row">
-              <button class="c3-btn c3-btn--primary c3-btn--sm">Klein 32</button>
-              <button class="c3-btn c3-btn--primary">Standard 40</button>
-              <button class="c3-btn c3-btn--primary c3-btn--lg">Groß 44</button>
-            </div>
+            </div></div>
           </div>
 
           <div class="c3-card stack">
@@ -457,15 +466,17 @@
             </div>
             <div class="row" style="gap:var(--c3-space-5)">
               <label class="c3-check"><input type="checkbox" checked><span class="c3-check__box"><svg viewBox="0 0 12 12"><path d="m2.5 6.2 2.3 2.3 4.7-5"/></svg></span>Beim Start laden</label>
-              <label class="c3-check"><input type="checkbox"><span class="c3-check__box"><svg viewBox="0 0 12 12"><path d="m2.5 6.2 2.3 2.3 4.7-5"/></svg></span>Protokoll speichern</label>
-              <label class="c3-check"><input type="checkbox" disabled><span class="c3-check__box"><svg viewBox="0 0 12 12"><path d="m2.5 6.2 2.3 2.3 4.7-5"/></svg></span>Nicht verfügbar</label>
+              <label class="c3-check"><input type="checkbox"><span class="c3-check__box"><svg viewBox="0 0 12 12"><path d="m2.5 6.2 2.3 2.3 4.7-5"/></svg></span>Protokollieren</label>
+              <label class="c3-check"><input type="checkbox" disabled><span class="c3-check__box"><svg viewBox="0 0 12 12"><path d="m2.5 6.2 2.3 2.3 4.7-5"/></svg></span>Gesperrt</label>
             </div>
             <div class="row" style="gap:var(--c3-space-5)" role="radiogroup" aria-label="Modus">
               <label class="c3-check c3-check--radio"><input type="radio" name="mode" checked><span class="c3-check__box"></span>Automatisch</label>
               <label class="c3-check c3-check--radio"><input type="radio" name="mode"><span class="c3-check__box"></span>Manuell</label>
             </div>
-            <div class="row" style="justify-content:space-between">
+            <div class="row">
               <label class="c3-switch"><input type="checkbox" checked><span class="c3-switch__track"></span>Benachrichtigungen</label>
+            </div>
+            <div class="row">
               <div class="c3-segmented">
                 <span class="c3-glide" aria-hidden="true"></span>
                 <button aria-pressed="true">Tag</button><button aria-pressed="false">Woche</button><button aria-pressed="false">Monat</button>
@@ -646,11 +657,11 @@
         <div class="grid-2">
           <div class="c3-card stack">
             <div><div class="card-title">Hauptlogo</div><div class="card-sub">Startbildschirm, Über-Dialog, Dokumentation</div></div>
-            <div class="brand-tile"><img src="../assets/logo/c3yptax-logo-512.png" alt="C3yPTaX Logo mit Schriftzug" width="260" height="260" loading="lazy"></div>
+            <div class="brand-tile brand-tile--fade"><img src="../assets/logo/c3yptax-logo-512.png" alt="C3yPTaX Logo mit Schriftzug" width="248" height="248" loading="lazy"></div>
           </div>
           <div class="c3-card stack">
             <div><div class="card-title">Kompaktlogo</div><div class="card-sub">Wenn wenig Platz ist oder der Name bereits sichtbar ist</div></div>
-            <div class="brand-tile"><img src="../assets/mark/c3yptax-mark-256.png" alt="C3 Kompaktlogo" width="200" height="200" loading="lazy"></div>
+            <div class="brand-tile"><img src="../assets/mark/c3yptax-mark-256.png" alt="C3 Kompaktlogo" width="200" height="200" style="border-radius:var(--c3-radius-xl)" loading="lazy"></div>
           </div>
         </div>
 
@@ -667,15 +678,15 @@
         <div class="grid-2" style="margin-top:var(--c3-space-4)">
           <div class="c3-card stack">
             <div><div class="card-title">Profilbild</div><div class="card-sub">Quadratisch, verträgt runde Masken</div></div>
-            <div class="row" style="gap:var(--c3-space-5)">
-              <img src="../assets/profile/c3yptax-avatar-256.jpg" alt="Profilbild" width="96" height="96" style="border-radius:50%" loading="lazy">
-              <img src="../assets/profile/c3yptax-avatar-256.jpg" alt="" width="48" height="48" style="border-radius:50%" loading="lazy">
-              <img src="../assets/profile/c3yptax-avatar-256.jpg" alt="" width="32" height="32" style="border-radius:50%" loading="lazy">
-            </div>
+            <div class="brand-tile brand-tile--row"><img src="../assets/profile/c3yptax-avatar-256.jpg" alt="Profilbild" width="144" height="144" style="border-radius:50%" loading="lazy"><img src="../assets/profile/c3yptax-avatar-256.jpg" alt="" width="64" height="64" style="border-radius:50%" loading="lazy"><img src="../assets/profile/c3yptax-avatar-256.jpg" alt="" width="32" height="32" style="border-radius:50%" loading="lazy"></div>
+            <ul class="rules">
+              <li><svg class="c3-icon yes"><use href="#i-check"/></svg>Für Konten und Entwicklerprofile.</li>
+              <li><svg class="c3-icon no"><use href="#i-x"/></svg>Nicht als Programmicon.</li>
+            </ul>
           </div>
           <div class="c3-card stack">
             <div><div class="card-title">Wallpaper</div><div class="card-sub">Desktop, Präsentationen, Splash</div></div>
-            <img src="../assets/wallpaper/c3yptax-wallpaper-1920x1080.png" alt="C3yPTaX Wallpaper" style="width:100%;height:auto;border-radius:var(--c3-radius-md)" loading="lazy">
+            <div class="brand-tile brand-tile--cover"><img src="../assets/wallpaper/c3yptax-wallpaper-1920x1080.png" alt="C3yPTaX Wallpaper" loading="lazy"></div>
             <ul class="rules">
               <li><svg class="c3-icon no"><use href="#i-x"/></svg>Nie als Hintergrund hinter Formularen oder Tabellen.</li>
               <li><svg class="c3-icon no"><use href="#i-x"/></svg>Nie als Programmicon.</li>
@@ -858,8 +869,8 @@
     const dev = $('#newDevice [aria-selected="true"]').textContent;
     const tr = document.createElement('tr');
     tr.className = 'is-new';
-    tr.innerHTML = `<td class="is-primary"></td><td><span class="cell-device">${icon('i-cpu')}<span></span></span></td><td><span class="c3-badge c3-badge--info">Neu</span></td><td>Gerade eben</td><td><div class="cell-actions"><button class="c3-btn c3-btn--ghost c3-btn--icon c3-btn--sm" data-menu="ctxMenu" aria-label="Weitere Aktionen">${icon('i-more')}</button></div></td>`;
-    $('td', tr).textContent = name; $('.cell-device span', tr).textContent = dev;
+    tr.innerHTML = `<td class="is-primary"></td><td></td><td><span class="c3-badge c3-badge--info">Neu</span></td><td>Gerade eben</td><td><div class="cell-actions"><button class="c3-btn c3-btn--ghost c3-btn--icon c3-btn--sm" data-menu="ctxMenu" aria-label="Weitere Aktionen">${icon('i-more')}</button></div></td>`;
+    $('td', tr).textContent = name; tr.cells[1].textContent = dev;
     tbody.prepend(tr); C3.init(tr);
     const count = tbody.rows.length;
     $('#statProfiles').textContent = count; $('#navCount').textContent = count; filterTable();
@@ -961,13 +972,17 @@
   $$('[data-swatches]').forEach(box => {
     box.innerHTML = box.dataset.swatches.split(' ').map(n => {
       const v = resolveVar('--c3-color-' + n);
-      return `<div class="swatch"><div class="swatch__color" style="background:var(--c3-color-${n})"></div><div class="swatch__meta"><div class="swatch__name">${n}</div><div class="swatch__hex">${v}</div></div></div>`;
+      return `<div class="swatch" title="${n}"><div class="swatch__color" style="background:var(--c3-color-${n})"></div><div class="swatch__meta"><div class="swatch__name">${n.replace(/^(border|glass|light|text|accent|status|brand|surface)-/, '')}</div><div class="swatch__hex">${v}</div></div></div>`;
     }).join('');
   });
   $('#spaces').innerHTML = ['1', '2', '3', '4', '6', '8', '12'].map(k => {
     const v = root.getPropertyValue('--c3-space-' + k).trim();
-    return `<div class="space-row"><span>space ${k}</span><span class="space-bar" style="width:${v}"></span><span>${v}</span></div>`;
+    return `<div class="space-row"><span>space ${k}</span><span class="space-bar" style="width:${v}"></span><span>${parseFloat(v)} px</span></div>`;
   }).join('');
+
+  $$('#radii .radii').forEach(box => {
+    box.innerHTML = ['xs', 'sm', 'md', 'lg', 'xl'].map(k => `<div><div class="radius-box" style="border-radius:var(--c3-radius-${k})"></div><div class="c3-caption" style="margin-top:6px">${k} ${parseFloat(getComputedStyle(box).getPropertyValue('--c3-radius-' + k))}</div></div>`).join('');
+  });
 
   /* Marke: Icongrößen */
   $('#iconRow').innerHTML = [16, 24, 32, 48, 64, 128].map(s => `<figure><img src="../assets/icon/c3yptax-icon-${s}.png" width="${s}" height="${s}" alt="Icon ${s} px"><figcaption>${s}</figcaption></figure>`).join('');

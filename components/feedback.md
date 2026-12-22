@@ -57,11 +57,11 @@ Keine Toasts für Fehler, die eine Entscheidung brauchen. Dafür ist ein Dialog 
 
 ## Leerer Zustand
 
-Zentriert im Bereich: Symbol in einer 40 px Fläche, Titel `heading`, ein Satz in `small` und `text.muted`, optional eine Aktion. Der Text sagt, wann sich der Bereich füllt oder was man tun kann.
+Zentriert im Bereich: 24 px Symbol in `text.muted` ohne Fläche dahinter, Titel `heading`, ein Satz in `small` und `text.muted`, optional eine Aktion. Der Text sagt, wann sich der Bereich füllt oder was man tun kann.
 
 ## Fehlerzustand
 
-Wie der leere Zustand, Symbolfläche in `status.dangerSubtle`. Der Text nennt die Ursache, wenn bekannt, und was mit den Daten passiert. Aktion `Erneut versuchen`. Technische Details gehören ins Protokoll oder in einen aufklappbaren Bereich.
+Wie der leere Zustand, Symbol in `status.danger`. Der Text nennt die Ursache, wenn bekannt, und was mit den Daten passiert. Aktion `Erneut versuchen`. Technische Details gehören ins Protokoll oder in einen aufklappbaren Bereich.
 
 ## Feldfehler
 
