@@ -21,6 +21,8 @@
   C3.closeMenu()
   C3.progress(button)               liefert { set(prozent), done(text), fail(text), reset() }
   C3.log(element, { max })          Protokoll, liefert { add(text, art, zeit), clear(), follow() }
+  C3.values(select, werte)          gewählte Werte eines c3-select als Liste lesen, mit werte setzen
+  C3.sort(tabelle, spalte, richtung)   sortiert eine c3-table mit data-sortable: 'ascending', 'descending', 'none'
   C3.handoff(box, rows)             tauscht das Skeleton in box Zeile für Zeile gegen rows
   C3.enter(seite)                   Karten einer Seite nacheinander einblenden
   C3.glide(container)               Markierung neu ausrichten
@@ -33,6 +35,8 @@
   Ereignis c3-hold am Button        Halten abgeschlossen
   Ereignis c3-hold-tap              nur kurz geklickt (unter 350 ms) oder von einer Sprachausgabe ausgelöst
   Ereignis c3-open, c3-close        am Dialog (.c3-overlay)
+  Ereignis change                   am c3-select nach jeder Wahl
+  Ereignis c3-sort                  an der Tabelle, detail { column, direction }. preventDefault lässt die Zeilen stehen
   Ereignis c3-lang, c3-quiet        am Dokument, detail ist die Sprache oder der Zustand
 */
 const C3 = (() => {
@@ -71,6 +75,10 @@ const C3 = (() => {
       success: 'Erfolg',
       info: 'Hinweis',
       warning: 'Warnung',
+      all: 'Alle',
+      none: 'Keine',
+      selected: '{n} von {all}',
+      search: 'Suchen',
     },
     en: {
       cancel: 'Cancel',
@@ -93,6 +101,10 @@ const C3 = (() => {
       success: 'Success',
       info: 'Note',
       warning: 'Warning',
+      all: 'All',
+      none: 'None',
+      selected: '{n} of {all}',
+      search: 'Search',
     },
     el: {
       cancel: 'Ακύρωση',
@@ -115,6 +127,10 @@ const C3 = (() => {
       success: 'Επιτυχία',
       info: 'Σημείωση',
       warning: 'Προειδοποίηση',
+      all: 'Όλα',
+      none: 'Κανένα',
+      selected: '{n} από {all}',
+      search: 'Αναζήτηση',
     },
   };
   let forced = '';
@@ -224,11 +240,9 @@ const C3 = (() => {
     if (refocus) t.focus();
     setTimeout(() => { if (m !== menu && m.matches(':popover-open')) m.hidePopover(); }, ms('--c3-motion-duration-fast'));
   }
-  function openMenu(m, t) {
-    closeMenu();
-    if (!m.hasAttribute('popover')) m.setAttribute('popover', 'manual');
-    if (!m.matches(':popover-open')) m.showPopover();
-    const r = t.getBoundingClientRect(), gap = 4, edge = 8, list = m.getAttribute('role') === 'listbox';
+  // Legt das Menü an seinen Auslöser. Auch nach dem Filtern, weil sich die Höhe ändert.
+  function place(m, t) {
+    const r = t.getBoundingClientRect(), gap = 4, edge = 8, list = m.getAttribute('role') === 'listbox' || 'list' in m.dataset;
     m.style.minWidth = list ? r.width + 'px' : '';
     const w = m.offsetWidth, h = m.offsetHeight, cx = r.left + r.width / 2;
     const below = r.bottom + gap + h + edge <= innerHeight || r.top - gap - h < edge;
@@ -236,11 +250,17 @@ const C3 = (() => {
     const top = Math.max(edge, Math.min(below ? r.bottom + gap : r.top - gap - h, innerHeight - h - edge));
     m.style.left = left + 'px'; m.style.top = top + 'px';
     m.style.transformOrigin = `${Math.max(0, Math.min(w, cx - left))}px ${below ? 0 : h}px`;
+  }
+  function openMenu(m, t) {
+    closeMenu();
+    if (!m.hasAttribute('popover')) m.setAttribute('popover', 'manual');
+    if (!m.matches(':popover-open')) m.showPopover();
+    place(m, t);
     void m.offsetWidth;
     m.classList.add('is-open');
     t.setAttribute('aria-expanded', 'true');
     menu = m; trigger = t;
-    const first = m.querySelector('[aria-selected="true"]') || m.querySelector('.c3-menu__item');
+    const first = m.querySelector('.c3-menu__search input') || m.querySelector('[aria-selected="true"]') || m.querySelector('.c3-menu__item');
     if (first) first.focus({ preventScroll: true });
   }
   const toggleMenu = (m, t) => menu === m && trigger === t ? closeMenu() : openMenu(m, t);
@@ -249,9 +269,10 @@ const C3 = (() => {
   addEventListener('resize', () => closeMenu());
   document.addEventListener('keydown', e => {
     if (!menu) return;
-    const items = [...menu.querySelectorAll('.c3-menu__item')], i = items.indexOf(document.activeElement);
-    const go = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: -1 }[e.key];
-    if (go !== undefined) { e.preventDefault(); items.at(go % items.length).focus(); }
+    const items = [...menu.querySelectorAll('.c3-menu__item:not([hidden])')], i = items.indexOf(document.activeElement);
+    // Im Suchfeld gehören Pos1 und Ende dem Text, nur die Pfeile führen in die Liste
+    const go = (document.activeElement.matches('input') ? { ArrowDown: 0, ArrowUp: -1 } : { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: -1 })[e.key];
+    if (go !== undefined && items.length) { e.preventDefault(); items.at(go % items.length).focus(); }
     if (e.key === 'Escape') { e.stopPropagation(); closeMenu(true); }
     if (e.key === 'Tab') closeMenu(true);
   }, true);
@@ -259,7 +280,7 @@ const C3 = (() => {
   /* Dialoge ------------------------------------------------------------------- */
   const dialogs = [];
   const node = d => { const el = typeof d === 'string' ? document.getElementById(d) : d; if (!el) throw new Error(`Dialog nicht gefunden: ${d}`); return el; };
-  const fields = ov => [...ov.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]), textarea')];
+  const fields = ov => [...ov.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]), textarea')].filter(f => !f.closest('.c3-menu'));
   // Mit ungespeicherten Eingaben schließen Escape und ein Klick daneben nicht
   const dirty = ov => fields(ov).some((f, i) => f.value !== (ov.c3Start || [])[i]);
   function openDialog(d) {
@@ -608,6 +629,130 @@ const C3 = (() => {
     sync();
   }
 
+  /* Auswahlfeld: eine Wahl oder mehrere (c3-select--multi), ab zehn Einträgen oder mit data-search mit Suche -- */
+  const chosen = o => o.getAttribute('aria-selected') === 'true';
+  const valueOf = o => o.dataset.value ?? o.textContent.trim();
+  function select(sel) {
+    const btn = sel.querySelector('.c3-select__button'), m = sel.querySelector('.c3-menu'), label = btn.querySelector('span');
+    const multi = sel.classList.contains('c3-select--multi');
+    const options = () => [...m.querySelectorAll('[role="option"]')];
+    m.setAttribute('popover', 'manual');
+    if (multi) {
+      m.setAttribute('aria-multiselectable', 'true');
+      options().forEach(o => { if (!o.hasAttribute('aria-selected')) o.setAttribute('aria-selected', 'false'); if (!o.querySelector('.c3-menu__check')) o.prepend(h('span', 'c3-menu__check', svg('check'))); });
+    }
+    // Der Knopf fasst zusammen: nichts, alles, bis zu zwei Namen, sonst die Anzahl
+    const summary = sel.c3Summary = () => {
+      const all = options(), on = all.filter(chosen);
+      if (!multi) { if (on[0]) label.textContent = on[0].textContent.trim(); return; }
+      label.textContent = !on.length ? sel.dataset.none || t('none') : on.length === all.length && all.length > 1 ? sel.dataset.all || t('all')
+        : on.length <= 2 ? on.map(o => o.textContent.trim()).join(', ') : (sel.dataset.count || t('selected')).replace('{n}', on.length).replace('{all}', all.length);
+    };
+    const changed = () => { summary(); sel.dispatchEvent(new Event('change', { bubbles: true })); };
+    let search = null;
+    if (sel.hasAttribute('data-search') || options().length >= 10) {
+      // Suchfeld und Knöpfe sind keine Einträge: Die Liste bekommt deshalb ein eigenes Element mit der Rolle
+      const list = h('div', 'c3-menu__list', ...m.childNodes), empty = h('div', 'c3-menu__empty');
+      list.setAttribute('role', 'listbox'); m.removeAttribute('role'); m.dataset.list = '';
+      if (multi) { list.setAttribute('aria-multiselectable', 'true'); m.removeAttribute('aria-multiselectable'); }
+      ['aria-label', 'aria-labelledby'].forEach(a => { if (btn.hasAttribute(a)) list.setAttribute(a, btn.getAttribute(a)); });
+      search = h('input', 'c3-input'); search.type = 'search'; search.autocomplete = 'off'; search.spellcheck = false;
+      const head = h('div', 'c3-menu__search', h('label', 'c3-input-group', svg('search'), search));
+      const name = () => { const s = sel.dataset.search || t('search'); search.placeholder = s; search.setAttribute('aria-label', s); };
+      name(); document.addEventListener('c3-lang', name);
+      empty.dataset.c3Text = 'emptyTitle'; empty.hidden = true; empty.setAttribute('role', 'status');
+      const filter = () => {
+        const q = search.value.trim().toLowerCase();
+        let n = 0;
+        options().forEach(o => { o.hidden = !o.textContent.toLowerCase().includes(q); if (!o.hidden) n++; });
+        // Eine Gruppe ohne sichtbaren Eintrag verschwindet mit ihrer Überschrift
+        list.querySelectorAll('.c3-menu__group').forEach(g => {
+          let x = g.nextElementSibling, any = false;
+          for (; x && !x.matches('.c3-menu__group'); x = x.nextElementSibling) if (x.matches('[role="option"]') && !x.hidden) any = true;
+          g.hidden = !any;
+        });
+        empty.hidden = n > 0;
+        if (menu === m) place(m, btn);
+      };
+      if (multi) {
+        // Alle und Keine wirken auf das, was die Suche gerade zeigt
+        const tools = h('div', 'c3-menu__tools');
+        [['all', 'true'], ['none', 'false']].forEach(([key, on]) => {
+          const b = h('button', 'c3-btn c3-btn--ghost c3-btn--sm'); b.type = 'button'; b.dataset.c3Text = key;
+          b.addEventListener('click', () => { options().filter(o => !o.hidden).forEach(o => o.setAttribute('aria-selected', on)); changed(); });
+          tools.append(b);
+        });
+        head.append(tools);
+      }
+      m.append(head, list, empty); translate(m);
+      search.addEventListener('input', filter);
+      search.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+      sel.c3Reset = () => { if (search.value) { search.value = ''; filter(); } };
+    }
+    btn.addEventListener('click', () => { if (menu !== m && sel.c3Reset) sel.c3Reset(); toggleMenu(m, btn); });
+    m.addEventListener('click', e => {
+      const item = e.target.closest('[role="option"]');
+      if (!item) return;
+      if (multi) item.setAttribute('aria-selected', String(!chosen(item)));
+      else { options().forEach(x => x.setAttribute('aria-selected', String(x === item))); closeMenu(true); }
+      changed();
+    });
+    if (multi) { summary(); document.addEventListener('c3-lang', summary); }
+  }
+  function values(sel, list) {
+    const opts = [...sel.querySelectorAll('[role="option"]')];
+    if (list !== undefined) {
+      const want = [].concat(list).map(String);
+      opts.forEach(o => o.setAttribute('aria-selected', String(want.includes(valueOf(o)))));
+      if (sel.c3Summary) sel.c3Summary();
+    }
+    return opts.filter(chosen).map(valueOf);
+  }
+
+  /* Sortierbare Tabelle: aria-sort am Spaltenkopf ist der Zustand. Zahlen nach Wert, Daten nach Zeit, sonst nach
+     Alphabet, bei Gleichstand bleibt die Reihenfolge. Dasselbe Verhalten wie C3Table unter Windows. ------------- */
+  const numberOf = s => /^[-+]?\d+([.,]\d+)?$/.test(s) ? +s.replace(',', '.') : NaN;   // ohne Tausenderpunkte, sonst gälte 12.11.2026 als Zahl
+  const timeOf = s => {
+    const d = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:,?\s+(\d{1,2}):(\d{2}))?$/);
+    if (d) return new Date(+d[3], d[2] - 1, +d[1], +(d[4] || 0), +(d[5] || 0)).getTime();
+    return /^\d{4}-\d{2}-\d{2}/.test(s) ? Date.parse(s) : NaN;
+  };
+  // Was sortiert wird: data-sort an der Zelle, sonst datetime eines time-Elements, sonst der sichtbare Text
+  const sortKey = td => { if (!td) return ''; const tm = td.querySelector('time[datetime]'); return td.dataset.sort ?? (tm ? tm.getAttribute('datetime') : td.textContent.trim()); };
+  function sort(table, column, direction = 'ascending') {
+    const heads = [...table.tHead.rows[0].cells], body = table.tBodies[0];
+    if (direction === 'none') column = -1;
+    heads.forEach((th, i) => { if (th.hasAttribute('aria-sort')) th.setAttribute('aria-sort', i === column ? direction : 'none'); });
+    // Die Seite darf selbst sortieren, etwa auf dem Server: data-sortable="manual" oder preventDefault
+    const go = table.dispatchEvent(new CustomEvent('c3-sort', { bubbles: true, cancelable: true, detail: { column, direction } }));
+    if (!go || table.dataset.sortable === 'manual') return;
+    const rows = [...body.rows];
+    // Die ursprüngliche Reihenfolge merken. Zeilen, die später dazukamen, stehen danach oben.
+    rows.forEach((r, i) => { if (!table.c3Sorted) r.c3Order = i; else if (r.c3Order === undefined) r.c3Order = -1; r.classList.remove('is-new'); });
+    table.c3Sorted = column >= 0;
+    const text = new Intl.Collator(langOf(), { sensitivity: 'base' });
+    const keys = new Map(rows.map(r => [r, sortKey(r.cells[column])]));
+    const compare = (x, y) => {
+      let a = numberOf(x), b = numberOf(y);
+      if (!isNaN(a) && !isNaN(b)) return a - b;
+      a = timeOf(x); b = timeOf(y);
+      return !isNaN(a) && !isNaN(b) ? a - b : text.compare(x, y);
+    };
+    rows.sort((p, q) => column < 0 ? p.c3Order - q.c3Order : (direction === 'descending' ? -1 : 1) * compare(keys.get(p), keys.get(q)) || p.c3Order - q.c3Order);
+    body.append(...rows);
+  }
+  function sortable(table) {
+    [...table.tHead.rows[0].cells].forEach((th, i) => {
+      if (th.dataset.sort === 'off' || !th.textContent.trim() || th.querySelector('.c3-sr')) return;
+      const b = h('button', 'c3-table__sort', ...th.childNodes, svg('chevron'));
+      b.type = 'button';
+      th.append(b);
+      if (!th.hasAttribute('aria-sort')) th.setAttribute('aria-sort', 'none');
+      // Aufsteigend, absteigend, dann wieder die ursprüngliche Reihenfolge
+      b.addEventListener('click', () => sort(table, i, { none: 'ascending', ascending: 'descending', descending: 'none' }[th.getAttribute('aria-sort')] || 'ascending'));
+    });
+  }
+
   /* Verdecktes Feld ----------------------------------------------------------- */
   function secret(box) {
     const input = box.querySelector('input');
@@ -775,17 +920,8 @@ const C3 = (() => {
       new MutationObserver(set).observe(p, { attributes: true, attributeFilter: ['aria-valuenow', 'aria-valuemin', 'aria-valuemax'] });
       set();
     });
-    all('.c3-select', root).filter(once).forEach(sel => {
-      const btn = sel.querySelector('.c3-select__button'), m = sel.querySelector('.c3-menu');
-      m.setAttribute('popover', 'manual');
-      btn.addEventListener('click', () => toggleMenu(m, btn));
-      m.querySelectorAll('.c3-menu__item').forEach(item => item.addEventListener('click', () => {
-        m.querySelectorAll('.c3-menu__item').forEach(x => x.setAttribute('aria-selected', String(x === item)));
-        btn.querySelector('span').textContent = item.textContent;
-        closeMenu(true);
-        sel.dispatchEvent(new Event('change', { bubbles: true }));
-      }));
-    });
+    all('.c3-select', root).filter(once).forEach(select);
+    all('table.c3-table[data-sortable]', root).filter(once).forEach(sortable);
     // data-menu="id": Aktionsmenü, das sich mehrere Auslöser teilen dürfen
     all('[data-menu]', root).filter(once).forEach(btn => {
       const m = document.getElementById(btn.dataset.menu);
@@ -807,5 +943,5 @@ const C3 = (() => {
 
   quietSync();
   init();
-  return { init, icon, toast, confirm, dialog, openDialog, closeDialog, openMenu, closeMenu, progress, log, handoff, enter, glide, quiet, lang, t, texts: TEXTS };
+  return { init, icon, toast, confirm, dialog, openDialog, closeDialog, openMenu, closeMenu, progress, log, values, sort, handoff, enter, glide, quiet, lang, t, texts: TEXTS };
 })();

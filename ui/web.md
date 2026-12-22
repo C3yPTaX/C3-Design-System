@@ -80,7 +80,7 @@ element.addEventListener('c3-hold', löschen); element.addEventListener('c3-hold
 
 Alles, was an `C3.toast`, `C3.confirm`, `C3.dialog` und `log.add` übergeben wird, landet als Text im Dokument, nie als HTML. Eigenes Markup kommt nur als Element über `body` hinein.
 
-**Sprachen:** Eingebaut sind `de`, `en` und `el`. Es gilt die Sprache aus `<html lang>`, ohne Angabe Deutsch, bei einer unbekannten Sprache Englisch. Ändert sich `lang` am `html`-Element oder ruft man `C3.lang(code)` auf, wechseln alle festen Texte sofort, auch in offenen Dialogen. Fehlt ein Schlüssel in einer Sprache, gilt der deutsche Text. Schlüssel: `cancel`, `next`, `close`, `show`, `hide`, `less`, `more`, `emptyTitle`, `remaining`, `toEnd`, `locked`, `log`, `stepOpen`, `stepActive`, `stepDone`, `stepError`, `success`, `info`, `warning`, `error`. Gleiche Schlüssel heißen unter Windows in `Texts` genauso. `C3.t('emptyTitle')` liefert einen Text für das eigene Skript.
+**Sprachen:** Eingebaut sind `de`, `en` und `el`. Es gilt die Sprache aus `<html lang>`, ohne Angabe Deutsch, bei einer unbekannten Sprache Englisch. Ändert sich `lang` am `html`-Element oder ruft man `C3.lang(code)` auf, wechseln alle festen Texte sofort, auch in offenen Dialogen. Fehlt ein Schlüssel in einer Sprache, gilt der deutsche Text. Schlüssel: `cancel`, `next`, `close`, `show`, `hide`, `less`, `more`, `emptyTitle`, `remaining`, `toEnd`, `locked`, `log`, `stepOpen`, `stepActive`, `stepDone`, `stepError`, `success`, `info`, `warning`, `error`, `all`, `none`, `selected`, `search`. Gleiche Schlüssel heißen unter Windows in `Texts` genauso. `C3.t('emptyTitle')` liefert einen Text für das eigene Skript.
 
 **Sparsamer Betrieb:** `C3.quiet(true)` hält alles an, was endlos läuft (Ladekreis, Skeleton, unbestimmter Fortschritt), und schaltet den Lichtpunkt der Karten ab. Dasselbe gilt von selbst, solange das Dokument verdeckt oder minimiert ist. Zustände bleiben lesbar, weil neben jedem Ladezeichen ein Text steht. Das Ereignis `c3-quiet` am Dokument meldet den Wechsel, damit eigene Takte mitgehen können.
 
@@ -109,6 +109,14 @@ Symbole: `<svg class="c3-icon"><use href="#i-search"/></svg>`. Den Satz bringt `
 <div class="c3-select">
   <button type="button" class="c3-select__button" aria-haspopup="listbox" aria-expanded="false" aria-label="Status"><span>Alle</span><svg class="c3-icon"><use href="#i-chevron"/></svg></button>
   <div class="c3-menu" role="listbox"><button type="button" class="c3-menu__item" role="option" aria-selected="true">Alle</button><button type="button" class="c3-menu__item" role="option">Verbunden</button></div>
+</div>
+
+<!-- Mehrere Werte: c3-select--multi. Der Knopf fasst zusammen (nichts, alles, bis zu zwei Namen, sonst die Anzahl).
+     data-none, data-all, data-count und data-search ersetzen die festen Texte. Ab zehn Einträgen oder mit data-search gibt es ein Suchfeld,
+     c3-menu__group gliedert. Werte: C3.values(element), setzen mit C3.values(element, ['a1', 'b1']). -->
+<div class="c3-select c3-select--multi" id="server" data-none="Kein Server" data-all="Alle Server" data-count="{n} von {all} Servern" data-search="Server suchen">
+  <button type="button" class="c3-select__button" aria-haspopup="listbox" aria-expanded="false" aria-label="Server"><span></span><svg class="c3-icon"><use href="#i-chevron"/></svg></button>
+  <div class="c3-menu" role="listbox"><div class="c3-menu__group">Spiel A</div><button type="button" class="c3-menu__item" role="option" data-value="a1" aria-selected="true">Server 1</button><button type="button" class="c3-menu__item" role="option" data-value="a2">Server 2</button></div>
 </div>
 
 <!-- Auswahl -->
@@ -150,10 +158,13 @@ Symbole: `<svg class="c3-icon"><use href="#i-search"/></svg>`. Den Satz bringt `
 <!-- Kennzahlen: eine Karte, durch Linien getrennt -->
 <div class="c3-card c3-stats"><div class="c3-stat"><div class="c3-stat__label">Profile</div><div class="c3-stat__value">4</div><div class="c3-stat__meta">1 Entwurf</div></div></div>
 
-<!-- Tabelle: c3-table-wrap lässt sie am Handy in der Karte scrollen -->
+<!-- Tabelle: c3-table-wrap lässt sie am Handy in der Karte scrollen.
+     data-sortable macht die Spaltenköpfe zu Buttons: aufsteigend, absteigend, ursprünglich. aria-sort am th ist der Zustand.
+     Sortiert wird nach data-sort der Zelle, sonst nach datetime eines time-Elements, sonst nach dem Text. data-sort="off" am th nimmt eine Spalte aus.
+     data-sortable="manual": Die Seite sortiert selbst und hört auf c3-sort (detail.column, detail.direction). Von außen: C3.sort(tabelle, 0, 'descending'). -->
 <div class="c3-card c3-table-card">
   <div class="c3-toolbar"><button class="c3-btn c3-btn--ghost c3-toolbar__end">Aktualisieren</button></div>
-  <div class="c3-table-wrap"><table class="c3-table"><thead><tr><th>Name</th><th>Status</th></tr></thead>
+  <div class="c3-table-wrap"><table class="c3-table" data-sortable><thead><tr><th>Name</th><th>Status</th></tr></thead>
     <tbody><tr aria-selected="true"><td class="is-primary">Standardprofil</td><td><span class="c3-badge c3-badge--success">Verbunden</span></td></tr></tbody></table></div>
   <div class="c3-table-foot"><span>1 Profil</span></div>
 </div>

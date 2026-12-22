@@ -561,6 +561,27 @@ p { text-wrap: pretty; }
 .c3-menu__item--danger { color: var(--c3-color-status-danger); }
 .c3-menu__item--danger .c3-icon { color: var(--c3-color-status-danger); }
 .c3-menu__sep { height: 1px; margin: var(--c3-space-1) var(--c3-space-3); background: var(--c3-color-glass-line); }
+/* Liste eines Auswahlfelds: begrenzte Höhe, bei Bedarf mit Suche und mehreren gewählten Einträgen */
+.c3-menu[role="listbox"], .c3-menu[data-list] { max-height: min(320px, calc(100dvh - 16px)); }
+.c3-menu__search {
+  position: sticky; top: calc(var(--c3-space-1) * -1); z-index: 1; display: grid; gap: var(--c3-space-1);
+  margin: calc(var(--c3-space-1) * -1) calc(var(--c3-space-1) * -1) var(--c3-space-1); padding: var(--c3-space-2) var(--c3-space-2) var(--c3-space-1);
+  border-bottom: 1px solid var(--c3-color-glass-line); border-radius: var(--c3-radius-md) var(--c3-radius-md) 0 0; background: var(--c3-color-surface-popover);
+}
+.c3-menu__search .c3-input { height: var(--c3-size-control-sm); }
+.c3-menu__tools { display: flex; gap: var(--c3-space-1); }
+.c3-menu__group { padding: var(--c3-space-2) var(--c3-space-3) var(--c3-space-1); font: var(--c3-typography-caption); color: var(--c3-color-text-muted); }
+.c3-menu__empty { padding: var(--c3-space-3); font: var(--c3-typography-small); color: var(--c3-color-text-muted); }
+.c3-menu__check {
+  display: grid; place-items: center; flex: none; width: 16px; height: 16px;
+  border: 1px solid var(--c3-color-border-control); border-radius: var(--c3-radius-xs); background: var(--c3-color-glass-field);
+  transition: background-color var(--c3-motion-duration-fast) var(--c3-motion-easing-standard), border-color var(--c3-motion-duration-fast) var(--c3-motion-easing-standard);
+}
+.c3-menu__item .c3-menu__check .c3-icon { width: 12px; height: 12px; color: var(--c3-color-text-on-accent); opacity: 0; transition: opacity var(--c3-motion-duration-fast) var(--c3-motion-easing-enter); }
+.c3-menu__item[aria-selected="true"] .c3-menu__check { border-color: var(--c3-color-accent-default); background: var(--c3-color-accent-default); }
+.c3-menu__item[aria-selected="true"] .c3-menu__check .c3-icon { opacity: 1; }
+.c3-select--multi .c3-menu__item[aria-selected="true"] { color: var(--c3-color-text-primary); }
+.c3-select__button > span { min-width: 0; overflow-wrap: anywhere; }
 .c3-menu__item kbd { margin-left: auto; padding-left: var(--c3-space-6); font: var(--c3-typography-caption); color: var(--c3-color-text-muted); }
 
 /* Tabs ----------------------------------------------------------------------- */
@@ -751,6 +772,18 @@ p { text-wrap: pretty; }
 .c3-table tbody tr:hover td:first-child::before { background: var(--c3-color-glass-edge-low); }
 .c3-table tbody tr[aria-selected="true"] td:first-child::before { background: var(--c3-color-glass-active); }
 .c3-table tbody tr[aria-selected="true"] td.is-primary { color: var(--c3-color-accent-text); }
+/* Sortieren: Der Spaltenkopf ist ein Button, aria-sort am th ist der Zustand. Der Chevron zeigt nach unten für absteigend. */
+.c3-table__sort {
+  display: inline-flex; align-items: center; gap: var(--c3-space-1); height: 100%; margin: 0; padding: 0;
+  border: 0; border-radius: var(--c3-radius-xs); background: none; color: inherit; font: inherit; cursor: pointer;
+  transition: color var(--c3-motion-duration-fast) var(--c3-motion-easing-standard);
+}
+.c3-table th.is-num .c3-table__sort { flex-direction: row-reverse; }
+.c3-table__sort .c3-icon { width: 12px; height: 12px; opacity: 0; transition: opacity var(--c3-motion-duration-fast) var(--c3-motion-easing-standard), rotate var(--c3-motion-duration-normal) var(--c3-motion-easing-standard); }
+.c3-table__sort:hover, .c3-table th:is([aria-sort="ascending"], [aria-sort="descending"]) .c3-table__sort { color: var(--c3-color-text-primary); }
+.c3-table__sort:hover .c3-icon, .c3-table__sort:focus-visible .c3-icon { opacity: 0.6; }
+.c3-table th:is([aria-sort="ascending"], [aria-sort="descending"]) .c3-table__sort .c3-icon { opacity: 1; }
+.c3-table th[aria-sort="ascending"] .c3-table__sort .c3-icon { rotate: 180deg; }
 .c3-table tbody tr.is-new td { animation: c3-row-new var(--c3-motion-duration-loop) var(--c3-motion-easing-standard); }
 @keyframes c3-row-new {
   0% { opacity: 0; transform: translateY(calc(var(--c3-motion-distance-shift) * -1)); background: var(--c3-color-glass-active); }
@@ -954,6 +987,9 @@ p { text-wrap: pretty; }
 .c3-choice--tile .c3-choice__body { grid-area: body; padding: var(--c3-space-3) 0 var(--c3-space-3) var(--c3-space-4); }
 .c3-choice--tile .c3-choice__status { grid-area: status; align-self: center; }
 .c3-choice--tile::after { grid-area: mark; align-self: center; }
+/* Der Rand liegt über dem Bild, sonst begänne er erst darunter. Gilt für Ruhe, Hover und gewählt. */
+.c3-choice--tile { box-shadow: none; }
+.c3-choice--tile::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--choice-edge); pointer-events: none; transition: box-shadow var(--c3-motion-duration-fast) var(--c3-motion-easing-standard); }
 /* Der Status steht rechts, solange die Karte breit genug ist: in der Liste ab 380 px. Im Raster und in schmalen
    Listen rückt er unter den Text, damit der Titel seine Breite behält. */
 .c3-choices:not(.c3-choices--list) > .c3-choice:not(.c3-choice--tile) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--c3-space-1) var(--c3-space-3); }

@@ -50,7 +50,18 @@ Validierung erst beim Verlassen des Feldes oder beim Absenden, nicht bei jedem T
 - Einträge in `size.row.compact` (Web 36 px, Desktop 28 px), Radius `sm`, Hover `glass.line`, gewählter Eintrag in `accent.text`.
 - Tastatur: Pfeiltasten wechseln, Enter wählt, Escape schließt und gibt den Fokus zurück.
 - Bewegung: wächst aus dem Feld, `slow` mit `liquid`. Schließen `fast` mit `exit`. Chevron dreht 180 Grad.
-- Ab etwa zehn Einträgen bekommt die Liste ein Suchfeld.
+- Ab etwa zehn Einträgen bekommt die Liste ein Suchfeld. Es steht oben in der Liste und bleibt beim Scrollen stehen, die Liste ist höchstens 320 px hoch. Passt nichts zur Suche, steht dort `Nichts gefunden`.
+
+### Mehrere Werte
+
+Nur im Web, als `c3-select--multi`. Windows-Programme haben dafür derzeit keinen Baustein.
+
+- Jeder Eintrag hat links ein Kästchen 16 px wie eine Checkbox. Ein Klick wählt an oder ab, die Liste bleibt offen.
+- Der Knopf fasst die Wahl zusammen: nichts gewählt (`Kein Server`), alles gewählt (`Alle Server`), bis zu zwei Namen, sonst die Anzahl (`3 von 12 Servern`).
+- Mit Suchfeld gibt es darunter `Alle` und `Keine`. Beide wirken nur auf die Einträge, die die Suche gerade zeigt.
+- Gruppen haben eine Überschrift in `caption` und `text.muted`. Eine Gruppe ohne Treffer verschwindet mit ihrer Überschrift.
+- Tastatur: Der Fokus beginnt im Suchfeld, Pfeil nach unten führt in die Liste, Leertaste oder Enter schaltet den Eintrag um, Escape schließt und gibt den Fokus an den Knopf zurück.
+- Für bis zu fünf Möglichkeiten sind sichtbare Checkboxen besser.
 
 ## Checkbox und Radio
 
@@ -75,8 +86,8 @@ Die Beschriftung ist klickbar. Der Haken zeichnet sich in `fast` mit `enter`. Ch
 
 - Eingabefeld, rechts Minus und Plus als Symbole mit 24 px Fläche. Am Ende des Bereichs wird das jeweilige Symbol `text.disabled`.
 - Pfeiltasten und Mausrad ändern den Wert, gehaltene Symbole laufen weiter. Eigene Eingaben werden beim Verlassen auf den erlaubten Bereich gebracht.
-- Die Einheit steht in der Beschriftung (`Verzögerung in ms`).
-- Die Schrittweite bestimmt die Nachkommastellen: Bei 0,1 steht immer eine Stelle (`1.0`), bei 0,05 zwei. Gerechnet wird in ganzen Schritten ab dem Minimum, aus 0,1 und 0,2 wird 0,3. Liegt der Wert zwischen zwei Schritten, führt Plus oder Minus zum nächsten Schritt.
+- Die Einheit steht in der Beschriftung (`Verzögerung in ms`), unter Windows wahlweise mit `Unit` im Feld.
+- Die Schrittweite bestimmt die Nachkommastellen: Bei 0,1 steht immer eine Stelle (`1.0`), bei 0,05 zwei. Gerechnet wird in ganzen Schritten ab dem Minimum, aus 0,1 und 0,2 wird 0,3. Liegt der Wert zwischen zwei Schritten, führt Plus oder Minus im Web zum nächsten Schritt. Unter Windows zählt das Feld vom aktuellen Wert aus: 0,83 plus 0,1 ergibt 0,93.
 - Jeder Schritt meldet die Änderung sofort, eine eigene Eingabe beim Verlassen. Im Web `step="0.1"` am Feld, unter Windows `C3Number` mit `Step` und `Decimals`.
 
 ## Verdecktes Feld
@@ -107,7 +118,8 @@ Für eine Wahl aus wenigen Möglichkeiten, die Bild, Erklärung oder Status brau
 - Als Link oder Button löst die Karte sofort etwas aus. Die Marke entfällt bei Links, gewählt ist dann die Karte der aktuellen Seite.
 - Eine gesperrte Karte nennt immer ihren Grund in einem kurzen Satz (`Im Tarif nicht enthalten`). Der Grund gehört für Sprachausgaben zur Beschreibung der Karte.
 - Gewählt ist nie nur Farbe: Die Marke oder der Rahmen zeigt es zusätzlich.
-- Karten einer Gruppe sind gleich aufgebaut. Unter 480 px Breite rückt der Status unter den Text.
+- Karten einer Gruppe sind gleich aufgebaut. Im Raster und in Listen unter 380 px Breite rückt der Status unter den Text.
+- Unter Windows gibt es keine Kachel mit Bild oben. Der Status steht dort als eigene Zeile mit Punkt statt als Badge, `Badge` steht hinter dem Titel.
 
 ## Regler
 

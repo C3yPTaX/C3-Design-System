@@ -264,6 +264,10 @@
     said({ discard: 'Verworfen.', cancel: 'Abgebrochen.', save: 'Gespeichert.' }[r] || 'Geschlossen ohne Wahl.');
   });
 
+  /* Mehrere Werte */
+  const multiShow = () => { $('#multiValues').textContent = 'Werte: ' + (C3.values($('#multiDemo')).join(', ') || 'keine'); };
+  $('#multiDemo').addEventListener('change', multiShow); multiShow();
+
   /* Sprache der festen Texte und sparsamer Betrieb */
   $('#langPick').addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (b) C3.lang(b.dataset.lang); });
   $('#quietMode').addEventListener('change', e => C3.quiet(e.target.checked));

@@ -59,7 +59,7 @@ Verhalten:
 
 Für Vorgänge, die ohne Antwort von selbst weiterlaufen: Neustart, Herunterfahren, Abmelden. Im Web `C3.confirm` mit `seconds`, unter Windows `C3Dialog.Countdown`.
 
-- Unter dem Text steht der Rest in `label` (`Noch 42 s`), darunter ein 4 px hoher Balken in `accent.default`, der gleichmäßig leer läuft.
+- Unter dem Text steht der Rest in `label` (`Noch 42 s`), darunter ein 4 px hoher Balken in `accent.default`, der gleichmäßig leer läuft. Unter Windows steht die Restzeit nur im Text, ohne Balken.
 - Der Text sagt, was nach Ablauf geschieht. Das Ergebnis unterscheidet bestätigt, abgebrochen und abgelaufen.
 - Gemessen wird an der Uhr. Ein verdecktes oder gedrosseltes Fenster läuft nicht nach.
 - Der Balken bleibt bei reduzierter Bewegung, weil er Zeit anzeigt. Im sparsamen Betrieb rückt er einmal je Sekunde.

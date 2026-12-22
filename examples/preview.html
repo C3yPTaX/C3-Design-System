@@ -489,6 +489,17 @@
             <div class="c3-setting"><div><div>Sparsam</div><div class="c3-caption">Nichts läuft endlos</div></div><label class="c3-switch"><input type="checkbox" role="switch" id="quietMode" aria-label="Sparsamer Betrieb"><span class="c3-switch__track"></span></label></div>
           </div>
 
+          <div class="c3-card c3-stack">
+            <div><div class="card-title">Mehrere Werte und Sortieren</div><div class="card-sub">Auswahlfeld mit Suche, Spaltenköpfe als Buttons</div></div>
+            <div class="c3-field"><span class="c3-label" id="lblMulti">Standorte</span>
+              <div class="c3-select c3-select--multi" id="multiDemo" data-none="Kein Standort" data-all="Alle Standorte" data-count="{n} von {all} Standorten" data-search="Standort suchen">
+                <button type="button" class="c3-select__button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="lblMulti"><span></span><svg class="c3-icon"><use href="#i-chevron"/></svg></button>
+                <div class="c3-menu" role="listbox"><div class="c3-menu__group">Nord</div><button type="button" class="c3-menu__item" role="option" data-value="n1" aria-selected="true">Nord 1</button><button type="button" class="c3-menu__item" role="option" data-value="n2">Nord 2</button><button type="button" class="c3-menu__item" role="option" data-value="n3">Nord 3</button><button type="button" class="c3-menu__item" role="option" data-value="n4">Nord 4</button><button type="button" class="c3-menu__item" role="option" data-value="n5">Nord 5</button><button type="button" class="c3-menu__item" role="option" data-value="n6">Nord 6</button><div class="c3-menu__group">Süd</div><button type="button" class="c3-menu__item" role="option" data-value="s1">Süd 1</button><button type="button" class="c3-menu__item" role="option" data-value="s2" aria-selected="true">Süd 2</button><button type="button" class="c3-menu__item" role="option" data-value="s3">Süd 3</button><button type="button" class="c3-menu__item" role="option" data-value="s4">Süd 4</button><button type="button" class="c3-menu__item" role="option" data-value="s5">Süd 5</button><button type="button" class="c3-menu__item" role="option" data-value="s6">Süd 6</button></div>
+              </div>
+              <span class="c3-field__hint" id="multiValues" aria-live="polite"></span></div>
+            <div class="c3-table-wrap p-flush"><table class="c3-table" id="sortDemo" data-sortable><thead><tr><th>Name</th><th class="is-num">Tasten</th><th class="is-num">Antwort in ms</th><th>Gekauft</th></tr></thead><tbody><tr><td class="is-primary">Controller A</td><td class="is-num">12</td><td class="is-num">4,5</td><td>12.11.2026</td></tr><tr><td class="is-primary">controller b</td><td class="is-num">3</td><td class="is-num">12,0</td><td>02.03.2026</td></tr><tr><td class="is-primary">Controller C</td><td class="is-num">101</td><td class="is-num">0,8</td><td>28.12.2025</td></tr><tr><td class="is-primary">Adapter</td><td class="is-num">20</td><td class="is-num">7,25</td><td>05.11.2026</td></tr></tbody></table></div>
+          </div>
+
           <div class="c3-card">
             <article class="c3-prose">
               <h2>Formatierter Text</h2>

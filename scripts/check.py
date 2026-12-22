@@ -15,7 +15,7 @@ Prüft:
    10. Tokennamen in der Dokumentation existieren
    11. install.py liefert vollständige Dateien, PowerShell-Dateien haben eine BOM
    12. Web läuft unter strenger CSP: kein style-Attribut, kein Inline-Skript, kein eingefügtes style-Element
-   13. Feste Texte in allen Sprachen vollständig, neue Bausteine für Web und Windows vorhanden
+   13. Feste Texte in allen Sprachen vollständig und im Web wie unter Windows gleich, neue Bausteine für beide vorhanden
 
 Benötigt Pillow für Punkt 6 und 7. Ohne Pillow werden diese Punkte übersprungen.
 """
@@ -367,6 +367,17 @@ for lang, have in keys.items():
         fail(f"ui/c3-ui.js: Texte in {lang} weichen von de ab, {sorted(have ^ keys['de'])}")
 for key in sorted(set(re.findall(r"data-c3-(?:text|label)=\"(\w+)\"", webref + "".join(samples.values()))) - keys.get("de", set())):
     fail(f"Text {key} gibt es in C3.texts nicht")
+
+# Gemeinsame Schlüssel lauten im Web und unter Windows in jeder Sprache gleich. Platzhalter zählen nicht mit.
+win_texts = {}
+for lang in ("de", "en", "el"):
+    part = re.search(rf'\{{ "{lang}", new Dictionary<string, string> \{{(.*?)\}} \}}', cs, re.S)
+    win_texts[lang] = dict(re.findall(r'\{ "(\w+)", "([^"]*)" \}', part.group(1))) if part else {}
+for lang, text in langs.items():
+    web_texts = dict(re.findall(r"^      (\w+): '([^']*)',", text, re.M))
+    for key in sorted(set(web_texts) & set(win_texts.get(lang, {}))):
+        if web_texts[key] != win_texts[lang][key]:
+            fail(f"Text {key} in {lang}: Web '{web_texts[key]}', Windows '{win_texts[lang][key]}'")
 
 # Jeder neue Baustein braucht beide Seiten und die Regel in components/
 rules = "".join(text for p, text in md.items() if p.parent.name == "components")

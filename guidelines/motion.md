@@ -109,7 +109,7 @@ Reduzierte Bewegung ist ein Wunsch des Nutzers, sparsamer Betrieb ein Zustand de
 
 - Endlosanimationen stehen: Ladekreis, Skeleton, unbestimmter Fortschritt.
 - Der Lichtpunkt der Karten ist aus, Mausbewegungen lösen nichts aus.
-- Übergänge nach einer Bedienung bleiben, weil sie kurz sind und von selbst enden.
+- Übergänge nach einer Bedienung bleiben im Web, weil sie kurz sind und von selbst enden. Windows-Programme lassen auch kurze Übergänge weg, der Ladekreis rückt dort einmal pro Sekunde weiter.
 - Anzeigen, die sich von selbst ändern, zeichnen höchstens einmal je Sekunde.
 - Verdeckt oder minimiert gilt das von selbst.
 

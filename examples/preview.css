@@ -131,3 +131,4 @@
 .p-dur-slow { transition-duration: var(--c3-motion-duration-slow); } .p-dur-glide { transition-duration: var(--c3-motion-duration-glide); }
 .scroll-demo { height: 208px; }
 .c3-setting.p-no-top { border-top: 0; padding-top: 0; }
+.c3-table-wrap.p-flush { padding: 0; margin: 0 calc(var(--c3-space-2) * -1); }

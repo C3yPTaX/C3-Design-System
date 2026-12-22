@@ -63,7 +63,7 @@ Läuft neben der Oberfläche etwas, das jedes Bild braucht, etwa ein Spiel, scha
 
 - Nichts läuft endlos: Ladekreis und Skeleton stehen still, der unbestimmte Balken zeigt volle Breite mit halber Deckkraft.
 - Kein Lichtpunkt unter dem Mauszeiger.
-- Kurze Übergänge nach einer Bedienung bleiben, sie enden von selbst.
+- Kurze Übergänge nach einer Bedienung bleiben im Web, sie enden von selbst. Windows-Programme lassen auch kurze Übergänge weg, der Ladekreis rückt dort einmal pro Sekunde weiter.
 - Zeitanzeigen und Protokolle zeichnen höchstens einmal je Sekunde oder je Bild.
 - Der Zustand bleibt lesbar, weil neben jedem Ladezeichen ein Text steht.
 

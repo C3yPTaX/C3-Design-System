@@ -23,7 +23,9 @@ Regeln:
 - Über der Tabelle eine Werkzeugleiste: Suche links, Filter daneben, seltene Aktionen rechts.
 - Am Desktop scrollt die Tabelle in ihrer Karte, die Kopfzeile bleibt stehen. Die Bildlaufleiste ist 4 px breit und wird unter dem Mauszeiger breiter.
 - Unter der Tabelle die Anzahl der Einträge in `caption`.
-- Ein Klick auf den Spaltenkopf darf sortieren: aufsteigend, absteigend, ursprünglich. Ein kleiner Chevron zeigt die Richtung.
+- Ein Klick auf den Spaltenkopf darf sortieren: aufsteigend, absteigend, ursprünglich. Ein kleiner Chevron zeigt die Richtung, nach oben für aufsteigend. Der Kopf ist per Tab erreichbar, Enter und Leertaste sortieren, die Richtung steht für Sprachausgaben am Kopf.
+- Zahlen sortieren nach Wert, Daten nach Zeit, alles andere nach Alphabet ohne Rücksicht auf Groß und Klein. Zahlen mit Einheit gelten als Text. Bei Gleichstand bleibt die Reihenfolge. Spalten ohne Inhalt zum Sortieren, etwa Aktionen, haben keinen Button.
+- Lädt die Seite ihre Zeilen nach oder sortiert der Server, setzt die Tabelle nur den Zustand und meldet die Wahl. Im Web `data-sortable` an `c3-table`, unter Windows `C3Table` mit `Sortable` und `SortBy`.
 - Ist die Tabelle nach Zeit geordnet, erscheinen neue Einträge oben. Sonst dort, wo sie hingehören. Sie blenden ein und leuchten in `glass.active` auf, das über `loop` ausklingt.
 - Leere Tabelle zeigt den leeren Zustand aus [feedback.md](feedback.md), keine leere Kopfzeile.
 
@@ -44,7 +46,8 @@ Für laufende Meldungen eines Vorgangs. Im Web `c3-log` mit `C3.log`, unter Wind
 - Eine Zeile hat Zeit, Art und Text: Zeit in `text.muted` mit gleich breiten Ziffern, die Art als Symbol 14 px in der Statusfarbe (`ok`, `info`, `warn`, `error`), der Text in `code` mit 12 px und `text.secondary`. Warnungen und Fehler stehen in `text.primary`. Zeilen ohne Art haben kein Symbol.
 - Lange Texte brechen um, nichts wird abgeschnitten.
 - Das Protokoll folgt dem Ende. Scrollt jemand nach oben, bleibt es stehen und zeigt unten rechts den Knopf `Zum Ende`. Am Ende angekommen folgt es wieder.
-- Es hält höchstens eine feste Zahl von Zeilen, voreingestellt 500, die ältesten fallen weg.
+- Es hält höchstens eine feste Zahl von Zeilen, die ältesten fallen weg. Voreingestellt sind im Web 500, unter Windows 5000 (`Limit`).
+- Unter Windows steht der Text in `body`, mit `Mono` in `code`.
 - Neue Zeilen blenden nicht ein und verschieben nichts weich. Es wird höchstens einmal je Bild gesprungen, verdeckt gar nicht.
 - Per Tastatur erreichbar und scrollbar. Geheimnisse wie Keys und Passwörter stehen nie im Protokoll.
 
