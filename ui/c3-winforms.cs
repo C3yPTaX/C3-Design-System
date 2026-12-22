@@ -363,13 +363,20 @@ namespace C3Ui
         // Bild des Fensters samt offenem Dialog, auch wenn es verdeckt oder außerhalb des Bildschirms liegt
         public static void Picture(Form f, string file)
         {
-            f.Refresh();
+            // Samt allen Kindern jetzt zeichnen. Von Fenstern außerhalb des Bildschirms holt Windows den neuen Inhalt
+            // erst beim Auslesen nach, deshalb zählt das zweite Bild.
+            RedrawWindow(f.Handle, IntPtr.Zero, IntPtr.Zero, 0x0001 | 0x0080 | 0x0100);
+            GdiFlush();
             using (var b = new Bitmap(f.Width, f.Height))
             {
-                using (var g = Graphics.FromImage(b))
+                for (int i = 0; i < 2; i++)
                 {
-                    IntPtr dc = g.GetHdc();
-                    try { PrintWindow(f.Handle, dc, 2); } finally { g.ReleaseHdc(dc); }
+                    using (var g = Graphics.FromImage(b))
+                    {
+                        IntPtr dc = g.GetHdc();
+                        try { PrintWindow(f.Handle, dc, 2); } finally { g.ReleaseHdc(dc); }
+                    }
+                    if (i == 0) { DwmFlush(); Thread.Sleep(60); }
                 }
                 b.Save(file, System.Drawing.Imaging.ImageFormat.Png);
             }
@@ -3545,7 +3552,7 @@ namespace C3Ui
         public static void Tell(C3Window host, string title, string text) { Choose(host, title, text, new[] { Texts.Get("ok") }, false); }
 
         // Bis zu vier Buttons, die Hauptaktion zuerst. Liefert den Index, bei Escape -1.
-        public static int Choose(C3Window host, string title, string text, params string[] buttons) { return Choose(host, title, text, buttons, false); }
+        public static int Choose(C3Window host, string title, string text, string[] buttons) { return Choose(host, title, text, buttons, false); }
 
         // danger: die Hauptaktion löscht oder verwirft etwas
         public static int Choose(C3Window host, string title, string text, string[] buttons, bool danger)
