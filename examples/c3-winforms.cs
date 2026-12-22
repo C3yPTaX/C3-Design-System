@@ -139,6 +139,13 @@ namespace C3Ui
             OnAccent = c("Text.OnAccent"); Link = c("Text.Link");
             Accent = c("Accent.Default"); AccentHover = c("Accent.Hover"); AccentPressed = c("Accent.Pressed"); AccentText = c("Accent.Text");
             Focus = c("Border.Focus"); BorderControl = c("Border.Control"); BorderSubtle = c("Border.Subtle"); BorderDefault = c("Border.Default"); BorderStrong = c("Border.Strong");
+            // Kontrastdesign: Kanten und Linien deutlich sichtbar, leise Texte eine Stufe heller
+            if (SystemInformation.HighContrast)
+            {
+                Line = Edge = EdgeLow = BorderSubtle = BorderControl;
+                BorderDefault = BorderStrong = BorderControl = TextMuted;
+                TextMuted = TextSecondary; TextSecondary = Text;
+            }
             Success = c("Status.Success"); Warning = c("Status.Warning"); Danger = c("Status.Danger");
             DangerSolid = c("Status.DangerSolid"); DangerSolidHover = c("Status.DangerSolidHover");
             DangerSubtle = c("Status.DangerSubtle"); DangerBorder = c("Status.DangerBorder");

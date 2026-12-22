@@ -66,7 +66,7 @@ Der Glas-Look funktioniert auch ohne echte Transparenz des Systems:
 - Karten bekommen `Glass.Panel` und eine Kante in `Glass.EdgeLow`, oben auslaufend in `Glass.Edge`. Die aktive Auswahl ist `Glass.Active`, Linien sind `Glass.Line`.
 - Die native `TextBox` braucht eine deckende Farbe. Dafür `Glass.Field` über `Glass.Panel` über `Bg.Canvas` rechnen.
 - Keine Unschärfe nachbauen. Menüs, Toasts und Dialoge nehmen `Surface.Popover`.
-- Sind die Transparenzeffekte in Windows abgeschaltet oder ist ein Kontrastdesign aktiv, gelten `Surface.Card`, `Surface.Input`, `Accent.Subtle` und `Border.Subtle`, ohne Lichtfelder.
+- Sind die Transparenzeffekte in Windows abgeschaltet oder ist ein Kontrastdesign aktiv, gelten `Surface.Card`, `Surface.Input`, `Accent.Subtle` und `Border.Subtle`, ohne Lichtfelder. Im Kontrastdesign werden Linien zusätzlich `Border.Control`, Feldrahmen `Text.Muted` und leise Texte eine Stufe heller.
 
 ### Aufbau eines Fensters
 
