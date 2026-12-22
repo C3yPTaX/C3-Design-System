@@ -66,6 +66,9 @@ const r = await C3.confirm({ title: 'Jetzt neu starten?', text: 'Ohne Antwort st
 // kind: primary, danger, ghost. start: true stellt eine dritte Aktion nach links. check hält mit false den Dialog offen.
 // check darf warten (Promise): Solange es läuft, zeigt der Button den Ladezustand und der Dialog bleibt offen.
 // body ist ein Element. Bringt es ein eigenes form mit, legt C3.dialog keines darum. Enter in einem Feld löst die Hauptaktion aus.
+// instant: true für Dialoge, deren Eingaben sofort wirken: Escape schließt dann auch nach Änderungen. Im Markup data-instant am c3-overlay.
+// Felder gehören vor dem Öffnen in den Dialog. Später eingefügte gelten als ungespeicherte Änderung, Escape schließt dann nicht.
+// check braucht eine eigene Zeitgrenze und meldet Fehler selbst (Feldfehler oder Toast): Solange es läuft, bleibt der Dialog offen.
 const wahl = await C3.dialog({ title: 'Änderungen speichern?', text: 'Das Profil hat ungespeicherte Änderungen.', body: formular, close: false,
   actions: [{ label: 'Verwerfen', value: 'discard', kind: 'ghost', start: true }, { label: 'Abbrechen', value: 'cancel' }, { label: 'Speichern', value: 'save', kind: 'primary', check: () => pruefen() }] });
 C3.openDialog('dlgNew'); C3.closeDialog('dlgNew');                   // oder data-open="dlgNew", data-close
@@ -166,6 +169,8 @@ Symbole: `<svg class="c3-icon"><use href="#i-search"/></svg>`. Den Satz bringt `
 <!-- Tabelle: c3-table-wrap lässt sie am Handy in der Karte scrollen.
      data-sortable macht die Spaltenköpfe zu Buttons: aufsteigend, absteigend, ursprünglich. aria-sort am th ist der Zustand.
      Sortiert wird nach data-sort der Zelle, sonst nach datetime eines time-Elements, sonst nach dem Text. data-sort="off" am th nimmt eine Spalte aus.
+     Ein Punkt oder Komma gilt als Dezimalzeichen: 1.234 sortiert als 1,234. Zahlen mit Tausenderpunkten bekommen den Wert eindeutig, etwa data-sort="1234".
+     In gemischten Spalten stehen Zahlen vor Daten und Daten vor Text.
      data-sortable="manual": Die Seite sortiert selbst und hört auf c3-sort (detail.column, detail.direction). Von außen: C3.sort(tabelle, 0, 'descending'). -->
 <div class="c3-card c3-table-card">
   <div class="c3-toolbar"><button class="c3-btn c3-btn--ghost c3-toolbar__end">Aktualisieren</button></div>

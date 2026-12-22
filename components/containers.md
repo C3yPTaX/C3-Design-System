@@ -48,8 +48,8 @@ Für Inhalt, der in einem festen Teil des Fensters länger werden kann als der P
 Verhalten:
 
 - Fokus springt beim Öffnen in das erste Feld oder auf die sichere Aktion. Tab bleibt im Dialog, die Seite dahinter ruht und ist auch für Sprachausgaben nicht da. Beim Schließen kehrt der Fokus zum Auslöser zurück. Gibt es den Auslöser nicht mehr oder ist ein anderer Dialog noch offen, bleibt der Fokus im obersten Dialog, nie auf der Seite dahinter.
-- Ist der Inhalt höher als das Fenster, scrollt nur der Inhalt. Kopf und Fuß bleiben stehen.
-- Escape und Klick auf die Abdunklung schließen, außer bei ungespeicherten Eingaben. Dazu zählen Text, Haken und Wahl. In einer Suche leert Escape zuerst nur die Suche.
+- Ist der Inhalt höher als das Fenster, scrollt nur der Inhalt, als scrollender Bereich mit weichem Rand von 24 px und per Tastatur erreichbar. Kopf und Fuß bleiben stehen. Kurze Dialoge schneiden nichts ab.
+- Escape und Klick auf die Abdunklung schließen, außer bei ungespeicherten Eingaben. Dazu zählen Text, Haken und Wahl. In einer Suche leert Escape zuerst nur die Suche. Wirken die Eingaben eines Dialogs sofort, gibt es nichts Ungespeichertes und Escape schließt immer.
 - Während eine Aktion prüft oder speichert, zeigt ihr Button den Ladezustand und nichts schließt den Dialog. So geht kein Ergebnis verloren.
 - Solange der Dialog ausblendet, treffen ein zweiter Klick und ein zweites Enter nicht die Seite dahinter.
 - Bestätigungsdialoge für destruktive Aktionen: Titel als Frage (`Profil löschen?`), ein Satz zu den Folgen, Buttons `Abbrechen` und die konkrete Aktion (`Löschen`) als destruktiver Button.

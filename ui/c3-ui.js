@@ -12,7 +12,7 @@
   C3.toast(art, titel, text)        art: success, info, warning, danger
   C3.confirm({ title, text, action, cancel, danger })   ersetzt confirm(), liefert ein Promise mit true oder false
   C3.confirm({ ..., seconds: 60 })  mit ablaufender Zeit, liefert 'confirmed', 'cancelled' oder 'expired'
-  C3.dialog({ title, text, body, actions, close, wide })   eigener Inhalt und beliebige Knöpfe, liefert den Wert
+  C3.dialog({ title, text, body, actions, close, wide, instant })   eigener Inhalt und beliebige Knöpfe, liefert den Wert
                                     der gewählten Aktion, null beim Schließen ohne Wahl
                                     actions: [{ label, value, kind: 'primary' | 'danger' | 'ghost', start, check }]
   C3.openDialog(id)                 auch über data-open="id"
@@ -310,21 +310,29 @@ const C3 = (() => {
     if (!menu) return;
     const items = [...menu.querySelectorAll('.c3-menu__item:not([hidden])')], i = items.indexOf(document.activeElement);
     // Im Suchfeld gehören Pos1 und Ende dem Text, nur die Pfeile führen in die Liste
-    const go = (document.activeElement.matches('input') ? { ArrowDown: 0, ArrowUp: -1 } : { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: -1 })[e.key];
-    if (go !== undefined && items.length) { e.preventDefault(); items.at(go % items.length).focus(); }
+    const at = document.activeElement, search = menu.querySelector('.c3-menu__search input');
+    const go = (i < 0 ? { ArrowDown: 0, ArrowUp: -1 } : { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: -1 })[e.key];
+    // Vom ersten Eintrag führt der Pfeil nach oben zurück in die Suche
+    if (search && e.key === 'ArrowUp' && i === 0) { e.preventDefault(); search.focus(); }
+    else if (go !== undefined && items.length && !(i < 0 && !menu.contains(at))) { e.preventDefault(); items.at(go % items.length).focus(); }
     if (e.key === 'Escape') { e.stopPropagation(); closeMenu(true); }
-    if (e.key === 'Tab') closeMenu(true);
+    if (e.key !== 'Tab') return;
+    // Mit Suche führt Tab durch die Liste: Suche, Alle und Keine, Einträge. Erst dahinter schließt sie.
+    const stops = search ? [search, ...menu.querySelectorAll('.c3-menu__tools button'), i >= 0 ? at : items.find(chosen) || items[0]].filter(Boolean) : [];
+    const next = stops[stops.indexOf(at) + (e.shiftKey ? -1 : 1)];
+    if (next && stops.includes(at)) { e.preventDefault(); next.focus(); } else closeMenu(true);
   }, true);
 
   /* Dialoge ------------------------------------------------------------------- */
   const dialogs = [];
-  let closedAt = -Infinity;
+  let closedAt = -Infinity, keyHeld = false;
   const node = d => { const el = typeof d === 'string' ? document.getElementById(d) : d; if (!el) throw new Error(`Dialog nicht gefunden: ${d}`); return el; };
   const fields = ov => [...ov.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]), textarea')].filter(f => !f.closest('.c3-menu'));
   // Mit ungespeicherten Eingaben schließen Escape und ein Klick daneben nicht. Dazu zählen Text, Haken und Wahl, eine Suche nicht.
   const inputs = ov => [...ov.querySelectorAll('input:not([type="search"]), textarea')].filter(f => !f.closest('.c3-menu'));
   const stateOf = f => f.type === 'checkbox' || f.type === 'radio' ? f.checked : f.value;
-  const dirty = ov => { const now = inputs(ov), was = ov.c3Start || []; return now.length !== was.length || now.some((f, i) => stateOf(f) !== was[i]); };
+  // data-instant am Dialog oder instant: true: Seine Eingaben wirken sofort, es gibt nichts Ungespeichertes
+  const dirty = ov => { if (ov.hasAttribute('data-instant')) return false; const now = inputs(ov), was = ov.c3Start || []; return now.length !== was.length || now.some((f, i) => stateOf(f) !== was[i]); };
   const usable = el => !!el && document.contains(el) && !el.disabled && !el.closest('[inert]') && el.getClientRects().length > 0;
   const safe = ov => fields(ov).find(f => !f.disabled && f.offsetParent) || ov.c3Safe || ov.querySelector('.c3-dialog__footer [data-close]') || ov.querySelector('button');
   // Alles hinter dem obersten Dialog ruht: kein Fokus, kein Klick, für Sprachausgaben nicht da
@@ -366,7 +374,7 @@ const C3 = (() => {
     } else if (usable(ov.c3From)) ov.c3From.focus();
     else if (ov.contains(at)) at.blur();   // der Auslöser ist weg oder gesperrt, der Fokus bleibt nicht im geschlossenen Dialog
     ov.classList.remove('is-open'); ov.classList.add('is-closing'); ov.setAttribute('aria-hidden', 'true');
-    closedAt = performance.now();
+    closedAt = performance.now(); keyHeld = true;
     // Solange der Dialog ausblendet, fängt er Klicks noch ab, damit ein zweiter Klick nicht die Seite dahinter trifft
     setTimeout(() => ov.classList.remove('is-closing'), ms('--c3-motion-duration-slow'));
     ov.dispatchEvent(new CustomEvent('c3-close'));
@@ -380,8 +388,12 @@ const C3 = (() => {
   // Ein zweites Enter direkt nach dem Schließen träfe den Auslöser und öffnete den Dialog erneut.
   // Ist schon der nächste Dialog offen, gehört die Taste ihm.
   document.addEventListener('keydown', e => {
-    if (!dialogs.length && (e.key === 'Enter' || e.key === ' ') && performance.now() - closedAt < ms('--c3-motion-duration-slow') && !e.target.matches('input, textarea, select, [contenteditable]')) { e.preventDefault(); e.stopPropagation(); }
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    // Eine gehaltene Taste wiederholt sich: Bis sie losgelassen ist, öffnet und bedient sie nichts mehr
+    const again = e.repeat && keyHeld, soon = !dialogs.length && performance.now() - closedAt < ms('--c3-motion-duration-slow') && !e.target.matches('input, textarea, select, [contenteditable]');
+    if (again || soon) { e.preventDefault(); e.stopPropagation(); }
   }, true);
+  document.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') keyHeld = false; }, true);
   document.addEventListener('keydown', e => {
     const ov = dialogs.at(-1);
     if (!ov) return;
@@ -406,7 +418,7 @@ const C3 = (() => {
 
   // Baut einen Dialog aus Elementen, ohne HTML-Text. done bekommt den Wert der Aktion, null ohne Wahl oder EXPIRED.
   const EXPIRED = {};
-  function build({ title, text = '', body = null, actions, close = false, wide = false, narrow = false, alert = false, seconds = 0 }, done) {
+  function build({ title, text = '', body = null, actions, close = false, wide = false, narrow = false, alert = false, instant = false, seconds = 0 }, done) {
     const id = 'c3-dialog-' + (++uid);
     const heading = h('h2', 'c3-heading', title ?? ''), head = h('div', 'c3-dialog__header', heading);
     const content = h('div', 'c3-dialog__body'), foot = h('div', 'c3-dialog__footer');
@@ -417,6 +429,7 @@ const C3 = (() => {
     heading.id = id + '-title'; if (!own) form.noValidate = true;
     box.setAttribute('role', alert ? 'alertdialog' : 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', heading.id);
     ov.setAttribute('aria-hidden', 'true');
+    if (instant) ov.dataset.instant = '';
     if (close) {
       const x = h('button', 'c3-btn c3-btn--ghost c3-btn--icon c3-btn--sm', svg('close'));
       x.type = 'button'; x.dataset.close = ''; x.dataset.c3Label = 'close';
@@ -454,7 +467,9 @@ const C3 = (() => {
     box.addEventListener('submit', e => { e.preventDefault(); if (main) choose(main); });
     if (own) content.addEventListener('keydown', e => {
       if (e.key !== 'Enter' || e.isComposing || e.defaultPrevented || !main) return;
-      if (e.target.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="search"]):not([type="button"]):not([type="submit"])')) { e.preventDefault(); choose(main); }
+      if (!e.target.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="search"]):not([type="button"]):not([type="submit"])')) return;
+      // Der Browser meldet die Eingabe erst beim Verlassen des Felds. Ohne das läse die Aktion einen Wert, den das Feld noch nicht geprüft hat.
+      e.preventDefault(); e.target.dispatchEvent(new Event('change', { bubbles: true })); choose(main);
     });
 
     if (seconds > 0) {
@@ -498,9 +513,9 @@ const C3 = (() => {
       ],
     }, r => done(seconds > 0 ? (r === EXPIRED ? 'expired' : r ? 'confirmed' : 'cancelled') : r === true)));
   }
-  function dialog({ title, text, body, actions, close = true, wide = false }) {
+  function dialog({ title, text, body, actions, close = true, wide = false, instant = false }) {
     if (!actions || !actions.length) throw new Error('C3.dialog braucht mindestens eine Aktion in actions.');
-    return new Promise(done => build({ title, text, body, actions, close, wide }, done));
+    return new Promise(done => build({ title, text, body, actions, close, wide, instant }, done));
   }
 
   /* Toasts -------------------------------------------------------------------- */
@@ -612,11 +627,13 @@ const C3 = (() => {
   }
 
   /* Scrollender Bereich ------------------------------------------------------- */
-  function scroller(el, children = true) {
+  function scroller(el, children = true, onDemand = false) {
     const own = el.hasAttribute('tabindex');
     let queued = false;
     const update = () => {
       queued = false;
+      // Der Inhalt eines Dialogs wird erst zum Scrollbereich, wenn er wirklich überläuft. Sonst schnitte er Tooltips ab.
+      if (onDemand) el.classList.toggle('c3-scroll', el.scrollHeight - el.clientHeight > 1);
       const rest = el.scrollHeight - el.clientHeight - el.scrollTop;
       el.classList.toggle('is-more-up', el.scrollTop > 1);
       el.classList.toggle('is-more-down', rest > 1);
@@ -661,9 +678,10 @@ const C3 = (() => {
     list.addEventListener('wheel', e => { if (e.deltaY < 0) hold(); }, { passive: true });
     list.addEventListener('touchstart', e => { touchY = e.touches[0].clientY; }, { passive: true });
     list.addEventListener('touchmove', e => { if (e.touches[0].clientY > touchY + 4) hold(); }, { passive: true });
-    list.addEventListener('keydown', e => { if (['ArrowUp', 'PageUp', 'Home'].includes(e.key)) hold(); else if (e.key === 'End') api.follow(); });
+    list.addEventListener('keydown', e => { if (['ArrowUp', 'PageUp', 'Home'].includes(e.key) || e.key === ' ' && e.shiftKey) hold(); else if (e.key === 'End') api.follow(); });
     list.addEventListener('pointerdown', e => { drag = e.target === list && e.clientX - list.getBoundingClientRect().left >= list.clientLeft + list.clientWidth; pressed = !drag && e.pointerType === 'mouse'; });
-    shared('pointerup', el, () => { drag = pressed = false; queue(); });
+    // Wird markierter Text gezogen, meldet der Browser pointercancel und am Ende dragend statt pointerup
+    ['pointerup', 'pointercancel', 'dragend'].forEach(n => shared(n, el, () => { drag = pressed = false; queue(); }));
     list.addEventListener('scroll', () => {
       // Kurz nach dem Anhalten ist das Ende noch nah, das heißt noch nicht, dass jemand zurück will
       if (rest() < 8) { if (performance.now() - heldAt > 300) follow = true; }
@@ -774,6 +792,7 @@ const C3 = (() => {
   /* Auswahlfeld: eine Wahl oder mehrere (c3-select--multi), ab zehn Einträgen oder mit data-search mit Suche -- */
   const chosen = o => o.getAttribute('aria-selected') === 'true';
   const valueOf = o => o.dataset.value ?? o.textContent.trim();
+  const free = o => !o.disabled && o.getAttribute('aria-disabled') !== 'true';   // gesperrte Einträge wählt auch »Alle« nicht
   function select(sel) {
     const btn = sel.querySelector('.c3-select__button'), m = sel.querySelector('.c3-menu'), label = btn.querySelector('span');
     const multi = sel.classList.contains('c3-select--multi');
@@ -821,13 +840,15 @@ const C3 = (() => {
         const tools = h('div', 'c3-menu__tools');
         [['all', 'true'], ['none', 'false']].forEach(([key, on]) => {
           const b = h('button', 'c3-btn c3-btn--ghost c3-btn--sm'); b.type = 'button'; b.dataset.c3Text = key;
-          b.addEventListener('click', () => { options().filter(o => !o.hidden).forEach(o => o.setAttribute('aria-selected', on)); changed(); });
+          b.addEventListener('click', () => { options().filter(o => !o.hidden && free(o)).forEach(o => o.setAttribute('aria-selected', on)); changed(); });
           tools.append(b);
         });
         head.append(tools);
       }
       m.append(head, list, empty); translate(m);
       search.addEventListener('input', filter);
+      // Was im Suchfeld geschieht, ist keine Wahl: Nach außen meldet das Auswahlfeld nur change bei einer Wahl
+      ['input', 'change', 'search'].forEach(n => head.addEventListener(n, e => e.stopPropagation()));
       search.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
       // Escape leert ein Suchfeld von selbst und meldet das nicht immer, deshalb wird beim Öffnen stets neu gefiltert
       sel.c3Reset = () => { search.value = ''; filter(); };
@@ -835,7 +856,7 @@ const C3 = (() => {
     btn.addEventListener('click', () => { if (menu !== m && sel.c3Reset) sel.c3Reset(); toggleMenu(m, btn); });
     m.addEventListener('click', e => {
       const item = e.target.closest('[role="option"]');
-      if (!item) return;
+      if (!item || !free(item)) return;
       if (multi) item.setAttribute('aria-selected', String(!chosen(item)));
       else { options().forEach(x => x.setAttribute('aria-selected', String(x === item))); closeMenu(true); }
       changed();
@@ -855,7 +876,8 @@ const C3 = (() => {
 
   /* Sortierbare Tabelle: aria-sort am Spaltenkopf ist der Zustand. Zahlen nach Wert, Daten nach Zeit, sonst nach
      Alphabet, bei Gleichstand bleibt die Reihenfolge. Dasselbe Verhalten wie C3Table unter Windows. ------------- */
-  const numberOf = s => /^[-+]?\d+([.,]\d+)?$/.test(s) ? +s.replace(',', '.') : NaN;   // ohne Tausenderpunkte, sonst gälte 12.11.2026 als Zahl
+  // Ein Punkt oder Komma ist das Dezimalzeichen: 1.234 gilt als 1,234. Zahlen mit Tausenderpunkten brauchen data-sort an der Zelle.
+  const numberOf = s => /^[-+]?\d+([.,]\d+)?$/.test(s) ? +s.replace(',', '.') : NaN;
   const timeOf = s => {
     const d = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:,?\s+(\d{1,2}):(\d{2}))?$/);
     if (d) return new Date(+d[3], d[2] - 1, +d[1], +(d[4] || 0), +(d[5] || 0)).getTime();
@@ -873,25 +895,33 @@ const C3 = (() => {
     arrange(table, column, direction);
   }
   function arrange(table, column, direction) {
-    const body = table.tBodies[0], rows = [...body.rows];
+    const body = table.tBodies[0], rows = [...body.rows], at = document.activeElement;
     // Die ursprüngliche Reihenfolge merken, solange noch nichts sortiert ist
     rows.forEach((r, i) => { if (!table.c3Sorted || r.c3Order === undefined) r.c3Order = table.c3Sorted ? -1 : i; r.classList.remove('is-new'); });
     table.c3Sorted = column >= 0;
     const text = new Intl.Collator(langOf(), { sensitivity: 'base' });
     const keys = new Map(rows.map(r => [r, sortKey(r.cells[column])]));
+    // In gemischten Spalten stehen Zahlen vor Daten und Daten vor Text. So hängt das Ergebnis nicht von der Ausgangsreihenfolge ab.
+    const kind = x => { let v = numberOf(x); if (!isNaN(v)) return [0, v]; v = timeOf(x); return isNaN(v) ? [2, 0] : [1, v]; };
     const compare = (x, y) => {
-      let a = numberOf(x), b = numberOf(y);
-      if (!isNaN(a) && !isNaN(b)) return a - b;
-      a = timeOf(x); b = timeOf(y);
-      return !isNaN(a) && !isNaN(b) ? a - b : text.compare(x, y);
+      const a = kind(x), b = kind(y);
+      return a[0] - b[0] || (a[0] === 2 ? text.compare(x, y) : a[1] - b[1]);
     };
     rows.sort((p, q) => column < 0 ? p.c3Order - q.c3Order : (direction === 'descending' ? -1 : 1) * compare(keys.get(p), keys.get(q)) || p.c3Order - q.c3Order);
-    body.append(...rows);
+    // Nur Zeilen bewegen, deren Platz sich ändert. Wer gerade in einer Zeile tippt, behält den Fokus.
+    let ref = body.firstElementChild;
+    rows.forEach(r => { if (r === ref) ref = ref.nextElementSibling; else body.insertBefore(r, ref); });
+    if (at && at !== document.activeElement && body.contains(at)) at.focus({ preventScroll: true });
   }
   function sortable(table) {
+    if (!table.tHead || !table.tHead.rows[0]) return;
+    if (!table.tBodies[0]) table.append(document.createElement('tbody'));   // Zeilen dürfen später kommen
     [...table.tHead.rows[0].cells].forEach((th, i) => {
-      if (th.dataset.sort === 'off' || !th.textContent.trim() || th.querySelector('.c3-sr')) return;
-      const b = h('button', 'c3-table__sort', ...th.childNodes, svg('chevron'));
+      if (th.dataset.sort === 'off' || !th.textContent.trim() && !th.dataset.c3Text || th.querySelector('.c3-sr')) return;
+      // Ein übersetzter Kopf behält seinen Schlüssel im Button, sonst ersetzte der Sprachwechsel den Button durch Text
+      const name = th.dataset.c3Text ? h('span', '', ...th.childNodes) : null;
+      if (name) { name.dataset.c3Text = th.dataset.c3Text; delete th.dataset.c3Text; }
+      const b = h('button', 'c3-table__sort', ...(name ? [name] : th.childNodes), svg('chevron'));
       b.type = 'button';
       th.append(b);
       if (!th.hasAttribute('aria-sort')) th.setAttribute('aria-sort', 'none');
@@ -900,10 +930,11 @@ const C3 = (() => {
     });
     // Kommt während einer Sortierung eine Zeile dazu, wird sie einsortiert. Gemerkt wird, wo die Seite sie hingestellt hat:
     // vorn, hinten oder hinter ihrer Nachbarin. Dort steht sie nach dem Zurücksetzen wieder.
-    const body = table.tBodies[0];
+    // Beobachtet wird die Tabelle, nicht ihr tbody: Der darf ausgetauscht werden
     new MutationObserver(list => {
-      if (!table.c3Sorted) return;
-      const fresh = list.flatMap(m => [...m.addedNodes]).filter(r => r.nodeType === 1 && r.parentNode === body && r.c3Order === undefined);
+      const body = table.tBodies[0];
+      if (!table.c3Sorted || !body) return;
+      const fresh = list.flatMap(m => [...m.addedNodes]).flatMap(n => n.localName === 'tbody' ? [...n.rows] : [n]).filter(r => r.localName === 'tr' && r.parentNode === body && r.c3Order === undefined);
       if (!fresh.length) return;
       const known = [...body.rows].map(r => r.c3Order).filter(o => o !== undefined);
       fresh.forEach(r => {
@@ -913,7 +944,7 @@ const C3 = (() => {
       });
       const heads = [...table.tHead.rows[0].cells], col = heads.findIndex(th => /^(a|de)scending$/.test(th.getAttribute('aria-sort') || ''));
       if (col >= 0) arrange(table, col, heads[col].getAttribute('aria-sort'));
-    }).observe(body, { childList: true });
+    }).observe(table, { childList: true, subtree: true });
   }
 
   /* Verdecktes Feld ----------------------------------------------------------- */
@@ -1074,7 +1105,12 @@ const C3 = (() => {
     all('.c3-secret', root).filter(once('c3Wired8')).forEach(secret);
     all('.c3-choice', root).filter(once('c3Wired9')).forEach(choice);
     all('.c3-steps', root).filter(once('c3Wired10')).forEach(steps);
-    all('.c3-scroll', root).filter(once('c3Scroll')).filter(once('c3Wired11')).forEach(scroller);
+    all('.c3-dialog__body', root).filter(once('c3Scroll')).forEach(el => {
+      const box = el.closest('.c3-dialog');
+      if (box && box.hasAttribute('aria-labelledby') && !el.hasAttribute('aria-label')) { el.setAttribute('role', 'group'); el.setAttribute('aria-labelledby', box.getAttribute('aria-labelledby')); }
+      scroller(el, true, true);
+    });
+    all('.c3-scroll', root).filter(once('c3Scroll')).filter(once('c3Wired11')).forEach(el => scroller(el));
     all('.c3-range', root).filter(once('c3Wired12')).forEach(range => {
       const fill = () => {
         const min = +range.min || 0, max = range.max === '' ? 100 : +range.max;

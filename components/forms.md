@@ -58,9 +58,9 @@ Nur im Web, als `c3-select--multi`. Windows-Programme haben dafür derzeit keine
 
 - Jeder Eintrag hat links ein Kästchen 16 px wie eine Checkbox. Ein Klick wählt an oder ab, die Liste bleibt offen.
 - Der Knopf fasst die Wahl zusammen: nichts gewählt (`Kein Server`), alles gewählt (`Alle Server`), bis zu zwei Namen, sonst die Anzahl (`3 von 12 Servern`).
-- Mit Suchfeld gibt es darunter `Alle` und `Keine`. Beide wirken nur auf die Einträge, die die Suche gerade zeigt.
+- Mit Suchfeld gibt es darunter `Alle` und `Keine`. Beide wirken nur auf die Einträge, die die Suche gerade zeigt, gesperrte bleiben, wie sie sind.
 - Gruppen haben eine Überschrift in `caption` und `text.muted`. Eine Gruppe ohne Treffer verschwindet mit ihrer Überschrift.
-- Tastatur: Der Fokus beginnt im Suchfeld, Pfeil nach unten führt in die Liste, Leertaste oder Enter schaltet den Eintrag um, Escape schließt und gibt den Fokus an den Knopf zurück.
+- Tastatur: Der Fokus beginnt im Suchfeld. Tab führt weiter zu `Alle`, `Keine` und in die Liste, Pfeil nach unten direkt in die Liste, Pfeil nach oben vom ersten Eintrag zurück in die Suche. Leertaste oder Enter schaltet den Eintrag um, Escape schließt und gibt den Fokus an den Knopf zurück.
 - Für bis zu fünf Möglichkeiten sind sichtbare Checkboxen besser.
 
 ## Checkbox und Radio
