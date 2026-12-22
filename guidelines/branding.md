@@ -22,6 +22,7 @@ Alle Dateien liegen in [`assets/`](../assets/). Die Originale in `assets/origina
 | Datei | Größe | Inhalt |
 | --- | --- | --- |
 | `c3yptax-logo.webp` | 1254 x 1254 | Chip mit C3, Symbolen und Schriftzug |
+| `c3yptax-logo.png` | 1254 x 1254 | Dasselbe Logo ohne Komprimierungsverluste, für Druck und neue Ableitungen |
 | `c3yptax-mark.jpg` | 1254 x 1254 | Chip mit C3 im Kreis, ohne Schrift |
 
 Die Prüfsummen stehen in `assets/originals/SHA256SUMS`. `scripts/check.py` meldet jede Veränderung.
