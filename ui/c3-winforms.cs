@@ -3610,11 +3610,19 @@ namespace C3Ui
             host.Controls.Add(this); BringToFront();
             Update();
             Controls.Add(body); veil.BringToFront();
-            First().Focus();
+            if (MayFocus) First().Focus(); else host.Activated += Arrive;
             Snap();
             if (Others().Count > 0) host.Dim(1);
             Shade(1);
             Motion.Run(this, Theme.Slow, Theme.EaseEnter, t => { amount = t; veil.Invalidate(); if (t >= 1) veil.Visible = false; });
+        }
+
+        // Focus kann das Fenster nach vorne holen. Liegt ein anderes Programm vorne, wartet der Fokus, bis der Nutzer kommt.
+        static bool MayFocus { get { return Motion.Unseen || Native.InFront(); } }
+        void Arrive(object s, EventArgs e)
+        {
+            host.Activated -= Arrive;
+            if (!closing && !IsDisposed && !body.ContainsFocus && !Others().Exists(d => d.Over(this))) First().Focus();
         }
 
         // Fokus beim Öffnen: das erste Feld, sonst die sichere Antwort
@@ -3660,7 +3668,8 @@ namespace C3Ui
             if (stage != null || top != null) { Finish(top); return; }
             Snap();
             veil.Visible = true; veil.Update();
-            if (before != null && !before.IsDisposed && before.CanFocus) before.Focus(); else host.ActiveControl = null;
+            if (!ContainsFocus && !MayFocus) { }   // der Fokus war nie hier
+            else if (before != null && !before.IsDisposed && before.CanFocus) before.Focus(); else host.ActiveControl = null;
             Shade(0);
             double from = amount;
             Motion.Run(this, Theme.Fast, Theme.Exit, t =>
@@ -3715,6 +3724,7 @@ namespace C3Ui
         protected override void Dispose(bool disposing)
         {
             Motion.Stop(shadeKey);
+            if (host != null) host.Activated -= Arrive;
             base.Dispose(disposing);
             if (!disposing) return;
             foreach (var l in new[] { scene, dark, image }) if (l != null) l.Dispose();

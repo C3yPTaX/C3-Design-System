@@ -139,6 +139,7 @@ Ohne Platz im Fenster:
 **Dialoge erscheinen immer.** Normalerweise liegen sie im Fenster. Fehlt es (`$null`), ist es noch nicht gezeigt, versteckt, minimiert, gesperrt oder kleiner als der Dialog, bekommt der Dialog ein eigenes Fenster in der Mitte des Bildschirms. Das Hauptfenster ist so lange gesperrt. Aufrufe vor dem ersten `Show`, in `FormClosing` und mit `ShowDialog` gehen damit wie bei `MessageBox`.
 
 - `Countdown` mit `$true` am Ende, bei eigenen Dialogen `Above = $true`: eigenes Fenster über allen anderen, ohne dem Programm davor den Fokus zu nehmen. Für Rückfragen, die erscheinen, während ein anderes Programm vorne ist. Vor einem Programm im exklusiven Vollbild zeigt Windows kein anderes Fenster.
+- Liegt ein anderes Programm vorne, nimmt ein Dialog im Hauptfenster ihm den Fokus nicht. Er bekommt ihn, sobald das Fenster nach vorne kommt.
 - Schließt das Hauptfenster, während ein Dialog wartet, gilt das als abgebrochen: `false`, `-1` oder `Canceled`.
 - Liegt über einem Countdown ein weiterer Dialog, kommt `Elapsed` erst zurück, wenn dieser beantwortet ist. Er wird nicht von selbst geschlossen. Während einer Ablaufzeit also keine Mitteilungen öffnen, die niemand bestätigt.
 
