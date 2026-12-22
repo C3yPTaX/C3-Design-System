@@ -32,6 +32,22 @@ $C3 = @{
             'ControlPressed' = [System.Drawing.Color]::FromArgb(255, 28, 33, 40)
             'Disabled' = [System.Drawing.Color]::FromArgb(255, 23, 27, 32)
         }
+        'Glass' = @{
+            'Panel' = [System.Drawing.Color]::FromArgb(163, 20, 24, 29)
+            'Float' = [System.Drawing.Color]::FromArgb(235, 28, 33, 39)
+            'Field' = [System.Drawing.Color]::FromArgb(140, 10, 13, 16)
+            'Control' = [System.Drawing.Color]::FromArgb(204, 32, 38, 45)
+            'Active' = [System.Drawing.Color]::FromArgb(41, 25, 212, 220)
+            'Line' = [System.Drawing.Color]::FromArgb(23, 213, 253, 254)
+            'Edge' = [System.Drawing.Color]::FromArgb(31, 213, 253, 254)
+            'EdgeLow' = [System.Drawing.Color]::FromArgb(15, 213, 253, 254)
+            'Sheen' = [System.Drawing.Color]::FromArgb(10, 213, 253, 254)
+        }
+        'Light' = @{
+            'Accent' = [System.Drawing.Color]::FromArgb(36, 25, 212, 220)
+            'Secondary' = [System.Drawing.Color]::FromArgb(18, 31, 199, 182)
+            'Base' = [System.Drawing.Color]::FromArgb(51, 29, 106, 112)
+        }
         'Border' = @{
             'Subtle' = [System.Drawing.Color]::FromArgb(255, 35, 42, 49)
             'Default' = [System.Drawing.Color]::FromArgb(255, 46, 54, 63)

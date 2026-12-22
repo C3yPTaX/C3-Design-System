@@ -183,8 +183,6 @@ def build_ps1(tokens):
     for path, (t, _) in tokens.items():
         v = resolve(tokens[path][1], tokens)
         top = path[0]
-        if path[:2] in (("color", "glass"), ("color", "light")):
-            continue  # WinForms kennt kein Glas, dort gelten die deckenden surface-Farben
         if top == "color":
             put(("Color",) + path[1:], ps_color(v))
         elif top == "font" and path[1] == "family":
