@@ -3887,8 +3887,13 @@ namespace C3Ui
             if (k == Keys.Enter && main != null && Typing()) { main.PerformClick(); return true; }
             if (pane != null && pane.Press(k)) return true;   // langer Text ohne eigenen Fokus
             if ((k & Keys.KeyCode) != Keys.Tab || (k & (Keys.Control | Keys.Alt)) != 0) return base.ProcessDialogKey(k);
+            // vom Control mit dem Fokus aus, nicht von seinem Rahmen: Der gäbe den Fokus an sein eigenes Feld zurück
             Control now = body;
-            foreach (Control c in body.Controls) if (c.ContainsFocus) now = c;
+            for (bool down = true; down; )
+            {
+                down = false;
+                foreach (Control c in now.Controls) if (c.ContainsFocus) { now = c; down = true; break; }
+            }
             body.SelectNextControl(now, (k & Keys.Shift) == 0, true, true, true);
             return true;
         }
