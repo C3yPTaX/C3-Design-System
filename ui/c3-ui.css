@@ -18,6 +18,7 @@ body {
 }
 
 h1, h2, h3, h4, p { margin: 0; }
+[hidden] { display: none !important; }
 p { text-wrap: pretty; }
 
 :where(a) { color: var(--c3-color-text-link); text-decoration: none; }
@@ -188,6 +189,7 @@ p { text-wrap: pretty; }
 .c3-btn--lg { height: var(--c3-size-control-lg); padding: 0 var(--c3-space-5); }
 .c3-btn--icon { width: var(--c3-size-control-md); padding: 0; }
 .c3-btn--icon.c3-btn--sm { width: var(--c3-size-control-sm); }
+.c3-btn--block { display: flex; width: 100%; }
 
 .c3-btn:disabled, .c3-btn[aria-disabled="true"] {
   --btn-bg: var(--c3-color-surface-disabled);
@@ -685,6 +687,9 @@ p { text-wrap: pretty; }
   background-size: 200% 100%;
   animation: c3-shimmer var(--c3-motion-duration-loop) ease-in-out infinite;
 }
+.c3-skeleton--short { width: 40%; }
+.c3-skeleton--mid { width: 60%; }
+.c3-skeleton--long { width: 85%; }
 @keyframes c3-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 
 /* Übergabe vom Skeleton an den Inhalt: Beide liegen übereinander, Zeile für Zeile wird getauscht */
@@ -767,7 +772,7 @@ p { text-wrap: pretty; }
   transition: background-color var(--c3-motion-duration-slow) var(--c3-motion-easing-enter), visibility 0s;
 }
 .c3-dialog {
-  width: min(460px, 100%);
+  width: min(460px, 100%); max-height: calc(100dvh - 2 * var(--c3-space-4)); overflow-y: auto;
   /* Deckend: Hinter dem Dialog liegt nur die Abdunklung, Glas hätte dort nichts zu zeigen */
   background: var(--c3-color-surface-popover);
   border-radius: var(--c3-radius-xl);
@@ -790,9 +795,14 @@ p { text-wrap: pretty; }
 .c3-dialog__header > .c3-btn--icon { margin: calc(var(--c3-space-1) * -1) calc(var(--c3-space-2) * -1) 0 0; }
 .c3-dialog__body { display: grid; gap: var(--c3-space-4); padding: var(--c3-space-5) var(--c3-space-card); }
 .c3-dialog__footer {
-  display: flex; justify-content: flex-end; gap: var(--c3-space-2);
+  display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--c3-space-2);
   padding: var(--c3-space-1) var(--c3-space-card) var(--c3-space-card);
 }
+/* Dritte Aktion links, getrennt von Abbrechen und Hauptaktion */
+.c3-dialog__footer > .c3-dialog__start { margin-right: auto; }
+.c3-dialog__text { font: var(--c3-typography-small); color: var(--c3-color-text-secondary); }
+.c3-dialog--narrow { width: min(400px, 100%); }
+.c3-dialog--wide { width: min(560px, 100%); }
 
 /* Aufklappbare Bereiche ------------------------------------------------------ */
 
@@ -832,6 +842,10 @@ p { text-wrap: pretty; }
 }
 .c3-toast.is-leaving { animation: c3-toast-out var(--c3-motion-duration-fast) var(--c3-motion-easing-exit) forwards; }
 .c3-toast > .c3-icon { margin-top: 2px; }
+.c3-toast--success > .c3-icon { color: var(--c3-color-status-success); }
+.c3-toast--info > .c3-icon { color: var(--c3-color-accent-text); }
+.c3-toast--warning > .c3-icon { color: var(--c3-color-status-warning); }
+.c3-toast--danger > .c3-icon { color: var(--c3-color-status-danger); }
 .c3-toast__body { flex: 1; min-width: 0; }
 .c3-toast__title { font: var(--c3-typography-label); }
 .c3-toast__text { font: var(--c3-typography-small); color: var(--c3-color-text-secondary); margin-top: 2px; }
@@ -866,6 +880,208 @@ p { text-wrap: pretty; }
 .c3-empty__icon--danger { color: var(--c3-color-status-danger); }
 .c3-empty p { max-width: 36ch; text-wrap: balance; color: var(--c3-color-text-muted); font: var(--c3-typography-small); }
 
+/* Auswahlkarten ---------------------------------------------------------------
+   Als Radio-Gruppe (label mit input), als Link oder als Button. Gewählt ist, was :checked,
+   aria-pressed="true" oder aria-current trägt. Gesperrt: input disabled oder aria-disabled="true". */
+
+.c3-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--c3-space-3); margin: 0; padding: 0; border: 0; min-width: 0; }
+.c3-choices--list { grid-template-columns: minmax(0, 1fr); gap: var(--c3-space-2); }
+.c3-choice {
+  --choice-edge: var(--c3-color-glass-line);
+  position: relative; display: flex; align-items: center; gap: var(--c3-space-3);
+  min-width: 0; min-height: 64px; padding: var(--c3-space-3) var(--c3-space-4);
+  border: 0; border-radius: var(--c3-radius-md);
+  background: var(--c3-color-glass-field); box-shadow: inset 0 0 0 1px var(--choice-edge);
+  color: var(--c3-color-text-primary); font: var(--c3-typography-body); text-align: left; text-decoration: none;
+  cursor: pointer; user-select: none;
+  transition:
+    background-color var(--c3-motion-duration-fast) var(--c3-motion-easing-standard),
+    box-shadow var(--c3-motion-duration-fast) var(--c3-motion-easing-standard),
+    transform var(--c3-motion-duration-instant) var(--c3-motion-easing-standard);
+}
+.c3-choice:hover { --choice-edge: var(--c3-color-border-control); text-decoration: none; }
+.c3-choice:active { transform: scale(var(--c3-motion-scale-press)); }
+.c3-choice > input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.c3-choice:has(> input:focus-visible) { outline: var(--c3-size-focus-ring) solid var(--c3-color-border-focus); outline-offset: 2px; }
+.c3-choice__media { display: grid; place-items: center; flex: none; width: 40px; height: 40px; color: var(--c3-color-text-muted); transition: color var(--c3-motion-duration-fast) var(--c3-motion-easing-standard); }
+.c3-choice__media .c3-icon { width: var(--c3-size-icon-md); height: var(--c3-size-icon-md); }
+.c3-choice__media img { display: block; width: 100%; height: 100%; border-radius: var(--c3-radius-sm); object-fit: cover; }
+.c3-choice__body { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.c3-choice__title { font: var(--c3-typography-label); color: var(--c3-color-text-primary); overflow-wrap: anywhere; }
+.c3-choice__text { font: var(--c3-typography-caption); color: var(--c3-color-text-muted); overflow-wrap: anywhere; }
+.c3-choice__status { flex: none; }
+.c3-choice__reason { display: none; align-items: center; gap: 6px; font: var(--c3-typography-caption); color: var(--c3-color-text-muted); }
+.c3-choice__reason .c3-icon { width: 12px; height: 12px; }
+/* Marke am Ende: ein Ring, gewählt mit Punkt. Reine Links ohne Auswahl haben keine. */
+.c3-choice:has(> input)::after, .c3-choice[aria-pressed]::after {
+  content: ""; flex: none; width: 20px; height: 20px; border-radius: 50%;
+  border: 1px solid var(--c3-color-border-control); background: var(--c3-color-glass-field);
+  transition:
+    border-color var(--c3-motion-duration-fast) var(--c3-motion-easing-standard),
+    border-width var(--c3-motion-duration-fast) var(--c3-motion-easing-enter),
+    background-color var(--c3-motion-duration-fast) var(--c3-motion-easing-standard);
+}
+.c3-choice:has(> input:checked), .c3-choice[aria-pressed="true"], .c3-choice[aria-current]:not([aria-current="false"]) {
+  --choice-edge: var(--c3-color-accent-default); background: var(--c3-color-glass-active);
+}
+.c3-choice:has(> input:checked) .c3-choice__media, .c3-choice[aria-pressed="true"] .c3-choice__media,
+.c3-choice[aria-current]:not([aria-current="false"]) .c3-choice__media { color: var(--c3-color-accent-text); }
+.c3-choice:has(> input:checked)::after, .c3-choice[aria-pressed="true"]::after {
+  border: 6px solid var(--c3-color-accent-default); background: var(--c3-color-text-on-accent);
+}
+.c3-choice:has(> input:disabled), .c3-choice[aria-disabled="true"] { --choice-edge: var(--c3-color-glass-line); cursor: not-allowed; transform: none; }
+:is(.c3-choice:has(> input:disabled), .c3-choice[aria-disabled="true"]) .c3-choice__title { color: var(--c3-color-text-disabled); }
+:is(.c3-choice:has(> input:disabled), .c3-choice[aria-disabled="true"]) .c3-choice__text { display: none; }
+:is(.c3-choice:has(> input:disabled), .c3-choice[aria-disabled="true"]) .c3-choice__reason { display: flex; }
+:is(.c3-choice:has(> input:disabled), .c3-choice[aria-disabled="true"]) .c3-choice__media { opacity: 0.4; }
+:is(.c3-choice:has(> input:disabled), .c3-choice[aria-disabled="true"])::after { border-color: var(--c3-color-border-subtle); background: var(--c3-color-surface-disabled); }
+/* Kachel: Bild oben über die ganze Breite */
+.c3-choice--tile { display: grid; grid-template: "media media media" auto "body status mark" 1fr / minmax(0, 1fr) auto auto; gap: 0 var(--c3-space-3); padding: 0 var(--c3-space-4) 0 0; overflow: hidden; }
+.c3-choice--tile .c3-choice__media { grid-area: media; width: calc(100% + var(--c3-space-4)); height: auto; aspect-ratio: 16 / 9; background: var(--c3-color-bg-subtle); }
+.c3-choice--tile .c3-choice__media img { border-radius: 0; }
+.c3-choice--tile .c3-choice__media .c3-icon { width: 24px; height: 24px; }
+.c3-choice--tile .c3-choice__body { grid-area: body; padding: var(--c3-space-3) 0 var(--c3-space-3) var(--c3-space-4); }
+.c3-choice--tile .c3-choice__status { grid-area: status; align-self: center; }
+.c3-choice--tile::after { grid-area: mark; align-self: center; }
+
+/* Schritte --------------------------------------------------------------------
+   data-state am Eintrag: open, active, done, error. c3-ui.js zeichnet Nummer oder Symbol. */
+
+.c3-steps { display: grid; margin: 0; padding: 0; list-style: none; }
+.c3-step { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--c3-space-3); padding-bottom: var(--c3-space-4); }
+.c3-step:last-child { padding-bottom: 0; }
+.c3-step:not(:last-child)::before { content: ""; position: absolute; left: 11.5px; top: 28px; bottom: 4px; width: 1px; background: var(--c3-color-glass-line); }
+.c3-step__mark {
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  border: 1px solid var(--c3-color-border-control);
+  color: var(--c3-color-text-muted); font: var(--c3-typography-caption); font-variant-numeric: tabular-nums; line-height: 1;
+  transition:
+    border-color var(--c3-motion-duration-normal) var(--c3-motion-easing-standard),
+    color var(--c3-motion-duration-normal) var(--c3-motion-easing-standard);
+}
+.c3-step__mark .c3-icon { width: 14px; height: 14px; animation: c3-fade var(--c3-motion-duration-normal) var(--c3-motion-easing-enter); }
+.c3-step__body { display: grid; gap: 2px; min-width: 0; padding-top: 3px; }
+.c3-step__title { font: var(--c3-typography-label); color: var(--c3-color-text-secondary); transition: color var(--c3-motion-duration-normal) var(--c3-motion-easing-standard); }
+.c3-step__text { font: var(--c3-typography-small); color: var(--c3-color-text-muted); }
+.c3-step[data-state="active"] .c3-step__mark { border: 2px solid var(--c3-color-accent-default); color: var(--c3-color-accent-text); font-weight: var(--c3-font-weight-semibold); }
+.c3-step[data-state="active"] .c3-step__title, .c3-step[data-state="done"] .c3-step__title { color: var(--c3-color-text-primary); }
+.c3-step[data-state="done"] .c3-step__mark { border-color: var(--c3-color-status-success-border); color: var(--c3-color-status-success); }
+.c3-step[data-state="error"] .c3-step__mark { border-color: var(--c3-color-status-danger-border); color: var(--c3-color-status-danger); }
+.c3-step[data-state="error"] .c3-step__title { color: var(--c3-color-status-danger); }
+/* Nebeneinander, am Handy wieder untereinander */
+@media (min-width: 761px) {
+  .c3-steps--row { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--c3-space-3); }
+  .c3-steps--row .c3-step { grid-template-columns: minmax(0, 1fr); gap: var(--c3-space-2); padding-bottom: 0; }
+  .c3-steps--row .c3-step:not(:last-child)::before { left: 32px; right: calc(var(--c3-space-1) * -1); top: 11.5px; bottom: auto; width: auto; height: 1px; }
+}
+
+/* Protokoll -------------------------------------------------------------------
+   C3.log(element) füllt es. Folgt dem Ende, bis jemand nach oben scrollt. */
+
+.c3-log { position: relative; height: 240px; border-radius: var(--c3-radius-sm); background: var(--c3-color-glass-field); }
+.c3-log__list { height: 100%; padding: var(--c3-space-2) 0; border-radius: inherit; }
+.c3-log__row { display: grid; grid-template-columns: auto 14px minmax(0, 1fr); gap: var(--c3-space-2); align-items: start; padding: 2px var(--c3-space-3); font: var(--c3-typography-code); font-size: var(--c3-font-size-xs); color: var(--c3-color-text-secondary); }
+.c3-log__time { color: var(--c3-color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.c3-log__tone { display: grid; place-items: center; height: 1.45em; }
+.c3-log__tone .c3-icon { width: 14px; height: 14px; }
+.c3-log__text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.c3-log__row--success .c3-log__tone { color: var(--c3-color-status-success); }
+.c3-log__row--info .c3-log__tone { color: var(--c3-color-accent-text); }
+.c3-log__row--warning .c3-log__tone { color: var(--c3-color-status-warning); }
+.c3-log__row--danger .c3-log__tone { color: var(--c3-color-status-danger); }
+.c3-log__row--warning .c3-log__text, .c3-log__row--danger .c3-log__text { color: var(--c3-color-text-primary); }
+.c3-log__jump { position: absolute; right: var(--c3-space-3); bottom: var(--c3-space-3); --btn-bg: var(--c3-color-surface-popover); box-shadow: var(--c3-shadow-sm); animation: c3-fade var(--c3-motion-duration-normal) var(--c3-motion-easing-enter); }
+
+/* Verdecktes Feld für Passwort und Key ---------------------------------------- */
+
+.c3-secret { position: relative; display: block; }
+.c3-secret > .c3-input { padding-right: 40px; }
+.c3-secret > .c3-input::-ms-reveal { display: none; }
+.c3-secret__btn {
+  position: absolute; top: 50%; right: 4px; translate: 0 -50%;
+  display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+  border: 0; border-radius: var(--c3-radius-xs); background: none; color: var(--c3-color-text-muted); cursor: pointer;
+  transition: background-color var(--c3-motion-duration-fast) var(--c3-motion-easing-standard), color var(--c3-motion-duration-fast) var(--c3-motion-easing-standard);
+}
+.c3-secret__btn:hover { background: var(--c3-color-glass-line); color: var(--c3-color-text-primary); }
+.c3-secret__btn:focus-visible { outline: 2px solid var(--c3-color-border-focus); outline-offset: 0; }
+.c3-secret > .c3-input:disabled + .c3-secret__btn { color: var(--c3-color-text-disabled); pointer-events: none; }
+
+/* Scrollender Bereich ----------------------------------------------------------
+   Dünner Balken. Die Ränder laufen nur dort weich aus, wo weiterer Inhalt liegt (c3-ui.js setzt is-more-up
+   und is-more-down). Die Höhe gibt die Umgebung vor. */
+
+@property --c3-fade-up { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --c3-fade-down { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.c3-scroll {
+  --c3-fade-up: 0px; --c3-fade-down: 0px;
+  overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--c3-color-border-strong) transparent;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black var(--c3-fade-up), black calc(100% - var(--c3-fade-down)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, black var(--c3-fade-up), black calc(100% - var(--c3-fade-down)), transparent);
+  transition: --c3-fade-up var(--c3-motion-duration-normal) var(--c3-motion-easing-standard), --c3-fade-down var(--c3-motion-duration-normal) var(--c3-motion-easing-standard);
+}
+.c3-scroll.is-more-up { --c3-fade-up: var(--c3-space-6); }
+.c3-scroll.is-more-down { --c3-fade-down: var(--c3-space-6); }
+/* Der Ring liegt innen, weil der Bereich an seinem Rand abschneidet. Mit Fokus per Tastatur bleibt der Rand hart, sonst verschwände der Ring mit. */
+.c3-scroll:focus-visible { outline-offset: -2px; -webkit-mask-image: none; mask-image: none; }
+
+/* Ablaufende Zeit in einer Rückfrage ------------------------------------------ */
+
+.c3-countdown { display: grid; gap: var(--c3-space-2); }
+.c3-countdown__text { font: var(--c3-typography-label); color: var(--c3-color-text-primary); font-variant-numeric: tabular-nums; }
+.c3-countdown__track { height: 4px; overflow: hidden; border-radius: var(--c3-radius-full); background: var(--c3-color-surface-control-hover); }
+.c3-countdown__bar {
+  height: 100%; border-radius: inherit; background: var(--c3-color-accent-default);
+  transform: scaleX(var(--left, 1)); transform-origin: 0 50%;
+  transition: transform var(--c3-motion-duration-slow) var(--c3-motion-easing-linear);
+}
+
+/* Bild oder Video in festem Rahmen, zum Beispiel ein Live-Bild ---------------- */
+
+.c3-media { position: relative; display: grid; place-items: center; margin: 0; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--c3-radius-sm); background: var(--c3-color-glass-field); }
+.c3-media > :is(img, video, canvas) { display: block; width: 100%; height: 100%; object-fit: contain; }
+.c3-media__empty { display: grid; justify-items: center; gap: var(--c3-space-2); padding: var(--c3-space-4); text-align: center; color: var(--c3-color-text-muted); font: var(--c3-typography-small); }
+.c3-media__empty .c3-icon { width: 24px; height: 24px; }
+.c3-media__caption { position: absolute; left: var(--c3-space-2); bottom: var(--c3-space-2); padding: 2px var(--c3-space-2); border-radius: var(--c3-radius-xs); background: var(--c3-color-surface-popover); color: var(--c3-color-text-secondary); font: var(--c3-typography-caption); }
+
+/* Formatierter Text: Artikel, Hilfe, Änderungsprotokoll ------------------------ */
+
+.c3-prose { max-width: 72ch; color: var(--c3-color-text-secondary); font: var(--c3-typography-body); overflow-wrap: break-word; }
+.c3-prose > * + * { margin-top: var(--c3-space-4); }
+.c3-prose :is(h1, h2, h3, h4) { color: var(--c3-color-text-primary); text-wrap: balance; }
+.c3-prose h1 { font: var(--c3-typography-display); letter-spacing: -0.01em; }
+.c3-prose h2 { font: var(--c3-typography-title); }
+.c3-prose h3 { font: var(--c3-typography-heading); }
+.c3-prose h4 { font: var(--c3-typography-label); }
+.c3-prose > * + h2 { margin-top: var(--c3-space-10); }
+.c3-prose > * + h3 { margin-top: var(--c3-space-8); }
+.c3-prose > :is(h2, h3, h4) + * { margin-top: var(--c3-space-2); }
+.c3-prose strong { color: var(--c3-color-text-primary); font-weight: var(--c3-font-weight-semibold); }
+.c3-prose a { text-decoration: underline; text-decoration-color: var(--c3-color-accent-border); text-underline-offset: 3px; }
+.c3-prose a:hover { text-decoration-color: currentColor; }
+.c3-prose :is(ul, ol) { margin-bottom: 0; padding-left: var(--c3-space-5); }
+.c3-prose li + li, .c3-prose li > :is(ul, ol) { margin-top: var(--c3-space-1); }
+.c3-prose li::marker { color: var(--c3-color-text-muted); }
+.c3-prose code { padding: 1px 6px; border-radius: var(--c3-radius-xs); background: var(--c3-color-glass-field); font: var(--c3-typography-code); }
+.c3-prose pre { margin-bottom: 0; padding: var(--c3-space-3) var(--c3-space-4); overflow-x: auto; border-radius: var(--c3-radius-sm); background: var(--c3-color-glass-field); font: var(--c3-typography-code); }
+.c3-prose pre code { padding: 0; background: none; }
+.c3-prose kbd { padding: 1px 6px; border-radius: var(--c3-radius-xs); box-shadow: inset 0 0 0 1px var(--c3-color-border-strong); color: var(--c3-color-text-primary); font: var(--c3-typography-caption); }
+.c3-prose :is(img, video) { display: block; max-width: 100%; height: auto; border-radius: var(--c3-radius-sm); }
+.c3-prose figure { margin-inline: 0; margin-bottom: 0; }
+.c3-prose figcaption { margin-top: var(--c3-space-2); font: var(--c3-typography-caption); color: var(--c3-color-text-muted); }
+.c3-prose blockquote { margin-inline: 0; margin-bottom: 0; padding-left: var(--c3-space-4); border-left: 2px solid var(--c3-color-border-strong); }
+.c3-prose hr { height: 1px; margin-bottom: 0; border: 0; background: var(--c3-color-glass-line); }
+.c3-prose table { width: 100%; border-collapse: collapse; font: var(--c3-typography-small); }
+.c3-prose th { padding: var(--c3-space-2) var(--c3-space-3); border-bottom: 1px solid var(--c3-color-glass-line); color: var(--c3-color-text-muted); font: var(--c3-typography-caption); font-weight: var(--c3-font-weight-semibold); text-align: left; }
+.c3-prose td { padding: var(--c3-space-2) var(--c3-space-3); border-bottom: 1px solid var(--c3-color-glass-line); vertical-align: top; }
+.c3-prose :is(th, td):first-child { padding-left: 0; }
+.c3-prose :is(th, td):last-child { padding-right: 0; }
+.c3-prose tr:last-child td { border-bottom: 0; }
+/* Breite Tabellen scrollen in ihrem Rahmen statt die Seite zu verbreitern */
+.c3-prose .c3-table-wrap { padding: 0; }
+.c3-prose .c3-table-wrap table { min-width: max-content; }
+
 /* Profil Desktop ---------------------------------------------------------------
    Die meisten Maße kommen aus den Tokens. Hier steht nur, was sich in der Form unterscheidet. */
 
@@ -884,6 +1100,12 @@ p { text-wrap: pretty; }
 [data-c3-profile="desktop"] .c3-list__item { min-height: 40px; }
 [data-c3-profile="desktop"] .c3-sidebar { padding: var(--c3-space-2); }
 [data-c3-profile="desktop"] .c3-btn--progress[data-state="running"] .c3-btn__label { transform: translateY(-6px); }
+[data-c3-profile="desktop"] .c3-choice { min-height: 52px; padding: var(--c3-space-2) var(--c3-space-3); }
+[data-c3-profile="desktop"] .c3-choice__media { width: 32px; height: 32px; }
+[data-c3-profile="desktop"] .c3-choice:has(> input)::after, [data-c3-profile="desktop"] .c3-choice[aria-pressed]::after { width: 18px; height: 18px; }
+[data-c3-profile="desktop"] .c3-choice:has(> input:checked)::after, [data-c3-profile="desktop"] .c3-choice[aria-pressed="true"]::after { border-width: 5px; }
+[data-c3-profile="desktop"] .c3-secret__btn { width: 24px; height: 24px; }
+[data-c3-profile="desktop"] .c3-secret > .c3-input { padding-right: 32px; }
 
 /* Aufbau einer Seite --------------------------------------------------------- */
 
@@ -955,3 +1177,10 @@ p { text-wrap: pretty; }
 :root.c3-reduce-motion .c3-progress--indeterminate .c3-progress__bar { animation: none; width: 100%; opacity: 0.5; }
 :root.c3-reduce-motion .c3-skeleton { animation: none; }
 :root.c3-reduce-motion .c3-spinner { animation-duration: calc(var(--c3-motion-duration-spin) * 2); }
+
+/* Sparsamer Betrieb: C3.quiet(true) oder ein verdecktes Fenster. Nichts läuft endlos, kein Lichtpunkt. ---- */
+
+:root.c3-quiet .c3-progress--indeterminate .c3-progress__bar { animation: none; width: 100%; opacity: 0.5; }
+:root.c3-quiet :is(.c3-skeleton, .c3-spinner) { animation: none; }
+:root.c3-quiet .c3-card::after { display: none; }
+:root.c3-quiet .c3-countdown__bar { transition: none; }

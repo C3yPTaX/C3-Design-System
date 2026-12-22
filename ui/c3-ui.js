@@ -3,27 +3,147 @@
   Als normales Skript am Ende von body laden. Was im HTML steht, wird sofort verdrahtet,
   später eingefügte Elemente mit C3.init(element). Markup für jeden Baustein: ui/web.md
 
+  Läuft unter strenger CSP (script-src 'self' oder Nonce, style-src ohne 'unsafe-inline'):
+  kein style-Attribut, kein Inline-Handler, kein eingefügtes style-Element. Werte gehen als Text ins Dokument,
+  nie als HTML. Veränderliche Maße setzt das Skript über element.style.setProperty.
+
   C3.init(element)
   C3.icon(name)                     SVG als Text. Im HTML: <svg class="c3-icon"><use href="#i-name"/></svg>
   C3.toast(art, titel, text)        art: success, info, warning, danger
-  C3.confirm({ title, text, action, danger })   ersetzt confirm(), liefert ein Promise mit true oder false
+  C3.confirm({ title, text, action, cancel, danger })   ersetzt confirm(), liefert ein Promise mit true oder false
+  C3.confirm({ ..., seconds: 60 })  mit ablaufender Zeit, liefert 'confirmed', 'cancelled' oder 'expired'
+  C3.dialog({ title, text, body, actions, close, wide })   eigener Inhalt und beliebige Knöpfe, liefert den Wert
+                                    der gewählten Aktion, null beim Schließen ohne Wahl
+                                    actions: [{ label, value, kind: 'primary' | 'danger' | 'ghost', start, check }]
   C3.openDialog(id)                 auch über data-open="id"
   C3.closeDialog(id)                auch über data-close im Dialog
   C3.openMenu(menu, trigger)        Menü am Auslöser öffnen, auch über data-menu="id"
   C3.closeMenu()
   C3.progress(button)               liefert { set(prozent), done(text), fail(text), reset() }
+  C3.log(element, { max })          Protokoll, liefert { add(text, art, zeit), clear(), follow() }
   C3.handoff(box, rows)             tauscht das Skeleton in box Zeile für Zeile gegen rows
   C3.enter(seite)                   Karten einer Seite nacheinander einblenden
   C3.glide(container)               Markierung neu ausrichten
+  C3.quiet(an)                      sparsamer Betrieb: keine Endlosanimation, kein Lichtpunkt. Ohne Wert: Zustand.
+                                    Gilt von selbst, solange das Dokument verdeckt ist
+  C3.texts                          feste Texte je Sprache (de, en, el), einzeln überschreibbar
+  C3.lang(code)                     Sprache wechseln. Ohne Wert: aktuelle Sprache. Voreinstellung ist <html lang>
+  C3.t(schlüssel, werte)            Text in der aktuellen Sprache
 
   Ereignis c3-hold am Button        Halten abgeschlossen
   Ereignis c3-hold-tap              nur kurz geklickt (unter 350 ms) oder von einer Sprachausgabe ausgelöst
   Ereignis c3-open, c3-close        am Dialog (.c3-overlay)
+  Ereignis c3-lang, c3-quiet        am Dokument, detail ist die Sprache oder der Zustand
 */
 const C3 = (() => {
   const all = (s, r) => [...(r.matches && r.matches(s) ? [r] : []), ...r.querySelectorAll(s)];
   const once = el => !el.c3Ready && (el.c3Ready = true);
   const ms = name => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
+  const h = (tag, cls, ...kids) => { const el = document.createElement(tag); if (cls) el.className = cls; el.append(...kids); return el; };
+  // Symbol als Element. Anders als C3.icon prüft es den Namen nicht, ein fehlendes Symbol bleibt leer.
+  const svg = name => {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    s.setAttribute('class', 'c3-icon'); s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', '#i-' + name);
+    s.append(u); return s;
+  };
+  let uid = 0;
+
+  /* Texte: eine Liste je Sprache. Fehlt ein Schlüssel, gilt Deutsch. ------------ */
+  const TEXTS = {
+    de: {
+      cancel: 'Abbrechen',
+      next: 'Weiter',
+      close: 'Schließen',
+      show: 'Anzeigen',
+      hide: 'Verbergen',
+      less: 'Weniger',
+      more: 'Mehr',
+      empty: 'Nichts gefunden',
+      remaining: 'Noch {n} s',
+      toEnd: 'Zum Ende',
+      locked: 'Gesperrt',
+      open: 'Offen',
+      active: 'Aktiv',
+      done: 'Erledigt',
+      error: 'Fehler',
+      success: 'Erfolg',
+      info: 'Hinweis',
+      warning: 'Warnung',
+    },
+    en: {
+      cancel: 'Cancel',
+      next: 'Continue',
+      close: 'Close',
+      show: 'Show',
+      hide: 'Hide',
+      less: 'Less',
+      more: 'More',
+      empty: 'Nothing found',
+      remaining: '{n} s left',
+      toEnd: 'Jump to end',
+      locked: 'Locked',
+      open: 'Pending',
+      active: 'In progress',
+      done: 'Done',
+      error: 'Error',
+      success: 'Success',
+      info: 'Note',
+      warning: 'Warning',
+    },
+    el: {
+      cancel: 'Ακύρωση',
+      next: 'Συνέχεια',
+      close: 'Κλείσιμο',
+      show: 'Εμφάνιση',
+      hide: 'Απόκρυψη',
+      less: 'Λιγότερο',
+      more: 'Περισσότερο',
+      empty: 'Δεν βρέθηκε τίποτα',
+      remaining: 'Απομένουν {n} δευτ.',
+      toEnd: 'Στο τέλος',
+      locked: 'Κλειδωμένο',
+      open: 'Εκκρεμεί',
+      active: 'Σε εξέλιξη',
+      done: 'Ολοκληρώθηκε',
+      error: 'Σφάλμα',
+      success: 'Επιτυχία',
+      info: 'Σημείωση',
+      warning: 'Προειδοποίηση',
+    },
+  };
+  let forced = '';
+  const langOf = () => { const l = (forced || document.documentElement.lang || 'de').toLowerCase().split('-')[0]; return TEXTS[l] ? l : 'de'; };
+  const t = (key, values) => {
+    let s = TEXTS[langOf()][key] ?? TEXTS.de[key] ?? key;
+    for (const k in values || {}) s = s.replace('{' + k + '}', values[k]);
+    return s;
+  };
+  // data-c3-text setzt den Text eines Elements, data-c3-label seine Bezeichnung für Sprachausgaben
+  function translate(root = document) {
+    all('[data-c3-text]', root).forEach(el => { el.textContent = t(el.dataset.c3Text); });
+    all('[data-c3-label]', root).forEach(el => el.setAttribute('aria-label', t(el.dataset.c3Label)));
+  }
+  const relabel = () => { translate(); document.dispatchEvent(new CustomEvent('c3-lang', { detail: langOf() })); };
+  function lang(code) {
+    if (code !== undefined) { forced = String(code || ''); relabel(); }
+    return langOf();
+  }
+  new MutationObserver(() => { forced = ''; relabel(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+  /* Sparsamer Betrieb ---------------------------------------------------------- */
+  let quietWanted = false, quietNow = false;
+  function quietSync() {
+    const on = quietWanted || document.hidden;
+    if (on === quietNow) return;
+    quietNow = on;
+    document.documentElement.classList.toggle('c3-quiet', on);
+    document.dispatchEvent(new CustomEvent('c3-quiet', { detail: on }));
+  }
+  function quiet(on) {
+    if (on !== undefined) { quietWanted = !!on; quietSync(); }
+    return quietNow;
+  }
+  document.addEventListener('visibilitychange', quietSync);
 
   /* Symbole: 16er-Raster, 1,5 px Linie. Dieselben Namen wie C3Ui.Icons unter Windows -- */
   const ICONS = {
@@ -65,6 +185,7 @@ const C3 = (() => {
     if (!ICONS[name]) throw new Error(`Unbekanntes Symbol: ${name}. Vorhanden: ${Object.keys(ICONS).join(', ')}`);
     return `<svg class="c3-icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
   };
+
 
   /* Gleitende Markierung ------------------------------------------------------ */
   const ACTIVE = '[aria-selected="true"], [aria-pressed="true"], [aria-current]:not([aria-current="false"])';
@@ -149,7 +270,7 @@ const C3 = (() => {
     ov.classList.add('is-open'); ov.setAttribute('aria-hidden', 'false');
     // Erst nach dem Umschalten der Sichtbarkeit lässt sich der Fokus setzen
     setTimeout(() => {
-      const first = fields(ov).find(f => !f.disabled && f.offsetParent) || ov.querySelector('.c3-dialog__footer [data-close]') || ov.querySelector('button');
+      const first = fields(ov).find(f => !f.disabled && f.offsetParent) || ov.c3Safe || ov.querySelector('.c3-dialog__footer [data-close]') || ov.querySelector('button');
       if (first && dialogs.at(-1) === ov) first.focus();
     }, 40);
   }
@@ -172,47 +293,115 @@ const C3 = (() => {
     if (!ov) return;
     if (e.key === 'Escape' && !dirty(ov)) closeDialog(ov);
     if (e.key !== 'Tab') return;
-    const f = [...ov.querySelectorAll('button, input, textarea, a[href], [tabindex="0"]')].filter(x => !x.disabled && x.tabIndex >= 0 && x.offsetParent);
+    const f = [...ov.querySelectorAll('button, input, select, textarea, a[href], [tabindex="0"]')].filter(x => !x.disabled && x.tabIndex >= 0 && x.offsetParent);
     const to = e.shiftKey && document.activeElement === f[0] ? f.at(-1) : !e.shiftKey && document.activeElement === f.at(-1) ? f[0] : null;
     if (to) { e.preventDefault(); to.focus(); }
   });
-  function confirm({ title, text = '', action = 'Weiter', danger = false }) {
-    return new Promise(done => {
-      const ov = document.createElement('div');
-      ov.className = 'c3-overlay';
-      ov.innerHTML = `<div class="c3-dialog" role="alertdialog" aria-modal="true" style="width:min(400px,100%)">
-        <div class="c3-dialog__header"><h2 class="c3-heading"></h2></div>
-        <div class="c3-dialog__body"><p class="c3-small" style="color:var(--c3-color-text-secondary)"></p></div>
-        <div class="c3-dialog__footer"><button type="button" class="c3-btn" data-close>Abbrechen</button><button type="button" class="c3-btn ${danger ? 'c3-btn--danger' : 'c3-btn--primary'}" data-close></button></div></div>`;
-      const box = ov.firstElementChild, ok = ov.querySelectorAll('button')[1];
-      box.setAttribute('aria-label', title);
-      ov.querySelector('h2').textContent = title; ov.querySelector('p').textContent = text; ok.textContent = action;
-      let yes = false;
-      ok.addEventListener('click', () => { yes = true; });
-      ov.addEventListener('c3-close', () => { setTimeout(() => ov.remove(), ms('--c3-motion-duration-slow')); done(yes); });
-      document.body.append(ov);
-      openDialog(ov);
+
+  // Baut einen Dialog aus Elementen, ohne HTML-Text. done bekommt den Wert der Aktion, null ohne Wahl oder EXPIRED.
+  const EXPIRED = {};
+  function build({ title, text = '', body = null, actions, close = false, wide = false, narrow = false, alert = false, seconds = 0 }, done) {
+    const id = 'c3-dialog-' + (++uid);
+    const heading = h('h2', 'c3-heading', title), head = h('div', 'c3-dialog__header', heading);
+    const content = h('div', 'c3-dialog__body'), foot = h('div', 'c3-dialog__footer');
+    const form = h('form', '', head, content, foot);
+    const box = h('div', 'c3-dialog' + (wide ? ' c3-dialog--wide' : narrow ? ' c3-dialog--narrow' : ''), form), ov = h('div', 'c3-overlay', box);
+    heading.id = id + '-title'; form.noValidate = true;
+    box.setAttribute('role', alert ? 'alertdialog' : 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', heading.id);
+    ov.setAttribute('aria-hidden', 'true');
+    if (close) {
+      const x = h('button', 'c3-btn c3-btn--ghost c3-btn--icon c3-btn--sm', svg('close'));
+      x.type = 'button'; x.dataset.close = ''; x.dataset.c3Label = 'close';
+      head.append(x);
+    }
+    const described = [];
+    if (text) { const p = h('p', 'c3-dialog__text', text); p.id = id + '-text'; content.append(p); described.push(p.id); }
+    if (body) content.append(body);
+
+    let result = null, busy = false, timer = 0;
+    const choose = async a => {
+      if (busy) return;
+      if (a.check) {
+        // check darf prüfen und speichern. false hält den Dialog offen.
+        busy = true;
+        try { if (await a.check(content) === false) return; } finally { busy = false; }
+      }
+      result = a.value === undefined ? a.label : a.value;
+      closeDialog(ov);
+    };
+    // Enter in einem Feld löst die Hauptaktion aus
+    const main = actions.find(a => a.kind === 'primary' || a.kind === 'danger');
+    actions.forEach(a => {
+      const b = h('button', 'c3-btn' + (a.kind ? ' c3-btn--' + a.kind : '') + (a.start ? ' c3-dialog__start' : ''), a.label || '');
+      b.type = a === main ? 'submit' : 'button';
+      if (a.key) b.dataset.c3Text = a.key;
+      if (a !== main) b.addEventListener('click', () => choose(a));
+      foot.append(b);
     });
+    // Den Fokus bekommt die sichere Aktion: die neutrale, sonst die erste, die nicht die Hauptaktion ist
+    ov.c3Safe = foot.children[actions.findIndex(a => a !== main && !a.kind)] || foot.children[actions.findIndex(a => a !== main)];
+    form.addEventListener('submit', e => { e.preventDefault(); if (main) choose(main); });
+
+    if (seconds > 0) {
+      const label = h('div', 'c3-countdown__text'), bar = h('div', 'c3-countdown__bar');
+      const count = h('div', 'c3-countdown', label, h('div', 'c3-countdown__track', bar));
+      label.id = id + '-time'; label.setAttribute('role', 'timer');
+      content.append(count); described.push(label.id);
+      // Gemessen wird an der Uhr, nicht an der Zahl der Takte: Ein gedrosselter Tab läuft nicht nach.
+      const end = Date.now() + seconds * 1000;
+      let shown = -1;
+      const tick = () => {
+        const left = Math.max(0, end - Date.now()), n = Math.ceil(left / 1000);
+        const changed = n !== shown;
+        if (changed) { shown = n; label.textContent = t('remaining', { n }); }
+        // Sparsam: der Balken rückt einmal je Sekunde statt bei jedem Takt
+        if (changed || !quietNow) bar.style.setProperty('--left', (left / (seconds * 1000)).toFixed(4));
+        if (left <= 0 && dialogs.includes(ov)) { result = EXPIRED; closeDialog(ov); }
+      };
+      ov.addEventListener('c3-open', () => { tick(); timer = setInterval(tick, ms('--c3-motion-duration-slow') || 250); });
+      const seen = () => { shown = -1; if (dialogs.includes(ov)) tick(); };
+      document.addEventListener('visibilitychange', seen); document.addEventListener('c3-lang', seen);
+      ov.addEventListener('c3-close', () => { clearInterval(timer); document.removeEventListener('visibilitychange', seen); document.removeEventListener('c3-lang', seen); });
+    }
+    if (described.length) box.setAttribute('aria-describedby', described.join(' '));
+    ov.addEventListener('c3-close', () => { setTimeout(() => ov.remove(), ms('--c3-motion-duration-slow')); done(result); });
+    document.body.append(ov);
+    translate(ov); init(ov);
+    openDialog(ov);
+    return ov;
+  }
+  function confirm({ title, text = '', action, cancel, danger = false, seconds = 0 }) {
+    return new Promise(done => build({
+      title, text, seconds, narrow: true, alert: true,
+      actions: [
+        cancel ? { label: cancel, value: false } : { key: 'cancel', value: false },
+        action ? { label: action, value: true, kind: danger ? 'danger' : 'primary' } : { key: 'next', value: true, kind: danger ? 'danger' : 'primary' },
+      ],
+    }, r => done(seconds > 0 ? (r === EXPIRED ? 'expired' : r ? 'confirmed' : 'cancelled') : r === true)));
+  }
+  function dialog({ title, text, body, actions, close = true, wide = false }) {
+    if (!actions || !actions.length) throw new Error('C3.dialog braucht mindestens eine Aktion in actions.');
+    return new Promise(done => build({ title, text, body, actions, close, wide }, done));
   }
 
   /* Toasts -------------------------------------------------------------------- */
-  const TONES = { success: ['ok', 'status-success'], info: ['info', 'accent-text'], warning: ['warn', 'status-warning'], danger: ['error', 'status-danger'] };
+  const TONES = { success: 'ok', info: 'info', warning: 'warn', danger: 'error' };
   function toast(tone, title, text) {
     if (!TONES[tone]) throw new Error(`Unbekannte Art: ${tone}. Möglich: ${Object.keys(TONES).join(', ')}`);
     let box = document.querySelector('.c3-toasts');
-    if (!box) { box = document.createElement('div'); box.className = 'c3-toasts'; box.setAttribute('aria-live', 'polite'); document.body.append(box); }
-    const el = document.createElement('div'), [symbol, color] = TONES[tone];
-    el.className = 'c3-toast'; el.setAttribute('role', tone === 'danger' ? 'alert' : 'status');
-    el.innerHTML = `${icon(symbol)}<div class="c3-toast__body"><div class="c3-toast__title"></div><div class="c3-toast__text"></div></div><button type="button" class="c3-btn c3-btn--ghost c3-btn--icon c3-btn--sm" aria-label="Schließen">${icon('close')}</button>`;
-    el.firstElementChild.style.color = `var(--c3-color-${color})`;
-    el.querySelector('.c3-toast__title').textContent = title; el.querySelector('.c3-toast__text').textContent = text;
+    if (!box) { box = h('div', 'c3-toasts'); box.setAttribute('aria-live', 'polite'); document.body.append(box); }
+    const shut = h('button', 'c3-btn c3-btn--ghost c3-btn--icon c3-btn--sm', svg('close'));
+    const el = h('div', 'c3-toast c3-toast--' + tone, svg(TONES[tone]),
+      h('div', 'c3-toast__body', h('div', 'c3-toast__title', title ?? ''), h('div', 'c3-toast__text', text ?? '')), shut);
+    el.setAttribute('role', tone === 'danger' ? 'alert' : 'status');
+    shut.type = 'button'; shut.dataset.c3Label = 'close'; translate(shut);
     let timer = 0;
     el.c3Brief = tone !== 'danger';   // Fehler bleiben bis zum Schließen
     el.c3Remove = () => { clearTimeout(timer); el.classList.add('is-leaving'); el.addEventListener('animationend', () => el.remove(), { once: true }); setTimeout(() => el.remove(), 400); };
     const start = () => { if (el.c3Brief) timer = setTimeout(el.c3Remove, 5000); };
     // Unter dem Mauszeiger läuft die Zeit nicht ab
     el.addEventListener('pointerenter', () => clearTimeout(timer)); el.addEventListener('pointerleave', start);
-    el.querySelector('button').addEventListener('click', el.c3Remove);
+    shut.addEventListener('click', el.c3Remove);
     box.append(el);
     while (box.children.length > 3) box.firstElementChild.remove();
     start();
@@ -262,20 +451,18 @@ const C3 = (() => {
       label.append(...btn.childNodes);
       const bar = document.createElement('span'); bar.className = 'c3-btn__bar';
       btn.append(bar, label);
-      btn.c3Idle = label.innerHTML;
+      btn.c3Idle = [...label.childNodes].map(n => n.cloneNode(true));
       btn.c3MinWidth = btn.style.minWidth;
       btn.classList.add('is-preparing', 'c3-btn--progress');
       void btn.offsetWidth;
       btn.classList.remove('is-preparing');
     }
-    const swap = (state, html) => {
+    const swap = (state, ...kids) => {
       const changed = btn.dataset.state !== state;
       btn.dataset.state = state;
-      label.innerHTML = html;
+      label.replaceChildren(...kids);
       if (changed) { label.classList.remove('is-swapped'); void label.offsetWidth; label.classList.add('is-swapped'); }
     };
-    const text = s => { const d = document.createElement('span'); d.textContent = s; return d.outerHTML; };
-    const CHECK = '<svg class="c3-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const api = {
       set(v) {
         v = Math.max(0, Math.min(100, v));
@@ -284,9 +471,9 @@ const C3 = (() => {
         btn.style.setProperty('--progress', v);
         swap('running', Math.round(v) + ' %');
       },
-      done(s) { btn.removeAttribute('aria-busy'); swap('done', CHECK + text(s)); },
-      fail(s) { btn.removeAttribute('aria-busy'); swap('error', text(s)); },
-      reset() { btn.removeAttribute('aria-busy'); btn.style.removeProperty('--progress'); btn.style.minWidth = btn.c3MinWidth; swap('idle', btn.c3Idle); },
+      done(s) { btn.removeAttribute('aria-busy'); swap('done', svg('check'), h('span', '', s)); },
+      fail(s) { btn.removeAttribute('aria-busy'); swap('error', h('span', '', s)); },
+      reset() { btn.removeAttribute('aria-busy'); btn.style.removeProperty('--progress'); btn.style.minWidth = btn.c3MinWidth; swap('idle', ...btn.c3Idle.map(n => n.cloneNode(true))); },
     };
     return api;
   }
@@ -305,8 +492,165 @@ const C3 = (() => {
     setTimeout(() => skeleton.remove(), last);
   }
 
+  /* Scrollender Bereich ------------------------------------------------------- */
+  function scroller(el) {
+    const own = el.hasAttribute('tabindex');
+    const update = () => {
+      const rest = el.scrollHeight - el.clientHeight - el.scrollTop;
+      el.classList.toggle('is-more-up', el.scrollTop > 1);
+      el.classList.toggle('is-more-down', rest > 1);
+      // Per Tastatur erreichbar, aber nur solange es etwas zu scrollen gibt
+      if (!own) el.scrollHeight - el.clientHeight > 1 ? el.setAttribute('tabindex', '0') : document.activeElement !== el && el.removeAttribute('tabindex');
+    };
+    if (!el.hasAttribute('role') && (el.hasAttribute('aria-label') || el.hasAttribute('aria-labelledby'))) el.setAttribute('role', 'region');
+    el.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(el);
+    new MutationObserver(update).observe(el, { childList: true, subtree: true, characterData: true });
+    update();
+  }
+
+  /* Protokoll ----------------------------------------------------------------- */
+  const two = n => String(n).padStart(2, '0');
+  const clock = d => `${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`;
+  function log(el, { max = 500 } = {}) {
+    if (el.c3Log) return el.c3Log;
+    const list = h('div', 'c3-log__list c3-scroll', ...el.querySelectorAll('.c3-log__row'));
+    list.setAttribute('role', 'log'); list.setAttribute('tabindex', '0');
+    ['aria-label', 'aria-labelledby'].forEach(a => { if (el.hasAttribute(a)) { list.setAttribute(a, el.getAttribute(a)); el.removeAttribute(a); } });
+    const jump = h('button', 'c3-btn c3-btn--sm c3-log__jump', svg('chevron'), h('span'));
+    jump.type = 'button'; jump.hidden = true; jump.lastChild.dataset.c3Text = 'toEnd';
+    el.replaceChildren(list, jump);
+    translate(jump); scroller(list);
+    let follow = true, queued = false;
+    const end = () => { queued = false; if (follow) list.scrollTop = list.scrollHeight; };
+    // Ein Sprung pro Bild, egal wie viele Zeilen kommen. Verdeckt wird nichts gezeichnet, also auch nicht gesprungen.
+    const queue = () => { if (!queued && follow && !document.hidden) { queued = true; requestAnimationFrame(end); } };
+    list.addEventListener('scroll', () => {
+      follow = list.scrollHeight - list.clientHeight - list.scrollTop < 8;
+      jump.hidden = follow;
+    }, { passive: true });
+    document.addEventListener('visibilitychange', queue);
+    const api = {
+      add(text, tone = '', time = new Date()) {
+        if (tone && !TONES[tone]) throw new Error(`Unbekannte Art: ${tone}. Möglich: ${Object.keys(TONES).join(', ')}`);
+        const mark = h('span', 'c3-log__tone');
+        if (tone) { const sr = h('span', 'c3-sr'); sr.dataset.c3Text = tone === 'danger' ? 'error' : tone; sr.textContent = t(sr.dataset.c3Text); mark.append(svg(TONES[tone]), sr); }
+        const stamp = h('time', 'c3-log__time', time instanceof Date ? clock(time) : time ?? '');
+        list.append(h('div', 'c3-log__row' + (tone ? ' c3-log__row--' + tone : ''), stamp, mark, h('span', 'c3-log__text', String(text))));
+        while (list.children.length > max) list.firstElementChild.remove();
+        queue();
+      },
+      clear() { list.replaceChildren(); follow = true; jump.hidden = true; },
+      follow() { follow = true; jump.hidden = true; list.scrollTop = list.scrollHeight; },
+    };
+    jump.addEventListener('click', () => { api.follow(); list.focus(); });
+    end();
+    return el.c3Log = api;
+  }
+
+  /* Zahlenfeld: rechnet in ganzen Schritten ab dem Minimum, damit 0,1 + 0,2 nicht 0,30000000000000004 wird ---- */
+  const places = v => { const s = String(v), e = s.split('e-'); return e[1] ? +e[1] + places(e[0]) : (s.split('.')[1] || '').length; };
+  function numberField(box) {
+    const input = box.querySelector('input'), btns = [...box.querySelectorAll('.c3-number__btn')];
+    const attr = a => { const v = input.getAttribute(a); return v === null || v === '' || isNaN(+v) ? null : +v; };
+    const spec = () => {
+      const any = input.getAttribute('step') === 'any', step = attr('step') > 0 ? attr('step') : 1, min = attr('min'), max = attr('max');
+      return { any, step, min, max, digits: Math.max(places(step), min === null ? 0 : places(min)) };
+    };
+    const read = () => { const v = parseFloat(String(input.value).replace(',', '.')); return isNaN(v) ? null : v; };
+    const write = (v, s) => {
+      if (s.min !== null && v < s.min) v = s.min;
+      if (s.max !== null && v > s.max) v = s.max;
+      const text = s.any ? String(v) : v.toFixed(s.digits);
+      if (input.value !== text) input.value = text;
+    };
+    const sync = () => {
+      const s = spec(), v = read();
+      btns.forEach(b => { b.disabled = input.disabled || input.readOnly || v !== null && (+b.dataset.step < 0 ? s.min !== null && v <= s.min : s.max !== null && v >= s.max); });
+    };
+    const step = dir => {
+      if (input.disabled || input.readOnly) return;
+      const s = spec(), base = s.min ?? 0, v = read() ?? base;
+      // Liegt der Wert zwischen zwei Schritten, geht es zum nächsten Schritt in der Richtung
+      const k = (v - base) / s.step, n = dir > 0 ? Math.floor(k + 1e-9) + 1 : Math.ceil(k - 1e-9) - 1;
+      write(base + n * s.step, s);
+      input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    btns.forEach(b => {
+      if (!b.hasAttribute('aria-label')) { b.dataset.c3Label = +b.dataset.step < 0 ? 'less' : 'more'; translate(b); }
+      let timer = 0;
+      const halt = () => { clearTimeout(timer); clearInterval(timer); timer = 0; };
+      // Gehalten läuft der Wert weiter
+      b.addEventListener('pointerdown', e => { if (e.button !== 0) return; step(+b.dataset.step); timer = setTimeout(() => { timer = setInterval(() => b.disabled ? halt() : step(+b.dataset.step), 50); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(n => b.addEventListener(n, halt));
+      b.addEventListener('click', e => { if (e.detail === 0) step(+b.dataset.step); });   // Tastatur
+    });
+    input.addEventListener('keydown', e => {
+      const dir = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+      if (dir && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); step(dir); }
+    });
+    input.addEventListener('input', sync);
+    // Eigene Eingaben beim Verlassen auf den erlaubten Bereich und die Stellen der Schrittweite bringen
+    input.addEventListener('change', () => { const s = spec(); write(read() ?? s.min ?? 0, s); sync(); });
+    sync();
+  }
+
+  /* Verdecktes Feld ----------------------------------------------------------- */
+  function secret(box) {
+    const input = box.querySelector('input');
+    let btn = box.querySelector('.c3-secret__btn');
+    if (!btn) { btn = h('button', 'c3-secret__btn'); btn.type = 'button'; box.append(btn); }
+    input.spellcheck = false; input.setAttribute('autocapitalize', 'off');
+    if (!input.hasAttribute('autocomplete')) input.setAttribute('autocomplete', 'off');
+    const set = shown => {
+      input.type = shown ? 'text' : 'password';
+      btn.replaceChildren(svg(shown ? 'eye-off' : 'eye'));
+      btn.dataset.c3Label = shown ? 'hide' : 'show'; translate(btn);
+    };
+    btn.addEventListener('click', () => set(input.type === 'password'));
+    set(input.type === 'text');
+  }
+
+  /* Auswahlkarte: Der Grund einer Sperre gehört zur Beschreibung, solange sie gilt -- */
+  function choice(card) {
+    const input = card.querySelector(':scope > input'), reason = card.querySelector('.c3-choice__reason'), target = input || card;
+    if (!reason) return;
+    if (!reason.id) reason.id = 'c3-reason-' + (++uid);
+    if (!reason.querySelector('svg')) reason.prepend(svg('lock'));
+    const sync = () => {
+      const locked = input ? input.disabled : card.getAttribute('aria-disabled') === 'true';
+      if (locked) target.setAttribute('aria-describedby', reason.id);
+      else if (target.getAttribute('aria-describedby') === reason.id) target.removeAttribute('aria-describedby');
+    };
+    new MutationObserver(sync).observe(target, { attributes: true, attributeFilter: ['disabled', 'aria-disabled'] });
+    sync();
+  }
+  // Gesperrte Links und Knöpfe bleiben erreichbar, damit der Grund vorgelesen wird, lösen aber nichts aus
+  document.addEventListener('click', e => {
+    if (e.target.closest && e.target.closest('.c3-choice[aria-disabled="true"]')) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+
+  /* Schritte: data-state ist die einzige Wahrheit, Nummer und Symbol folgen ihm -- */
+  const STEPS = { open: '', active: '', done: 'check', error: 'close' };
+  function steps(list) {
+    const draw = () => [...list.children].forEach((li, i) => {
+      const state = li.dataset.state in STEPS ? li.dataset.state : 'open', key = state + i;
+      if (li.c3Step === key) return;
+      li.c3Step = key;
+      let mark = li.querySelector('.c3-step__mark'), sr = li.querySelector('.c3-step__state');
+      if (!mark) { mark = h('span', 'c3-step__mark'); mark.setAttribute('aria-hidden', 'true'); li.prepend(mark); }
+      if (!sr) { sr = h('span', 'c3-sr c3-step__state'); li.append(sr); }
+      mark.replaceChildren(STEPS[state] ? svg(STEPS[state]) : String(i + 1));
+      sr.dataset.c3Text = state; sr.textContent = t(state);
+      state === 'active' ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current');
+    });
+    new MutationObserver(draw).observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-state'] });
+    draw();
+  }
+
   /* Verdrahten ---------------------------------------------------------------- */
   function init(root = document) {
+    translate(root);
     all('.c3-nav, .c3-tabs, .c3-segmented', root).filter(once).forEach(box => {
       glide(box, true);
       resized.observe(box);
@@ -341,34 +685,28 @@ const C3 = (() => {
       if (i.value) { i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); } else i.blur();
     }));
     all('.c3-btn--hold', root).filter(once).forEach(hold);
-    all('.c3-number', root).filter(once).forEach(box => {
-      const input = box.querySelector('input'), btns = [...box.querySelectorAll('.c3-number__btn')];
-      const sync = () => btns.forEach(b => { b.disabled = input.disabled || (+b.dataset.step < 0 ? input.min !== '' && +input.value <= +input.min : input.max !== '' && +input.value >= +input.max); });
-      const step = dir => { dir < 0 ? input.stepDown() : input.stepUp(); input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true })); };
-      btns.forEach(b => {
-        let timer = 0;
-        const halt = () => { clearTimeout(timer); clearInterval(timer); timer = 0; };
-        // Gehalten läuft der Wert weiter
-        b.addEventListener('pointerdown', e => { if (e.button !== 0) return; step(+b.dataset.step); timer = setTimeout(() => { timer = setInterval(() => b.disabled ? halt() : step(+b.dataset.step), 50); }, 400); });
-        ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(n => b.addEventListener(n, halt));
-        b.addEventListener('click', e => { if (e.detail === 0) step(+b.dataset.step); });   // Tastatur
-      });
-      input.addEventListener('input', sync);
-      // Eigene Eingaben beim Verlassen auf den erlaubten Bereich bringen
-      input.addEventListener('change', () => {
-        if (input.value === '') input.value = input.min || 0;
-        if (input.min !== '' && +input.value < +input.min) input.value = input.min;
-        if (input.max !== '' && +input.value > +input.max) input.value = input.max;
-        sync();
-      });
-      sync();
-    });
+    all('.c3-number', root).filter(once).forEach(numberField);
+    all('.c3-secret', root).filter(once).forEach(secret);
+    all('.c3-choice', root).filter(once).forEach(choice);
+    all('.c3-steps', root).filter(once).forEach(steps);
+    all('.c3-scroll', root).filter(once).forEach(scroller);
     all('.c3-range', root).filter(once).forEach(range => {
       const fill = () => {
         const min = +range.min || 0, max = range.max === '' ? 100 : +range.max;
         range.style.setProperty('--fill', (max > min ? (range.value - min) / (max - min) * 100 : 0) + '%');
       };
       range.addEventListener('input', fill); fill();
+    });
+    // Fortschritt: aria-valuenow ist der Wert, die Breite des Balkens folgt ihm
+    all('.c3-progress[role="progressbar"]', root).filter(once).forEach(p => {
+      const bar = p.querySelector('.c3-progress__bar');
+      const set = () => {
+        if (!p.hasAttribute('aria-valuenow')) { bar.style.removeProperty('width'); return; }
+        const min = +(p.getAttribute('aria-valuemin') || 0), max = +(p.getAttribute('aria-valuemax') || 100);
+        bar.style.width = Math.max(0, Math.min(100, max > min ? (p.getAttribute('aria-valuenow') - min) / (max - min) * 100 : 0)) + '%';
+      };
+      new MutationObserver(set).observe(p, { attributes: true, attributeFilter: ['aria-valuenow', 'aria-valuemin', 'aria-valuemax'] });
+      set();
     });
     all('.c3-select', root).filter(once).forEach(sel => {
       const btn = sel.querySelector('.c3-select__button'), m = sel.querySelector('.c3-menu');
@@ -394,12 +732,13 @@ const C3 = (() => {
   }
 
   document.addEventListener('pointermove', e => {
-    const card = e.pointerType === 'mouse' && e.target.closest && e.target.closest('.c3-card');
+    const card = !quietNow && e.pointerType === 'mouse' && e.target.closest && e.target.closest('.c3-card');
     if (!card) return;
     const r = card.getBoundingClientRect();
     card.style.setProperty('--light-x', e.clientX - r.left + 'px'); card.style.setProperty('--light-y', e.clientY - r.top + 'px');
   }, { passive: true });
 
+  quietSync();
   init();
-  return { init, icon, toast, confirm, openDialog, closeDialog, openMenu, closeMenu, progress, handoff, enter, glide };
+  return { init, icon, toast, confirm, dialog, openDialog, closeDialog, openMenu, closeMenu, progress, log, handoff, enter, glide, quiet, lang, t, texts: TEXTS };
 })();
