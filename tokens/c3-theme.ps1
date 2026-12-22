@@ -1,4 +1,4 @@
-﻿# Version 2.0.0. Generiert aus tokens/tokens.json mit scripts/build-tokens.py. Nicht von Hand bearbeiten.
+﻿# Version 2.0.2. Generiert aus tokens/tokens.json mit scripts/build-tokens.py. Nicht von Hand bearbeiten.
 # Profil Desktop: kompakte Maße für Windows-Programme.
 #
 # Verwendung:  . "$PSScriptRoot\c3-theme.ps1"
@@ -44,9 +44,9 @@ $C3 = @{
             'Sheen' = [System.Drawing.Color]::FromArgb(10, 213, 253, 254)
         }
         'Light' = @{
-            'Accent' = [System.Drawing.Color]::FromArgb(36, 25, 212, 220)
-            'Secondary' = [System.Drawing.Color]::FromArgb(18, 31, 199, 182)
-            'Base' = [System.Drawing.Color]::FromArgb(51, 29, 106, 112)
+            'Accent' = [System.Drawing.Color]::FromArgb(46, 25, 212, 220)
+            'Secondary' = [System.Drawing.Color]::FromArgb(38, 31, 199, 182)
+            'Base' = [System.Drawing.Color]::FromArgb(89, 29, 106, 112)
         }
         'Border' = @{
             'Subtle' = [System.Drawing.Color]::FromArgb(255, 35, 42, 49)

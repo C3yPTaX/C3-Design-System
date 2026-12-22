@@ -81,6 +81,7 @@ Fehlt ein Baustein, im Projekt von `C3Interactive` ableiten oder aus vorhandenen
 **Web**
 
 - **Glas wirkt grau:** `c3-lights` fehlt als erstes Element in `body`.
+- **Ringe oder Kanten im Hintergrund:** `c3-ui.js` ist nicht geladen, oder die Fassung ist älter als 2.0.2. Keinen eigenen Verlauf über den Hintergrund legen.
 - **Baustein reagiert nicht:** Nachträglich eingefügt, ohne `C3.init(element)`.
 - **Symbol fehlt:** `c3-ui.js` ist nicht geladen oder der Name stimmt nicht. `C3.icon` meldet unbekannte Namen.
 - **Markierung bleibt stehen:** Zustand als Klasse gesetzt statt über `aria-selected`, `aria-pressed` oder `aria-current`.
