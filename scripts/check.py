@@ -128,6 +128,7 @@ canvas = tok("color.bg.canvas")
 bright = max((over(tok("color.light." + n), canvas) for n in ("accent", "secondary", "base")), key=lum)
 panel = over(tok("color.glass.panel"), bright)
 backdrops = {
+    "Fenster": bright,
     "Glas": panel,
     "Glas, Feld": over(tok("color.glass.field"), panel),
     "Glas, Button": over(tok("color.glass.control"), panel),
@@ -135,7 +136,7 @@ backdrops = {
     "Glas, schwebend über Cyan": over(tok("color.glass.float"), saturate(tok("color.accent.default"), tokens["glass"]["saturate"]["$value"])),
 }
 glass = [(fg, name) for name in backdrops for fg in ("text.primary", "text.secondary", "accent.text")]
-glass += [(fg, name) for name in ("Glas", "Glas, Feld")
+glass += [(fg, name) for name in ("Fenster", "Glas", "Glas, Feld")
           for fg in ("text.muted", "status.success", "status.warning", "status.danger")]
 for fg, name in glass:
     got = ratio(tok("color." + fg), backdrops[name])

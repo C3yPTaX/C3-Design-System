@@ -110,7 +110,7 @@ Eine Glasfläche besteht aus vier Teilen, alle aus den Tokens:
 Regeln:
 
 - Hinter dem Glas liegen genau einmal pro Fenster drei ruhende Lichtfelder (`color.light`). Sie bewegen sich nicht und liegen nie auf Karten. Man soll sie erst beim zweiten Hinsehen bemerken.
-- Lichtverläufe laufen über viele Stufen aus und tragen ein feines Rauschen, damit keine Streifen oder Ränder entstehen. Fertig umgesetzt in `c3-lights`.
+- Der Hintergrund hat keine sichtbaren Kanten, Ringe oder Streifen. Dafür werden alle drei Felder zusammen berechnet, mit einer Kurve ohne Knick und feinem Rauschen vor dem Runden. Einfache CSS-Verläufe reichen nicht, der Browser rundet jeden einzeln. Fertig umgesetzt in `c3-ui.js` und `C3Window`, nie selbst nachbauen.
 - Zusammengehörige Werte stehen in einer Karte mit Trennlinien, nicht in einer Reihe gleicher Karten.
 - Glas liegt nicht auf Glas. In einer Karte gliedern Linien in `glass.line` und vertiefte Flächen in `glass.field`. Nur Schwebendes wie Menüs und Dialoge darf darüber.
 - Ohne Transparenz (Systemeinstellung, alte Browser) treten die deckenden Farben aus `surface` an die Stelle. Kanten und Linien werden dann `border.subtle`, der Dialog bekommt einen Rahmen in `border.default`. `c3.css` erledigt das selbst, WinForms liest die Einstellung beim Start und lässt zusätzlich die Lichtfelder weg.

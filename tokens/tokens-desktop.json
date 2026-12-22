@@ -1,5 +1,5 @@
 {
-  "$description": "C3yPTaX Design Tokens, Profil Desktop. Version 2.0.0. Generiert aus tokens/tokens.json mit scripts/build-tokens.py. Nicht von Hand bearbeiten.",
+  "$description": "C3yPTaX Design Tokens, Profil Desktop. Version 2.0.2. Generiert aus tokens/tokens.json mit scripts/build-tokens.py. Nicht von Hand bearbeiten.",
   "color": {
     "$type": "color",
     "brand": {
@@ -112,15 +112,15 @@
     "light": {
       "$description": "Ruhende Lichtfelder im Fensterhintergrund. Einmal pro Fenster, nie auf Karten oder Bedienelementen.",
       "accent": {
-        "$value": "#19D4DC24",
+        "$value": "#19D4DC2E",
         "$description": "Oben links"
       },
       "secondary": {
-        "$value": "#1FC7B612",
+        "$value": "#1FC7B626",
         "$description": "Rechts"
       },
       "base": {
-        "$value": "#1D6A7033",
+        "$value": "#1D6A7059",
         "$description": "Unten"
       }
     },
