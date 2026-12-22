@@ -1,5 +1,5 @@
 {
-  "$description": "C3yPTaX Design Tokens, Profil Desktop. Version 2.0.2. Generiert aus tokens/tokens.json mit scripts/build-tokens.py. Nicht von Hand bearbeiten.",
+  "$description": "C3yPTaX Design Tokens, Profil Desktop. Version 2.1.0. Generiert aus tokens/tokens.json mit scripts/build-tokens.py. Nicht von Hand bearbeiten.",
   "color": {
     "$type": "color",
     "brand": {

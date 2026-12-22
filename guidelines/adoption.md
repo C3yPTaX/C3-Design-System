@@ -43,7 +43,7 @@ Schrittweise, nach jedem Schritt muss das Programm starten:
 | `Button` | `C3Button` | Eine Hauptaktion pro Bereich mit `Primary` |
 | `TextBox` | `C3Field` | Text und Ereignisse über `.Box` |
 | `ComboBox` | `C3Select` | `Items.Add` wird `Add`, `SelectedItem` wird `Selected` |
-| `NumericUpDown` | `C3Number` | Nur ganze Zahlen. Erst Grenzen, dann `Value` |
+| `NumericUpDown` | `C3Number` | `DecimalPlaces` wird `Decimals`, `Increment` wird `Step`. Erst Grenzen, dann `Value` |
 | `TrackBar` | `C3Slider` | `Scroll` wird `ValueChanged` |
 | `CheckBox` | `C3Switch`, wenn es sofort wirkt, sonst `C3Check` | |
 | `RadioButton` | `C3Radio`, bei zwei bis vier Ansichten `C3Tabs` mit `Segment` | |
@@ -61,14 +61,20 @@ Fehlt ein Baustein, im Projekt von `C3Interactive` ableiten oder aus vorhandenen
 
 **PowerShell**
 
+- **Helfer oder Maße plötzlich falsch:** PowerShell unterscheidet `$T` und `$t` nicht. Wer `$t` selbst verwendet, schreibt `[C3Ui.Theme]::Label` statt `$T::Label`.
 - **Umlaute kaputt:** Skripte mit Umlauten als UTF-8 mit BOM speichern. Windows PowerShell 5.1 liest sie sonst falsch.
 - **Startet nur mit `powershell.exe`:** PowerShell 7 wird nicht unterstützt.
 - **Variable im Ereignis leer:** Ein `Add_Click` in einer Funktion sieht deren Variablen nur, solange sie läuft. Was länger lebt, gehört nach `$script:`. Schreiben geht immer nur über `$script:`.
 - **Werte nach dem Dialog leer:** `Wait()` räumt den Dialog auf. Eingaben im Klick auf die Hauptaktion in `$script:` sichern.
 - **Falscher Startwert:** Eine normale Hashtable hat keine Reihenfolge. Bei `C3Number` und `C3Slider` `[ordered]@{ Maximum = 500; Value = 120 }` verwenden.
+- **Zahlenfeld mit falschem Wert:** `Value` ist `decimal`. `[int]` rundet zur geraden Zahl, aus 2,5 wird 2. Zuweisen nur als Zahl: `'4,5'` als Zeichenkette ergibt 45.
 - **Zeile fehlt in der Tabelle:** Zellen als Liste übergeben: `$table.AddRow('ok', [string[]]@('Name', 'Verbunden'))`.
 - **Gespeicherte Liste wird falsch gelesen:** `@(Get-Content $datei -Raw | ConvertFrom-Json)` ergibt in 5.1 eine Liste in der Liste. Erst zuweisen, dann umwandeln: `$daten = Get-Content $datei -Raw | ConvertFrom-Json; $liste = @($daten)`.
 - **Seltsame Ausgaben im Terminal:** Rückgaben der Helfer einer Variablen zuweisen oder mit `[void]` verwerfen.
+
+**C#**
+
+- **`CS0266` nach dem Wechsel auf 2.1.0:** `C3Number` rechnet mit `decimal` statt `int`. `int v = feld.Value;` wird `int v = (int)feld.Value;`. `Minimum`, `Maximum` und `Step` sind jetzt Eigenschaften und lassen sich nicht mehr mit `ref` übergeben.
 
 **Windows allgemein**
 

@@ -23,7 +23,10 @@ Regeln:
 - Über der Tabelle eine Werkzeugleiste: Suche links, Filter daneben, seltene Aktionen rechts.
 - Am Desktop scrollt die Tabelle in ihrer Karte, die Kopfzeile bleibt stehen. Die Bildlaufleiste ist 4 px breit und wird unter dem Mauszeiger breiter.
 - Unter der Tabelle die Anzahl der Einträge in `caption`.
-- Ein Klick auf den Spaltenkopf darf sortieren: aufsteigend, absteigend, ursprünglich. Ein kleiner Chevron zeigt die Richtung.
+- Ein Klick auf den Spaltenkopf darf sortieren: aufsteigend, absteigend, ursprünglich. Ein kleiner Chevron zeigt die Richtung, nach oben für aufsteigend. Der Kopf ist per Tab erreichbar, Enter und Leertaste sortieren, die Richtung steht für Sprachausgaben am Kopf.
+- Zahlen sortieren nach Wert, Daten nach Zeit, alles andere nach Alphabet ohne Rücksicht auf Groß und Klein. Zahlen mit Einheit gelten als Text. Im Web stehen in gemischten Spalten Zahlen vor Daten und Daten vor Text. Bei Gleichstand bleibt die Reihenfolge. Spalten ohne Inhalt zum Sortieren, etwa Aktionen, haben keinen Button.
+- Kommt während einer Sortierung eine Zeile dazu, wird sie einsortiert. Nach dem Zurücksetzen steht sie dort, wo das Programm sie eingefügt hat.
+- Lädt die Seite ihre Zeilen nach oder sortiert der Server, setzt die Tabelle nur den Zustand und meldet die Wahl. Im Web `data-sortable` an `c3-table`, unter Windows `C3Table` mit `Sortable` und `SortBy`.
 - Ist die Tabelle nach Zeit geordnet, erscheinen neue Einträge oben. Sonst dort, wo sie hingehören. Sie blenden ein und leuchten in `glass.active` auf, das über `loop` ausklingt.
 - Leere Tabelle zeigt den leeren Zustand aus [feedback.md](feedback.md), keine leere Kopfzeile.
 
@@ -35,6 +38,21 @@ Für einfache Abfolgen wie Aktivität, Benachrichtigungen oder Dateien.
 - Links ein Symbol in `text.muted`, bei Status in der Statusfarbe, ohne Fläche dahinter, dann Text in `small`, rechts Zeit oder Wert in `caption`.
 - Wichtige Begriffe im Text dürfen in Semibold und `text.primary` stehen.
 - Klickbare Einträge bekommen Hover wie Tabellenzeilen und einen Radius `sm`.
+
+## Protokoll
+
+Für laufende Meldungen eines Vorgangs. Im Web `c3-log` mit `C3.log`, unter Windows `C3Log`.
+
+- Vertiefte Fläche `glass.field` mit Radius `sm`, im Web 240 px hoch, wenn die Umgebung nichts vorgibt.
+- Eine Zeile hat Zeit, Art und Text: Zeit in `text.muted` mit gleich breiten Ziffern, die Art als Symbol 14 px in der Statusfarbe (`ok`, `info`, `warn`, `error`), der Text in `code` mit 12 px und `text.secondary`. Warnungen und Fehler stehen in `text.primary`. Zeilen ohne Art haben kein Symbol.
+- Lange Texte brechen um, nichts wird abgeschnitten.
+- Das Protokoll folgt dem Ende. Scrollt jemand nach oben (Rad, Finger, Pfeil nach oben, Bild auf, Umschalt und Leertaste, Pos1 oder Ziehen am Balken), bleibt es stehen und zeigt unten rechts den Knopf `Zum Ende`. Am Ende angekommen oder mit der Taste Ende folgt es wieder. Neue Zeilen und ein Klick ins Protokoll halten es nie an. Solange beim Markieren die Maustaste gedrückt ist, springt nichts unter dem Zeiger weg.
+- Auch bei tausenden Zeilen bleibt es flüssig: Gesetzt und gezeichnet wird nur, was zu sehen ist, markieren und kopieren lässt sich trotzdem alles.
+- Wird es erst später sichtbar oder ändert sich seine Breite, steht es danach wieder am Ende.
+- Es hält höchstens eine feste Zahl von Zeilen, die ältesten fallen weg. Voreingestellt sind im Web 500, unter Windows 5000 (`Limit`).
+- Unter Windows steht der Text in `body`, mit `Mono` in `code`.
+- Neue Zeilen blenden nicht ein und verschieben nichts weich. Es wird höchstens einmal je Bild gesprungen, verdeckt gar nicht.
+- Per Tastatur erreichbar und scrollbar. Geheimnisse wie Keys und Passwörter stehen nie im Protokoll.
 
 ## Kennzahlen
 
