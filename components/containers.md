@@ -4,8 +4,8 @@
 
 | Eigenschaft | Wert |
 | --- | --- |
-| Fläche | `glass.panel` mit `glass.blur`, ohne Glas `surface.card` |
-| Rahmen | Lichtkante 1 px, `glass.edge` nach `glass.edgeLow`, ohne Glas `border.subtle` |
+| Fläche | `glass.panel` ohne Unschärfe, ohne Glas `surface.card` |
+| Rahmen | 1 px `glass.edgeLow`, oben `glass.edge`, ohne Glas `border.subtle` |
 | Radius | `lg` |
 | Innenabstand | 24 px, auf dem Handy 20 px |
 | Abstand zwischen Karten | 16 px |

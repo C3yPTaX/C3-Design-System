@@ -29,10 +29,10 @@ Regeln:
 Für einfache Abfolgen wie Aktivität, Benachrichtigungen oder Dateien.
 
 - Eintrag mindestens 48 px, Trennlinie `glass.line`, letzter Eintrag ohne Linie.
-- Links ein rundes 28 px Symbol in `glass.line` (bei Status in der passenden Statusfläche), dann Text in `small`, rechts Zeit oder Wert in `caption`.
+- Links ein Symbol in `text.muted`, bei Status in der Statusfarbe, ohne Fläche dahinter, dann Text in `small`, rechts Zeit oder Wert in `caption`.
 - Wichtige Begriffe im Text dürfen in Semibold und `text.primary` stehen.
 - Klickbare Einträge bekommen Hover wie Tabellenzeilen und einen Radius `sm`.
 
 ## Kennzahlen
 
-Kennzahlen stehen in Karten nebeneinander: Beschriftung `small` in `text.muted`, Wert `display`, darunter eine Zeile Kontext in `caption`. Positive Entwicklung darf in `status.success` stehen, sonst bleibt alles neutral. Keine Diagramme ohne Achsen und Beschriftung.
+Kennzahlen stehen nebeneinander in einer gemeinsamen Karte, getrennt durch Linien in `glass.line`: Beschriftung `small` in `text.muted`, Wert `display`, darunter eine Zeile Kontext in `caption`. Positive Entwicklung darf in `status.success` stehen, sonst bleibt alles neutral. Keine Diagramme ohne Achsen und Beschriftung.

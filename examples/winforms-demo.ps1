@@ -143,7 +143,7 @@ namespace C3Demo
     public class C3Card : Panel
     {
         public Color Fill, Border;
-        public int Radius = 24;
+        public int Radius = 16;
 
         public C3Card()
         {

@@ -62,7 +62,6 @@ Umgesetzt in [`examples/c3-ui.css`](../examples/c3-ui.css) und [`examples/c3-ui.
 | --- | --- | --- |
 | Button | Hintergrund und Rahmen wechseln die Farbe | `fast`, `standard` |
 | Button gedrückt | Skalierung auf 0,97 | `instant` |
-| Hauptaktion | Beim Hover zusätzlich ein 4 px Ring in Cyan mit 14 Prozent Deckkraft | `fast` |
 | Karte, interaktiv | Hebt sich 2 px, leichter Schatten | `normal`, `enter` |
 | Seitenwechsel | Karten blenden nacheinander ein und rücken 8 px hoch | `glide`, `enter`, Versatz `stagger` |
 | Karte | Lichtpunkt unter dem Mauszeiger blendet ein | `slow`, `standard` |

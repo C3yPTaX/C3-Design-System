@@ -15,7 +15,9 @@
   .page__header p { color: var(--c3-color-text-secondary); margin-top: var(--c3-space-2); }
   .page__actions { display: flex; gap: var(--c3-space-2); flex-wrap: wrap; }
 
-  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--c3-space-4); margin-bottom: var(--c3-space-4); }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--c3-space-5) 0; margin-bottom: var(--c3-space-4); }
+  .stat { padding-left: var(--c3-space-6); border-left: 1px solid var(--c3-color-glass-line); }
+  .stat:first-child { padding-left: 0; border-left: 0; }
   .stat__label { font: var(--c3-typography-small); color: var(--c3-color-text-muted); }
   .stat__value { font: var(--c3-typography-display); margin-top: var(--c3-space-2); font-variant-numeric: tabular-nums; }
   .stat__meta { margin-top: var(--c3-space-1); font: var(--c3-typography-caption); color: var(--c3-color-text-muted); }
@@ -40,12 +42,12 @@
   .device__name { font: var(--c3-typography-label); color: var(--c3-color-text-primary); }
 
   .activity__time { margin-left: auto; font: var(--c3-typography-caption); color: var(--c3-color-text-muted); white-space: nowrap; }
-  .activity__icon { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--c3-color-glass-line); color: var(--c3-color-text-secondary); flex: none; }
-  .activity__icon--ok { background: var(--c3-color-status-success-subtle); color: var(--c3-color-status-success); }
-  .activity__icon--warn { background: var(--c3-color-status-warning-subtle); color: var(--c3-color-status-warning); }
+  .activity__icon { display: grid; place-items: center; width: 20px; height: 20px; color: var(--c3-color-text-muted); flex: none; }
+  .activity__icon--ok { color: var(--c3-color-status-success); }
+  .activity__icon--warn { color: var(--c3-color-status-warning); }
   .activity__text { font: var(--c3-typography-small); color: var(--c3-color-text-secondary); }
   .activity__text strong { color: var(--c3-color-text-primary); font-weight: var(--c3-font-weight-semibold); }
-  .skeleton-circle { width: 28px; height: 28px; border-radius: 50%; flex: none; }
+  .skeleton-circle { width: 20px; height: 20px; border-radius: 50%; flex: none; }
   .skeleton-lines { flex: 1; display: grid; gap: 6px; }
 
   .demos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--c3-space-4); }
@@ -109,13 +111,13 @@
   @media (max-width: 1100px) {
     .split { grid-template-columns: minmax(0, 1fr); }
     .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat:nth-child(odd) { padding-left: 0; border-left: 0; }
     .demo { grid-column: span 3; }
     .demo--wide { grid-column: 1 / -1; }
   }
   @media (max-width: 760px) {
     .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
     .demo, .demo--wide { grid-column: 1 / -1; min-height: 176px; }
-    .stats { gap: var(--c3-space-3); }
     .motion-row { grid-template-columns: minmax(0, 1fr); gap: var(--c3-space-2); }
     .type-row { grid-template-columns: minmax(0, 1fr); gap: var(--c3-space-1); }
   }
@@ -188,11 +190,11 @@
           </div>
         </div>
 
-        <div class="stats">
-          <div class="c3-card c3-card--interactive"><div class="stat__label">Aktive Profile</div><div class="stat__value" id="statProfiles">4</div><div class="stat__meta">1 Entwurf</div></div>
-          <div class="c3-card c3-card--interactive"><div class="stat__label">Verbundene Geräte</div><div class="stat__value"><span id="statDevices">1</span> <span class="c3-small">von 3</span></div><div class="stat__meta">Controller A aktiv</div></div>
-          <div class="c3-card c3-card--interactive"><div class="stat__label">Letzte Synchronisierung</div><div class="stat__value">09:42</div><div class="stat__meta stat__meta--ok">Erfolgreich</div></div>
-          <div class="c3-card c3-card--interactive"><div class="stat__label">Warnungen</div><div class="stat__value">1</div><div class="stat__meta">Firmware veraltet</div></div>
+        <div class="c3-card stats">
+          <div class="stat"><div class="stat__label">Aktive Profile</div><div class="stat__value" id="statProfiles">4</div><div class="stat__meta">1 Entwurf</div></div>
+          <div class="stat"><div class="stat__label">Verbundene Geräte</div><div class="stat__value"><span id="statDevices">1</span> von 3</div><div class="stat__meta">Controller A aktiv</div></div>
+          <div class="stat"><div class="stat__label">Letzte Synchronisierung</div><div class="stat__value">09:42</div><div class="stat__meta stat__meta--ok">Erfolgreich</div></div>
+          <div class="stat"><div class="stat__label">Warnungen</div><div class="stat__value">1</div><div class="stat__meta">Firmware veraltet</div></div>
         </div>
 
         <div class="split">
@@ -293,11 +295,11 @@
           <div>
             <h2 class="section-title" style="margin-top:0">Radien</h2>
             <div class="c3-card row" style="gap:var(--c3-space-5)">
-              <div><div class="radius-box" style="border-radius:var(--c3-radius-xs)"></div><div class="c3-caption" style="margin-top:6px">xs 6</div></div>
-              <div><div class="radius-box" style="border-radius:var(--c3-radius-sm)"></div><div class="c3-caption" style="margin-top:6px">sm 12</div></div>
-              <div><div class="radius-box" style="border-radius:var(--c3-radius-md)"></div><div class="c3-caption" style="margin-top:6px">md 16</div></div>
-              <div><div class="radius-box" style="border-radius:var(--c3-radius-lg)"></div><div class="c3-caption" style="margin-top:6px">lg 24</div></div>
-              <div><div class="radius-box" style="border-radius:var(--c3-radius-xl)"></div><div class="c3-caption" style="margin-top:6px">xl 28</div></div>
+              <div><div class="radius-box" style="border-radius:var(--c3-radius-xs)"></div><div class="c3-caption" style="margin-top:6px">xs 4</div></div>
+              <div><div class="radius-box" style="border-radius:var(--c3-radius-sm)"></div><div class="c3-caption" style="margin-top:6px">sm 8</div></div>
+              <div><div class="radius-box" style="border-radius:var(--c3-radius-md)"></div><div class="c3-caption" style="margin-top:6px">md 12</div></div>
+              <div><div class="radius-box" style="border-radius:var(--c3-radius-lg)"></div><div class="c3-caption" style="margin-top:6px">lg 16</div></div>
+              <div><div class="radius-box" style="border-radius:var(--c3-radius-xl)"></div><div class="c3-caption" style="margin-top:6px">xl 20</div></div>
             </div>
           </div>
         </div>
@@ -371,7 +373,7 @@
 
           <div class="c3-card stack">
             <div><div class="card-title">Status</div><div class="card-sub">Farbe plus Text, nie Farbe allein</div></div>
-            <div class="row">
+            <div class="row" style="gap:var(--c3-space-2) var(--c3-space-5)">
               <span class="c3-badge c3-badge--success">Verbunden</span>
               <span class="c3-badge c3-badge--warning">Update verfügbar</span>
               <span class="c3-badge c3-badge--danger">Fehler</span>

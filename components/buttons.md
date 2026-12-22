@@ -24,7 +24,7 @@ Symbol-Buttons sind rund (32 oder 40 px) mit 16 px Symbol. Radius `full`, Schrif
 
 | Zustand | Primär | Sekundär | Ghost |
 | --- | --- | --- | --- |
-| Hover | `accent.hover` plus 4 px Ring mit 14 Prozent Cyan | `surface.controlHover` | Fläche `glass.line`, Text `text.primary` |
+| Hover | `accent.hover` | `surface.controlHover` | Fläche `glass.line`, Text `text.primary` |
 | Gedrückt | `accent.pressed`, Skalierung 0,97 | `surface.controlPressed`, 0,97 | wie Hover, 0,97 |
 | Fokus | 2 px Ring `border.focus`, 2 px Abstand | gleich | gleich |
 | Deaktiviert | `surface.disabled`, Text `text.disabled` | gleich | gleich |

@@ -119,14 +119,13 @@ def saturate(hexv, s):
 # Die drei Lichtfelder liegen in verschiedenen Ecken, deshalb zählt das hellste einzelne.
 canvas = tok("color.bg.canvas")
 bright = max((over(tok("color.light." + n), canvas) for n in ("accent", "secondary", "base")), key=lum)
-bright = saturate(bright, tokens["glass"]["saturate"]["$value"])
 panel = over(tok("color.glass.panel"), bright)
 backdrops = {
     "Glas": panel,
     "Glas, Feld": over(tok("color.glass.field"), panel),
     "Glas, Button": over(tok("color.glass.control"), panel),
     "Glas, aktiv": over(tok("color.glass.active"), panel),
-    "Glas, schwebend über Cyan": over(tok("color.glass.float"), tok("color.accent.default")),
+    "Glas, schwebend über Cyan": over(tok("color.glass.float"), saturate(tok("color.accent.default"), tokens["glass"]["saturate"]["$value"])),
 }
 glass = [(fg, name) for name in backdrops for fg in ("text.primary", "text.secondary", "accent.text")]
 glass += [(fg, name) for name in ("Glas", "Glas, Feld")

@@ -53,35 +53,43 @@ h1, h2, h3, h4, p { margin: 0; }
 
 /* Glas ----------------------------------------------------------------------- */
 
-/* Ruhende Lichtfelder: einmal pro Fenster, direkt in body. Geben dem Glas etwas, das es brechen kann. */
+/* Ruhende Lichtfelder: einmal pro Fenster, direkt in body.
+   Viele Stufen geben einen weichen Auslauf ohne sichtbaren Rand. Das feine Rauschen darüber
+   verhindert Streifen, weil dunkle Verläufe nur wenige Helligkeitswerte haben. */
 .c3-lights {
   position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(52vmax 44vmax at 12% -6%, var(--c3-color-light-accent), transparent 70%),
-    radial-gradient(46vmax 42vmax at 98% 22%, var(--c3-color-light-secondary), transparent 70%),
-    radial-gradient(60vmax 40vmax at 60% 112%, var(--c3-color-light-base), transparent 72%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .05 0 0 0 -.017'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(90vmax 70vmax at 8% -16%,
+      var(--c3-color-light-accent) 0, color-mix(in srgb, var(--c3-color-light-accent) 93%, transparent) 12%, color-mix(in srgb, var(--c3-color-light-accent) 77%, transparent) 24%,
+      color-mix(in srgb, var(--c3-color-light-accent) 57%, transparent) 36%, color-mix(in srgb, var(--c3-color-light-accent) 38%, transparent) 48%, color-mix(in srgb, var(--c3-color-light-accent) 22%, transparent) 60%,
+      color-mix(in srgb, var(--c3-color-light-accent) 10%, transparent) 72%, color-mix(in srgb, var(--c3-color-light-accent) 3%, transparent) 84%, transparent 100%),
+    radial-gradient(80vmax 70vmax at 108% 18%,
+      var(--c3-color-light-secondary) 0, color-mix(in srgb, var(--c3-color-light-secondary) 93%, transparent) 12%, color-mix(in srgb, var(--c3-color-light-secondary) 77%, transparent) 24%,
+      color-mix(in srgb, var(--c3-color-light-secondary) 57%, transparent) 36%, color-mix(in srgb, var(--c3-color-light-secondary) 38%, transparent) 48%, color-mix(in srgb, var(--c3-color-light-secondary) 22%, transparent) 60%,
+      color-mix(in srgb, var(--c3-color-light-secondary) 10%, transparent) 72%, color-mix(in srgb, var(--c3-color-light-secondary) 3%, transparent) 84%, transparent 100%),
+    radial-gradient(100vmax 60vmax at 60% 124%,
+      var(--c3-color-light-base) 0, color-mix(in srgb, var(--c3-color-light-base) 93%, transparent) 12%, color-mix(in srgb, var(--c3-color-light-base) 77%, transparent) 24%,
+      color-mix(in srgb, var(--c3-color-light-base) 57%, transparent) 36%, color-mix(in srgb, var(--c3-color-light-base) 38%, transparent) 48%, color-mix(in srgb, var(--c3-color-light-base) 22%, transparent) 60%,
+      color-mix(in srgb, var(--c3-color-light-base) 10%, transparent) 72%, color-mix(in srgb, var(--c3-color-light-base) 3%, transparent) 84%, transparent 100%),
     var(--c3-color-bg-canvas);
 }
 
+/* Kante: umlaufend sehr leise, oben eine Spur heller. --shadow ist der Schatten der Komponente. */
 .c3-glass, .c3-card, .c3-menu, .c3-dialog, .c3-toast {
+  --shadow: 0 0 transparent;
   position: relative;
   border: 0;
   border-radius: var(--c3-radius-lg);
   background: var(--c3-color-glass-panel);
+  box-shadow: inset 0 0 0 1px var(--c3-color-glass-edge-low), inset 0 1px 0 var(--c3-color-glass-edge), var(--shadow);
+}
+/* Unschärfe nur, wo Inhalt darunter liegt. Karten liegen über den Lichtfeldern, die schon weich sind. */
+.c3-glass--float, .c3-menu, .c3-dialog, .c3-toast {
+  background: var(--c3-color-glass-float);
   -webkit-backdrop-filter: blur(var(--c3-glass-blur)) saturate(var(--c3-glass-saturate));
   backdrop-filter: blur(var(--c3-glass-blur)) saturate(var(--c3-glass-saturate));
 }
-/* Lichtkante: hell oben links, schwaches Gegenlicht unten rechts */
-.c3-glass::before, .c3-card::before, .c3-menu::before, .c3-dialog::before, .c3-toast::before {
-  content: ""; position: absolute; inset: 0; padding: 1px;
-  border-radius: inherit; pointer-events: none;
-  background: linear-gradient(145deg,
-    var(--c3-color-glass-edge), var(--c3-color-glass-edge-low) 32%, var(--c3-color-glass-edge-low) 68%,
-    color-mix(in srgb, var(--c3-color-glass-edge) 50%, transparent));
-  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-.c3-glass--float { background: var(--c3-color-glass-float); }
 
 /* Gleitende Markierung für Navigation, Tabs und segmentierte Auswahl.
    Die Kante in Laufrichtung geht vor, die andere zieht nach. c3-ui.js setzt die vier Kanten. */
@@ -150,9 +158,6 @@ h1, h2, h3, h4, p { margin: 0; }
   --btn-bg-active: var(--c3-color-accent-pressed);
   --btn-fg: var(--c3-color-text-on-accent);
   --btn-border: transparent;
-}
-.c3-btn--primary:hover {
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--c3-color-accent-default) 14%, transparent);
 }
 
 .c3-btn--ghost {
@@ -248,7 +253,9 @@ h1, h2, h3, h4, p { margin: 0; }
 /* Lichtpunkt unter dem Mauszeiger, c3-ui.js setzt die Position */
 .c3-card::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
-  background: radial-gradient(280px circle at var(--light-x, 50%) var(--light-y, 0%), var(--c3-color-glass-sheen), transparent 70%);
+  background: radial-gradient(120px circle at var(--light-x, 50%) var(--light-y, 0%),
+    var(--c3-color-glass-sheen) 0, color-mix(in srgb, var(--c3-color-glass-sheen) 77%, transparent) 24%,
+    color-mix(in srgb, var(--c3-color-glass-sheen) 38%, transparent) 48%, color-mix(in srgb, var(--c3-color-glass-sheen) 10%, transparent) 72%, transparent);
   transition: opacity var(--c3-motion-duration-slow) var(--c3-motion-easing-standard);
 }
 @media (hover: hover) { .c3-card:hover::after { opacity: 1; } }
@@ -269,7 +276,7 @@ h1, h2, h3, h4, p { margin: 0; }
 }
 .c3-card--interactive:hover {
   transform: translateY(calc(var(--c3-motion-distance-lift) * -1));
-  box-shadow: var(--c3-shadow-md);
+  --shadow: var(--c3-shadow-md);
 }
 .c3-card--interactive:active { transform: scale(var(--c3-motion-scale-press)); }
 
@@ -448,7 +455,7 @@ h1, h2, h3, h4, p { margin: 0; }
   padding: var(--c3-space-1);
   border-radius: var(--c3-radius-md);
   background: var(--c3-color-glass-float); color: var(--c3-color-text-primary);
-  box-shadow: var(--c3-shadow-md);
+  --shadow: var(--c3-shadow-md);
   opacity: 0; visibility: hidden;
   transform: scale(var(--c3-motion-scale-menu));
   transition:
@@ -544,49 +551,36 @@ h1, h2, h3, h4, p { margin: 0; }
 
 /* Status --------------------------------------------------------------------- */
 
+/* Punkt und Text, ohne Fläche. In Tabellen bleibt so die Zeile ruhig. */
 .c3-badge {
-  --badge-fg: var(--c3-color-text-secondary);
-  --badge-bg: var(--c3-color-surface-control);
-  --badge-border: var(--c3-color-border-default);
-  display: inline-flex; align-items: center; gap: 6px;
-  height: 22px; padding: 0 var(--c3-space-2);
-  border: 1px solid var(--badge-border);
-  border-radius: var(--c3-radius-full);
-  background: var(--badge-bg); color: var(--badge-fg);
-  font: var(--c3-typography-caption); font-weight: var(--c3-font-weight-semibold);
-  white-space: nowrap;
-  transition:
-    color var(--c3-motion-duration-normal) var(--c3-motion-easing-standard),
-    background-color var(--c3-motion-duration-normal) var(--c3-motion-easing-standard),
-    border-color var(--c3-motion-duration-normal) var(--c3-motion-easing-standard);
+  --badge-dot: var(--c3-color-text-muted);
+  display: inline-flex; align-items: center; gap: var(--c3-space-2);
+  color: var(--c3-color-text-secondary); font: var(--c3-typography-small); white-space: nowrap;
 }
 .c3-badge::before {
-  content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor;
+  content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--badge-dot);
+  transition: background-color var(--c3-motion-duration-normal) var(--c3-motion-easing-standard);
 }
-.c3-badge--plain::before { display: none; }
-.c3-badge--success { --badge-fg: var(--c3-color-status-success); --badge-bg: var(--c3-color-status-success-subtle); --badge-border: var(--c3-color-status-success-border); }
-.c3-badge--warning { --badge-fg: var(--c3-color-status-warning); --badge-bg: var(--c3-color-status-warning-subtle); --badge-border: var(--c3-color-status-warning-border); }
-.c3-badge--danger { --badge-fg: var(--c3-color-status-danger); --badge-bg: var(--c3-color-status-danger-subtle); --badge-border: var(--c3-color-status-danger-border); }
-.c3-badge--info { --badge-fg: var(--c3-color-accent-text); --badge-bg: var(--c3-color-status-info-subtle); --badge-border: var(--c3-color-status-info-border); }
+.c3-badge--success { --badge-dot: var(--c3-color-status-success); }
+.c3-badge--warning { --badge-dot: var(--c3-color-status-warning); }
+.c3-badge--danger { --badge-dot: var(--c3-color-status-danger); }
+.c3-badge--info { --badge-dot: var(--c3-color-accent-default); }
 .c3-badge.is-changed { animation: c3-badge-pop var(--c3-motion-duration-slow) var(--c3-motion-easing-enter); }
 @keyframes c3-badge-pop { from { opacity: 0.4; transform: scale(var(--c3-motion-scale-enter)); } to { opacity: 1; transform: none; } }
 
 .c3-alert {
   --alert-fg: var(--c3-color-accent-text);
-  --alert-bg: var(--c3-color-status-info-subtle);
-  --alert-border: var(--c3-color-status-info-border);
   display: flex; gap: var(--c3-space-3); align-items: flex-start;
   padding: var(--c3-space-3) var(--c3-space-4);
-  border: 1px solid var(--alert-border);
-  border-radius: var(--c3-radius-md);
-  background: var(--alert-bg);
+  border-radius: var(--c3-radius-sm);
+  background: var(--c3-color-glass-field);
 }
 .c3-alert > .c3-icon { color: var(--alert-fg); margin-top: 2px; }
 .c3-alert__title { font: var(--c3-typography-label); color: var(--c3-color-text-primary); }
 .c3-alert__text { font: var(--c3-typography-small); color: var(--c3-color-text-secondary); margin-top: 2px; }
-.c3-alert--success { --alert-fg: var(--c3-color-status-success); --alert-bg: var(--c3-color-status-success-subtle); --alert-border: var(--c3-color-status-success-border); }
-.c3-alert--warning { --alert-fg: var(--c3-color-status-warning); --alert-bg: var(--c3-color-status-warning-subtle); --alert-border: var(--c3-color-status-warning-border); }
-.c3-alert--danger { --alert-fg: var(--c3-color-status-danger); --alert-bg: var(--c3-color-status-danger-subtle); --alert-border: var(--c3-color-status-danger-border); }
+.c3-alert--success { --alert-fg: var(--c3-color-status-success); }
+.c3-alert--warning { --alert-fg: var(--c3-color-status-warning); }
+.c3-alert--danger { --alert-fg: var(--c3-color-status-danger); }
 
 /* Fortschritt und Laden ------------------------------------------------------ */
 
@@ -654,8 +648,8 @@ h1, h2, h3, h4, p { margin: 0; }
   white-space: nowrap;
   transition: background-color var(--c3-motion-duration-fast) var(--c3-motion-easing-standard);
 }
-.c3-table td:first-child { border-radius: var(--c3-radius-sm) 0 0 var(--c3-radius-sm); }
-.c3-table td:last-child { border-radius: 0 var(--c3-radius-sm) var(--c3-radius-sm) 0; }
+.c3-table tr:is([aria-selected="true"], .is-new) td:first-child { border-radius: var(--c3-radius-sm) 0 0 var(--c3-radius-sm); }
+.c3-table tr:is([aria-selected="true"], .is-new) td:last-child { border-radius: 0 var(--c3-radius-sm) var(--c3-radius-sm) 0; }
 .c3-table tbody tr:last-child td, .c3-table tbody tr[aria-selected="true"] td,
 .c3-table tbody tr:has(+ tr[aria-selected="true"]) td { border-bottom-color: transparent; }
 .c3-table td:first-child, .c3-table th:first-child { padding-left: var(--c3-space-4); }
@@ -687,20 +681,20 @@ h1, h2, h3, h4, p { margin: 0; }
   position: fixed; inset: 0; z-index: 50;
   display: grid; place-items: center; padding: var(--c3-space-4);
   /* Farbe statt Deckkraft animieren, sonst verliert das Glas des Dialogs währenddessen seine Unschärfe */
-  background: transparent; visibility: hidden;
+  background: transparent; visibility: hidden; pointer-events: none;
   transition:
     background-color var(--c3-motion-duration-fast) var(--c3-motion-easing-exit),
     visibility 0s linear var(--c3-motion-duration-fast);
 }
 .c3-overlay.is-open {
-  background: var(--c3-color-bg-overlay); visibility: visible;
+  background: var(--c3-color-bg-overlay); visibility: visible; pointer-events: auto;
   transition: background-color var(--c3-motion-duration-slow) var(--c3-motion-easing-enter), visibility 0s;
 }
 .c3-dialog {
   width: min(460px, 100%);
   background: var(--c3-color-glass-float);
   border-radius: var(--c3-radius-xl);
-  box-shadow: var(--c3-shadow-lg);
+  --shadow: var(--c3-shadow-lg);
   opacity: 0;
   transform: translateY(var(--c3-motion-distance-enter)) scale(var(--c3-motion-scale-enter));
   transition:
@@ -753,7 +747,7 @@ h1, h2, h3, h4, p { margin: 0; }
   padding: var(--c3-space-3) var(--c3-space-3) var(--c3-space-3) var(--c3-space-4);
   background: var(--c3-color-glass-float);
   border-radius: var(--c3-radius-md);
-  box-shadow: var(--c3-shadow-md);
+  --shadow: var(--c3-shadow-md);
   animation: c3-toast-in var(--c3-motion-duration-slow) var(--c3-motion-easing-enter);
 }
 .c3-toast.is-leaving { animation: c3-toast-out var(--c3-motion-duration-fast) var(--c3-motion-easing-exit) forwards; }
@@ -800,12 +794,13 @@ h1, h2, h3, h4, p { margin: 0; }
   .c3-card { padding: var(--c3-space-5); }
   .c3-sidebar {
     position: fixed; inset: auto var(--c3-space-4) calc(var(--c3-space-4) + env(safe-area-inset-bottom));
-    height: auto; padding: var(--c3-space-2); background: var(--c3-color-glass-float); box-shadow: var(--c3-shadow-md);
+    height: auto; padding: var(--c3-space-2); background: var(--c3-color-glass-float); --shadow: var(--c3-shadow-md);
+    -webkit-backdrop-filter: blur(var(--c3-glass-blur)) saturate(var(--c3-glass-saturate));
+    backdrop-filter: blur(var(--c3-glass-blur)) saturate(var(--c3-glass-saturate));
   }
   .c3-sidebar__brand, .c3-sidebar__footer, .c3-nav__section, .c3-nav__item .c3-count { display: none; }
   .c3-nav { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .c3-nav__item { flex-direction: column; justify-content: center; gap: var(--c3-space-1); height: 52px; padding: 0; font: var(--c3-typography-caption); }
-  .c3-nav__item, .c3-nav > .c3-glide { border-radius: var(--c3-radius-md); }
   .c3-toasts { left: var(--c3-space-4); right: var(--c3-space-4); width: auto; bottom: calc(100px + env(safe-area-inset-bottom)); }
 }
 

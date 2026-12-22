@@ -20,7 +20,7 @@ Im Zweifel zeigt [examples/preview.html](examples/preview.html), wie das Ergebni
 - Werte ausschließlich aus den Tokens übernehmen. Keine eigenen Farben, Abstände, Radien oder Dauern erfinden. Fehlt ein Wert, den nächstliegenden Token nehmen und das im Ergebnis erwähnen.
 - Token-Dateien ins Zielprojekt kopieren (`c3.css`, `c3-theme.ps1` oder Werte aus `tokens.json`) statt Hex-Werte im Code zu verstreuen.
 - Glas nach [DESIGN.md](DESIGN.md): `bg.canvas` mit einmal `color.light` als Fenster, `glass.panel` für Karten, `glass.float` für Schwebendes, `glass.field` für Eingaben. Ohne Transparenz die deckenden `surface`-Farben.
-- Radien konzentrisch, Buttons, Tabs und Badges mit `radius.full`.
+- Radien konzentrisch, Buttons und Tabs mit `radius.full`.
 - Für Schalter, Tabs, Menüs, Suche, Skeleton, Fortschritt und Löschen die sieben Interaktionen aus [guidelines/motion.md](guidelines/motion.md) nutzen. Im Web `examples/c3-ui.css` und `examples/c3-ui.js` übernehmen statt neu bauen.
 - Cyan (`accent.default`) nur für die eine Hauptaktion pro Bereich, für Fokus, Auswahl und aktive Navigation.
 - Grün nur als Status (Erfolg, verbunden), nie als Dekoration.
@@ -36,7 +36,8 @@ Im Zweifel zeigt [examples/preview.html](examples/preview.html), wie das Ergebni
 - Neon-Flächen, Glow um Karten oder Text, dauerhaft pulsierende oder leuchtende Elemente.
 - HUD-Elemente, Fadenkreuze, Schaltkreislinien, Scanlinien oder Chip-Rahmen in gewöhnlichen Oberflächen. Diese Motive gehören nur ins Logo.
 - Wallpaper oder Logos als Hintergrund hinter Formularen, Tabellen oder Text.
-- Farbverläufe auf Flächen und Buttons. Ausnahmen sind die ruhenden Lichtfelder, die Lichtkante und der Lichtpunkt aus den Tokens.
+- Farbverläufe auf Flächen und Buttons. Ausnahmen sind die ruhenden Lichtfelder, und der Lichtpunkt aus den Tokens.
+- Reihen gleich aussehender Karten für einzelne Werte, farbige Symbolkreise, getönte Flächen nur zur Dekoration.
 - Glas auf Glas, außer bei Menüs, Toasts und Dialogen.
 - Bounce, Überschwingen, große Zooms, Animationen über 320 ms (Ausnahmen: Ladeschleifen, Haltezeit, Ausklingen neuer Tabellenzeilen).
 - Animationsbibliotheken für einfache Übergänge.

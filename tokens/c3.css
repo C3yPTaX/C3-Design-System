@@ -25,12 +25,12 @@
   --c3-color-glass-control: #20262DCC;
   --c3-color-glass-active: #19D4DC29;
   --c3-color-glass-line: #D5FDFE17;
-  --c3-color-glass-edge: #D5FDFE61;
+  --c3-color-glass-edge: #D5FDFE1F;
   --c3-color-glass-edge-low: #D5FDFE0F;
-  --c3-color-glass-sheen: #D5FDFE12;
-  --c3-color-light-accent: #19D4DC4D;
-  --c3-color-light-secondary: #1FC7B633;
-  --c3-color-light-base: #1D6A7075;
+  --c3-color-glass-sheen: #D5FDFE0A;
+  --c3-color-light-accent: #19D4DC24;
+  --c3-color-light-secondary: #1FC7B612;
+  --c3-color-light-base: #1D6A7033;
   --c3-color-border-subtle: #232A31;
   --c3-color-border-default: #2E363F;
   --c3-color-border-strong: #3D4752;
@@ -100,11 +100,11 @@
   --c3-space-10: 40px;
   --c3-space-12: 48px;
 
-  --c3-radius-xs: 6px;
-  --c3-radius-sm: 12px;
-  --c3-radius-md: 16px;
-  --c3-radius-lg: 24px;
-  --c3-radius-xl: 28px;
+  --c3-radius-xs: 4px;
+  --c3-radius-sm: 8px;
+  --c3-radius-md: 12px;
+  --c3-radius-lg: 16px;
+  --c3-radius-xl: 20px;
   --c3-radius-full: 9999px;
 
   --c3-glass-blur: 28px;

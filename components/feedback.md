@@ -14,11 +14,11 @@ Status wird immer mit Text oder Symbol gezeigt, nie nur über Farbe.
 
 ## Badge
 
-22 px hoch, Radius `full`, `caption` in Semibold, 6 px Statuspunkt vor dem Text. Für Zustände in Tabellen und Karten: `Verbunden`, `Entwurf`, `Update verfügbar`. Beim Statuswechsel gehen die Farben in `normal` über, dazu ein kurzer Einblendimpuls in `slow`.
+8 px Punkt in der Statusfarbe, daneben Text in `small` und `text.secondary`. Keine Fläche und kein Rahmen. Für Zustände in Tabellen und Karten: `Verbunden`, `Entwurf`, `Update verfügbar`. Beim Statuswechsel gehen die Farben in `normal` über, dazu ein kurzer Einblendimpuls in `slow`.
 
 ## Hinweisbox
 
-Für Informationen, die zu einem Bereich gehören und stehen bleiben. Radius `md`, 12 px oben und unten, 16 px seitlich, Symbol links, Titel in `label`, Text in `small` und `text.secondary`.
+Für Informationen, die zu einem Bereich gehören und stehen bleiben. Fläche `glass.field`, Radius `sm`, 12 px oben und unten, 16 px seitlich, Symbol links in der Statusfarbe, Titel in `label`, Text in `small` und `text.secondary`.
 
 Eine Hinweisbox pro Bereich. Wenn mehrere nötig scheinen, stimmt meist die Struktur nicht.
 

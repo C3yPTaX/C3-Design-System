@@ -15,7 +15,7 @@ Die Markengrafiken von C3yPTaX sind bewusst futuristisch: Chip-Rahmen, Leuchtkon
 | Nahezu schwarzer Hintergrund mit ruhenden Lichtfeldern, darüber Glas | Neonflächen, Verläufe auf Karten und Buttons |
 | Cyan gezielt für Hauptaktion, Fokus und Auswahl | Dauerhaftes Leuchten, Glow um Karten |
 | Klare Raster und großzügige Abstände | HUD-Elemente, Fadenkreuze, Scanlinien in Formularen |
-| Feine Lichtkanten, große Radien, runde Buttons | Harte Kontraste zwischen allen Flächen |
+| Leise Kanten, maßvolle Radien, runde Buttons | Harte Kontraste zwischen allen Flächen |
 | Fließende Formwechsel, die weich auslaufen | Bounce, große Zooms, Endlosanimationen ohne Grund |
 | Kurze, vollständige Texte | Abgeschnittene Beschriftungen, Floskeln |
 
@@ -88,13 +88,15 @@ Die Farben unter `color.brand` sind **nur für Logo, Splash und Marketing**. Sie
 Eine Glasfläche besteht aus vier Teilen, alle aus den Tokens:
 
 1. **Fläche** in `glass.panel` oder `glass.float`.
-2. **Unschärfe** dahinter mit `glass.blur` und `glass.saturate`.
-3. **Lichtkante** von 1 px, oben links in `glass.edge`, sonst `glass.edgeLow`. Sie ersetzt den Rahmen.
-4. **Lichtpunkt** in `glass.sheen`, der dem Mauszeiger folgt. Nur auf Karten.
+2. **Unschärfe** mit `glass.blur` und `glass.saturate`, nur bei schwebendem Glas. Karten brauchen keine, die Lichtfelder dahinter sind schon weich.
+3. **Kante** von 1 px, umlaufend in `glass.edgeLow`, oben in `glass.edge`. Sie ersetzt den Rahmen.
+4. **Lichtpunkt** in `glass.sheen`, der dem Mauszeiger folgt. Nur auf Karten, Radius 120 px, kaum wahrnehmbar.
 
 Regeln:
 
-- Hinter dem Glas liegen genau einmal pro Fenster drei ruhende Lichtfelder (`color.light`). Sie bewegen sich nicht und liegen nie auf Karten.
+- Hinter dem Glas liegen genau einmal pro Fenster drei ruhende Lichtfelder (`color.light`). Sie bewegen sich nicht und liegen nie auf Karten. Man soll sie erst beim zweiten Hinsehen bemerken.
+- Lichtverläufe laufen über viele Stufen aus und tragen ein feines Rauschen, damit keine Streifen oder Ränder entstehen. Fertig umgesetzt in `c3-lights`.
+- Zusammengehörige Werte stehen in einer Karte mit Trennlinien, nicht in einer Reihe gleicher Karten.
 - Glas liegt nicht auf Glas. In einer Karte gliedern Linien in `glass.line` und vertiefte Flächen in `glass.field`. Nur Schwebendes wie Menüs und Dialoge darf darüber.
 - Ohne Transparenz (WinForms, Systemeinstellung, alte Browser) treten die deckenden Farben aus `surface` an die Stelle. `c3.css` erledigt das selbst.
 
@@ -152,14 +154,14 @@ Ausrichtung: Beschriftungen stehen über den Feldern und sind linksbündig. Akti
 
 | Radius | Wert | Für |
 | --- | --- | --- |
-| `xs` | 6 px | Checkbox, Tooltip |
-| `sm` | 12 px | Eingabefelder, Navigations- und Menüeinträge, ausgewählte Zeilen |
-| `md` | 16 px | Menüs, Toasts, Hinweisboxen |
-| `lg` | 24 px | Karten, Seitenleiste |
-| `xl` | 28 px | Dialoge |
-| `full` | rund | Buttons, Tabs, Badges, Suche, Schalter |
+| `xs` | 4 px | Checkbox, Tooltip |
+| `sm` | 8 px | Eingabefelder, Navigations- und Menüeinträge, ausgewählte Zeilen |
+| `md` | 12 px | Menüs, Toasts, Hinweisboxen |
+| `lg` | 16 px | Karten, Seitenleiste |
+| `xl` | 20 px | Dialoge |
+| `full` | rund | Buttons, Tabs, Suche, Schalter |
 
-Radien sind konzentrisch: Der innere Radius ist der äußere minus Abstand. Ein Menü mit 16 px und 4 px Innenabstand hat Einträge mit 12 px.
+Radien sind konzentrisch: Der innere Radius ist der äußere minus Abstand. Ein Menü mit 12 px und 4 px Innenabstand hat Einträge mit 8 px.
 
 Rahmen sind 1 px breit. Schatten gibt es nur für schwebende Elemente (Menüs, Toasts, Dialoge) und als Hover-Rückmeldung bei Karten. Ruhende Flächen haben keinen Schatten.
 
