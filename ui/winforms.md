@@ -49,7 +49,7 @@ static void Main()
 2. **`Place` statt `SetBounds`** für alles Bedienbare. Außen bleiben 4 px für den Fokusring frei. `Set-C3Bounds` wählt das passende selbst.
 3. **Nichts überlappen lassen.** Durchscheinende Controls zeigen nur ihr Elternelement, nicht das, was daneben liegt.
 4. **Nur im UI-Thread.** Aus anderen Threads oder Runspaces mit `$form.BeginInvoke([Action]{ })`.
-5. **`AccessibleName` setzen**, wenn der Baustein keine eigene Beschriftung hat: Felder (`Box.AccessibleName`), Dropdown, Schalter, Regler, Symbol-Buttons.
+5. **`AccessibleName` setzen**, wenn der Baustein keine eigene Beschriftung hat: scrollender Bereich, Felder (`Box.AccessibleName`), Dropdown, Schalter, Regler, Symbol-Buttons.
 
 ## Werte
 
@@ -81,7 +81,7 @@ Symbole für `Icon`, dieselben Namen wie im Web: `grid`, `layers`, `window`, `de
 | `C3Select` | `Add(text)`, `SelectedIndex`, `Selected` ist der Text | `SelectedChanged` |
 | `C3Tabs` | `Add(text)`, `Style` (`Track`, `Segment`, `Line`), `Selected`, `Select(index)`, `FitWidth()` | `SelectedChanged` |
 | `C3Nav` | `Add(text, symbol)`, `SetCount(index, text)`, `Selected`, `Select(index)`, `FitHeight` | `SelectedChanged` |
-| `C3Steps` | `Add(text)`, `Active` (davor erledigt, danach offen, mit `Count` alles erledigt), `SetState(index, zustand)` mit `active`, `done`, `error` oder leer, `GetState(index)`, `SetText(index, text)`, `Vertical`, `FitHeight(breite)`, `Clear()` | |
+| `C3Steps` | `Add(text)`, `Active` (davor erledigt, danach offen, `Count` heißt alles erledigt, `-1` keiner aktiv), `SetState(index, zustand)` mit `active`, `done`, `error` oder leer, `GetState(index)`, `SetText(index, text)`, `Vertical`, `FitHeight(breite)`, `Clear()` | |
 | `C3Hint` | `Show(text, ton)` unter einem Feld | |
 | `C3Status` | `Text`, `Tone` für den Punkt, `Info` rechts, `Ink`, `FitWidth()` | |
 | `C3Alert` | `Tone`, `Title`, `Text`, `FitHeight(breite)` | |
@@ -108,8 +108,10 @@ Alles Bedienbare hat außerdem `Enabled`, `PerformClick()` und `Click`.
 
 **Zahlenfeld im Einzelnen**
 
+- `Decimals` folgt der Schrittweite, solange es nicht gesetzt ist: `Step = 0.1` zeigt eine Stelle.
 - Komma und Punkt gelten beide, angezeigt wird das Zeichen der eingestellten Region. Eingaben werden auf `Decimals` gerundet und an die Grenze gesetzt.
-- `Value` liefert schon beim Tippen den gültigen Wert. In PowerShell `[int]$feld.Value` oder `[double]$feld.Value`.
+- `Value` liefert schon beim Tippen den gültigen Wert. In PowerShell `[int]$feld.Value` oder `[double]$feld.Value`. `[int]` rundet 2,5 auf 2 und 3,5 auf 4. Zuweisen nur als Zahl, die Zeichenkette `'4,5'` liest PowerShell als 45.
+- Denselben Wert erneut zu setzen lässt eine laufende Eingabe stehen.
 - Pfeiltasten, Plus und Minus zählen vom getippten Wert weiter. Das Mausrad wirkt nur im gewählten Feld.
 - Mindestens 84 px breit für vier Ziffern, mit Einheit 104 px.
 
@@ -119,7 +121,7 @@ Alles Bedienbare hat außerdem `Enabled`, `PerformClick()` und `Click`.
 
 **Protokoll**: Es folgt dem Ende, bis jemand hochscrollt, dann erscheint `Zum Ende`. Strg+C und Strg+A arbeiten auf der Markierung, ein Doppelklick markiert den Eintrag. Es wird nur gezeichnet, was zu sehen ist.
 
-**Scrollender Bereich**: Die Höhe ergibt sich aus dem Inhalt. Der Fokus scrollt mit, Bild auf und ab gehen aus jedem Feld heraus. Rechts bleiben 12 px für den Balken frei. Keine Tabelle und kein Protokoll hineinlegen, die scrollen selbst.
+**Scrollender Bereich**: Die Höhe ergibt sich aus dem Inhalt. Gibt es etwas zu scrollen, ist er per Tab erreichbar und braucht einen `AccessibleName`. Der Fokus scrollt mit, Bild auf und ab gehen aus jedem Feld heraus. Rechts bleiben 12 px für den Balken frei. Keine Tabelle und kein Protokoll hineinlegen, die scrollen selbst.
 
 Ohne Platz im Fenster:
 
@@ -127,17 +129,23 @@ Ohne Platz im Fenster:
 | --- | --- |
 | `C3Dialog.Ask(fenster, titel, text, aktion, gefährlich)` | Rückfrage, liefert `true` oder `false`. Ersetzt `MessageBox` mit Ja und Nein |
 | `C3Dialog.Tell(fenster, titel, text)` | Mitteilung, die man bestätigen muss. Ersetzt `MessageBox` mit OK |
-| `C3Dialog.Choose(fenster, titel, text, knöpfe)` | Bis zu vier Buttons, die Hauptaktion zuerst. Liefert den Index, bei Escape `-1`. Ein fünfter Wert `true` macht die Hauptaktion rot. Langer Text scrollt, auch bei `Ask` und `Tell` |
-| `C3Dialog.Countdown(fenster, titel, text, aktion, sekunden, gefährlich)` | Rückfrage mit Ablaufzeit, `{0}` im Text ist die Restzeit. Liefert `C3Answer`: `Confirmed`, `Canceled` oder `Elapsed` |
+| `C3Dialog.Choose(fenster, titel, text, knöpfe)` | Bis zu drei Buttons: Hauptaktion, sichere Antwort, dritte Möglichkeit. Die dritte steht als Ghost-Button links. Liefert den Index, bei Escape `-1`. Ein fünfter Wert `true` macht die Hauptaktion rot. Langer Text scrollt, auch bei `Ask` und `Tell` |
+| `C3Dialog.Countdown(fenster, titel, text, aktion, sekunden, gefährlich, darüber)` | Rückfrage mit Ablaufzeit, `{0}` im Text ist die Restzeit. Standby zählt nicht mit. Liefert `C3Answer`: `Confirmed`, `Canceled` oder `Elapsed`. `darüber` ist optional: `true` legt sie über alle Fenster |
 | `C3Toast.Show(fenster, ton, titel, text)` | Kurze Rückmeldung. Erfolgsmeldungen immer hierüber, nie als Dialog |
 | `C3Tip.Set(baustein, text)` | Tooltip, erneut aufrufen ändert den Text, leer schaltet ihn ab. Bei Symbol-Buttons ist er auch der Name für Bildschirmleser, sonst eine Ergänzung |
 | `C3Menu` | `Add(text, symbol, kürzel, aktion)`, `AddDanger(text, symbol, aktion)`, `AddRule()`, `Clear()`, `Toggle(button)`, `ShowAt(baustein, punkt)`, `Close()`, `IsOpen` |
 | `C3Fade.Run(alt, neu)` | Weicher Wechsel zweier Bereiche an derselben Stelle. In PowerShell besser `Connect-C3Pages` |
 
+**Dialoge erscheinen immer.** Normalerweise liegen sie im Fenster. Fehlt es (`$null`), ist es noch nicht gezeigt, versteckt, minimiert, gesperrt oder kleiner als der Dialog, bekommt der Dialog ein eigenes Fenster in der Mitte des Bildschirms. Das Hauptfenster ist so lange gesperrt. Aufrufe vor dem ersten `Show`, in `FormClosing` und mit `ShowDialog` gehen damit wie bei `MessageBox`.
+
+- `Countdown` mit `$true` am Ende, bei eigenen Dialogen `Above = $true`: eigenes Fenster über allen anderen, ohne dem Programm davor den Fokus zu nehmen. Für Rückfragen, die erscheinen, während ein anderes Programm vorne ist. Vor einem Programm im exklusiven Vollbild zeigt Windows kein anderes Fenster.
+- Schließt das Hauptfenster, während ein Dialog wartet, gilt das als abgebrochen: `false`, `-1` oder `Canceled`.
+- Liegt über einem Countdown ein weiterer Dialog, kommt `Elapsed` erst zurück, wenn dieser beantwortet ist. Er wird nicht von selbst geschlossen. Während einer Ablaufzeit also keine Mitteilungen öffnen, die niemand bestätigt.
+
 Ablaufzeit in PowerShell:
 
 ```powershell
-$antwort = [C3Ui.C3Dialog]::Countdown($form, 'PC herunterfahren?', 'Er fährt in {0} Sekunden herunter.', 'Jetzt herunterfahren', 60, $true)
+$antwort = [C3Ui.C3Dialog]::Countdown($form, 'PC herunterfahren?', 'Er fährt in {0} Sekunden herunter.', 'Jetzt herunterfahren', 60, $true, $true)   # rot, über allen Fenstern
 if ("$antwort" -ne 'Canceled') { Start-Shutdown }                  # bestätigt oder abgelaufen
 ```
 
@@ -173,6 +181,8 @@ Connect-C3Pages $tabs $pages
 
 ## Eigener Dialog
 
+Enter in einem Feld löst die Hauptaktion aus, also den ersten Button aus `AddAction`. Mehr als drei Buttons lehnt `AddAction` ab.
+
 ```powershell
 $d = New-Object C3Ui.C3Dialog $form, 'Umbenennen', '', 420, 76     # Breite, Höhe des Inhalts
 [void](Add-C3Text $d.Body 'Name' $T::Label 'secondary' 16 $d.ContentTop 388 18)
@@ -202,7 +212,7 @@ Eigene Skalierung oder Schriftgröße: `$C3` aus `c3-theme.ps1` laden, bei Bedar
 [C3Ui.Native]::Picture($form, 'bild.png')     # Bild des Fensters samt offenem Dialog, Menüs und Toasts sind eigene Fenster
 ```
 
-Fenster außerhalb des Bildschirms gelten als verdeckt und zeigen keine Übergänge. Mit `[C3Ui.Motion]::Unseen = $true` laufen sie zum Prüfen trotzdem.
+Fenster außerhalb des Bildschirms gelten als verdeckt und zeigen keine Übergänge. Mit `[C3Ui.Motion]::Unseen = $true` laufen sie zum Prüfen trotzdem, und eigene Fenster von Dialogen bleiben außerhalb des Bildschirms.
 
 So lassen sich die Punkte der Abnahme prüfen, ohne Windows umzustellen. Für einen Test ohne Bedienung das Fenster mit `$form.Show()` statt `ShowDialog()` öffnen, kurz `[System.Windows.Forms.Application]::DoEvents()` in einer Schleife aufrufen und mit `PerformClick()` bedienen. Ein Dialog wartet auf Antwort, deshalb vorher mit `[C3Ui.Motion]::Later(500, { })` einen Schritt einplanen, der ihn schließt.
 

@@ -20,6 +20,7 @@ if (-not $C3 -or -not $C3.Color) {
     elseif (Test-Path -LiteralPath "$PSScriptRoot\..\tokens\c3-theme.ps1") { . "$PSScriptRoot\..\tokens\c3-theme.ps1" }
 }
 if (-not $C3) { throw "c3-theme.ps1 fehlt neben $PSCommandPath." }
+if (-not $C3.Color.Glass -or -not $C3.Font.StylePt) { throw 'Das vorhandene $C3 stammt aus einer c3-theme.ps1 vor 2.0. Die aktuelle Datei aus tokens/ verwenden oder $C3 vor dem Laden nicht setzen.' }
 if (-not ('C3Ui.Theme' -as [type])) {
     Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing, System.Core, Accessibility -TypeDefinition ([IO.File]::ReadAllText("$PSScriptRoot\c3-winforms.cs"))
 }
