@@ -221,6 +221,7 @@ function Remove-C3Profile {
     if (-not $name) { return }
     if (-not [C3Ui.C3Dialog]::Ask($form, 'Profil löschen?', "Das Profil $name wird dauerhaft entfernt. Das lässt sich nicht rückgängig machen.", 'Löschen', $true)) { return }
     $table.RemoveSelected()
+    $list.Remove($name)
     $script:profiles--
     Update-C3Count
     [C3Ui.C3Toast]::Show($form, 'ok', 'Gelöscht', "Das Profil $name wurde entfernt.")

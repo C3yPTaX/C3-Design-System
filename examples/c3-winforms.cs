@@ -1060,6 +1060,8 @@ namespace C3Ui
             Motion.Run(this, Theme.Loop, Theme.Standard, t => { glow = 1 - t; Invalidate(); });
         }
 
+        public void Remove(string name) { rows.RemoveAll(r => r[0] == name); Invalidate(); }
+
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool Loading
         {
@@ -1251,7 +1253,7 @@ namespace C3Ui
 
     public class C3Button : C3Interactive
     {
-        C3Kind kind; string icon = ""; bool busy, dropped;
+        C3Kind kind; string icon = ""; bool busy, dropped, locked;
         Color current, target;
         double press, spin, angle;
         readonly object pressKey = new object(), spinKey = new object(), dropKey = new object();
@@ -1317,7 +1319,7 @@ namespace C3Ui
         }
         protected override void OnVisibleChanged(EventArgs e) { base.OnVisibleChanged(e); Animate(); }
         protected override void Dispose(bool disposing) { Motion.Stop(spinKey); Motion.Stop(pressKey); Motion.Stop(dropKey); base.Dispose(disposing); }
-        protected override void OnCreateControl() { base.OnCreateControl(); current = target = Wanted; }
+        protected override void OnCreateControl() { base.OnCreateControl(); locked = !Enabled; current = target = Wanted; }
         protected override void Trigger(EventArgs e) { if (!busy) base.Trigger(e); }
 
         protected override void StateChanged()
@@ -1327,7 +1329,9 @@ namespace C3Ui
             Color a = current, b = Wanted;
             if (b == target) return;
             target = b;
-            Motion.Run(this, !Enabled ? 0 : Armed ? Theme.Instant : Theme.Fast, Theme.Standard, t => { current = Motion.Lerp(a, b, t); Invalidate(); });
+            bool switched = locked != !Enabled;   // Sperren und Freigeben wirkt sofort, sonst blitzt die Fläche nach
+            locked = !Enabled;
+            Motion.Run(this, switched ? 0 : Armed ? Theme.Instant : Theme.Fast, Theme.Standard, t => { current = Motion.Lerp(a, b, t); Invalidate(); });
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -1665,7 +1669,7 @@ namespace C3Ui
             get { return base.Checked; }
             set
             {
-                if (value && Parent != null) foreach (Control c in Parent.Controls) { var r = c as C3Radio; if (r != null && r != this && r.Checked) r.Checked = false; }
+                if (value && Parent != null) foreach (Control c in Parent.Controls) { var r = c as C3Radio; if (r == null || r == this) continue; r.Checked = false; r.TabStop = false; }
                 base.Checked = value; TabStop = value;
             }
         }
@@ -2144,7 +2148,7 @@ namespace C3Ui
         protected override int RightInset { get { return Theme.S(60); } }
         void Commit() { int v; Value = int.TryParse(Box.Text, out v) ? v : value; Box.Text = value.ToString(); }
         // Zählt vom getippten Wert aus weiter, nicht vom zuletzt übernommenen
-        void Bump(int by) { int v; Value = (int.TryParse(Box.Text, out v) ? v : value) + by; }
+        void Bump(int by) { int v; if (!ReadOnly) Value = (int.TryParse(Box.Text, out v) ? v : value) + by; }
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public int Value
         {
@@ -2192,9 +2196,9 @@ namespace C3Ui
             {
                 var r = Part(i);
                 bool end = i == 0 ? value <= Minimum : value >= Maximum;
-                if (i == hot && !end) Draw.Fill(e.Graphics, r, Theme.RadiusCheck, Motion.Fade(Theme.Line, heat));
+                if (i == hot && !end && !ReadOnly) Draw.Fill(e.Graphics, r, Theme.RadiusCheck, Motion.Fade(Theme.Line, heat));
                 Icons.Paint(e.Graphics, i == 0 ? "minus" : "plus", r.X + (r.Width - Theme.S(12)) / 2f, r.Y + (r.Height - Theme.S(12)) / 2f,
-                    end || !Enabled ? Theme.TextDisabled : i == hot ? Motion.Lerp(Theme.TextMuted, Theme.Text, heat) : Theme.TextMuted, 12, 0);
+                    end || !Enabled || ReadOnly ? Theme.TextDisabled : i == hot ? Motion.Lerp(Theme.TextMuted, Theme.Text, heat) : Theme.TextMuted, 12, 0);
             }
         }
     }
@@ -2373,6 +2377,8 @@ namespace C3Ui
         Form host;
         public event EventHandler Closed;
         public bool IsOpen { get { return window != null; } }
+        static C3Menu current;     // es ist immer höchstens eins offen
+        internal static void CloseOpen() { if (current != null) current.Close(); }
 
         public void Add(string text, string icon, string keys, Action run) { entries.Add(new Entry { Text = text, Icon = icon ?? "", Keys = keys ?? "", Run = run }); }
         public void AddDanger(string text, string icon, Action run) { entries.Add(new Entry { Text = text, Icon = icon ?? "", Keys = "", Danger = true, Run = run }); }
@@ -2411,6 +2417,7 @@ namespace C3Ui
             x = Math.Max(screen.Left, Math.Min(x, screen.Right - w));
             var button = trigger as C3Button; if (button != null) button.Dropped = true;
             var select = trigger as C3Select; if (select != null) select.Dropped = true;
+            CloseOpen(); current = this;
             Application.AddMessageFilter(this);
             host.Deactivate += Gone; host.Move += Gone; host.Resize += Gone;
             window.OpenAt(new Point(x, top), up ? Theme.Shift : -Theme.Shift);
@@ -2420,6 +2427,7 @@ namespace C3Ui
         public void Close()
         {
             if (window == null) return;
+            if (current == this) current = null;
             Application.RemoveMessageFilter(this);
             host.Deactivate -= Gone; host.Move -= Gone; host.Resize -= Gone;
             var w = window; window = null;
@@ -2756,7 +2764,7 @@ namespace C3Ui
         Layer scene, dark, image;
         Veil veil;
         double shade, amount;
-        bool closing;
+        bool closing, inner;       // inner: liegt über einem anderen Dialog, die Titelleiste ist schon dunkel
         readonly object shadeKey = new object();
         public bool Result;
         public bool KeepOpen;      // bei ungespeicherten Eingaben schließen Escape und ein Klick daneben nicht
@@ -2878,6 +2886,8 @@ namespace C3Ui
         public new void Show()
         {
             Bounds = host.ClientRectangle; Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            foreach (Control c in host.Controls) if (c is C3Dialog && c != this) inner = true;
+            C3Menu.CloseOpen();
             C3Toast.MakeRoom(host);
             Center(); Scene();
             veil = new Veil(this) { Bounds = ClientRectangle };
@@ -2898,7 +2908,7 @@ namespace C3Ui
         void Shade(double to)
         {
             double from = shade;
-            Motion.Run(shadeKey, to > 0 ? Theme.Slow : Theme.Fast, to > 0 ? Theme.EaseEnter : Theme.Exit, t => { shade = Motion.Mix(from, to, t); host.Dim(shade); veil.Invalidate(); });
+            Motion.Run(shadeKey, to > 0 ? Theme.Slow : Theme.Fast, to > 0 ? Theme.EaseEnter : Theme.Exit, t => { shade = Motion.Mix(from, to, t); if (!inner) host.Dim(shade); veil.Invalidate(); });
         }
 
         public void CloseDialog(bool result)
@@ -2914,7 +2924,7 @@ namespace C3Ui
             {
                 amount = from * (1 - t); veil.Invalidate();
                 if (t < 1) return;
-                shade = 0; host.Dim(0);
+                shade = 0; if (!inner) host.Dim(0);
                 if (!IsDisposed) Dispose();
                 Motion.Post(delegate { if (Closed != null) Closed(this, EventArgs.Empty); });
             });
@@ -2965,7 +2975,7 @@ namespace C3Ui
                 if (open && (host.DialogResult != DialogResult.None || !host.Visible))
                 {
                     Motion.Stop(this); Result = false;
-                    if (!host.IsDisposed) host.Dim(0);
+                    if (!host.IsDisposed && !inner) host.Dim(0);
                     Dispose();
                     break;
                 }
@@ -3166,7 +3176,7 @@ namespace C3Ui
         int[] widths; int widthsFor = -1;
 
         // Jede Spalte bekommt Platz für ihren längsten Inhalt, der Rest verteilt sich nach Gewicht.
-        // So wird auch ein langer Name nie abgeschnitten.
+        // Reicht der Platz nicht, geben nur die breitesten Spalten nach. Ihre langen Texte brechen dann um.
         int[] Widths(int inner)
         {
             if (widths != null && widthsFor == inner && widths.Length == columns.Count) return widths;
@@ -3179,9 +3189,21 @@ namespace C3Ui
                 foreach (var row in rows) if (c < row.Cells.Length) m = Math.Max(m, Draw.Measure(row.Cells[c], font) + (columns[c].Badge ? Theme.S(16) : 0));
                 need[c] = m + Theme.S(12); total += need[c]; sum += columns[c].Width;
             }
+            int limit = int.MaxValue;
+            if (total > inner)
+            {
+                int low = 0, high = inner;
+                while (low < high)
+                {
+                    int mid = (low + high + 1) / 2, used = 0;
+                    foreach (int n in need) used += Math.Min(n, mid);
+                    if (used <= inner) low = mid; else high = mid - 1;
+                }
+                limit = low;
+            }
             widths = new int[columns.Count];
             for (int c = 0; c < columns.Count; c++)
-                widths[c] = total >= inner ? (int)((long)inner * need[c] / Math.Max(1, total)) : need[c] + (int)((inner - total) * columns[c].Width / sum);
+                widths[c] = total >= inner ? Math.Min(need[c], limit) : need[c] + (int)((inner - total) * columns[c].Width / sum);
             widthsFor = inner;
             return widths;
         }
@@ -3197,7 +3219,7 @@ namespace C3Ui
         double Max { get { return Math.Max(0, view.Count * RowH - BodyH); } }
 
         public void AddColumn(string title, double width, bool badge, bool number) { columns.Add(new Column { Title = title, Width = width, Badge = badge, Number = number }); }
-        public void AddRow(string tone, params string[] cells) { rows.Add(new Row { Tone = tone, Cells = cells }); Apply(); }
+        public void AddRow(string tone, params string[] cells) { rows.Add(new Row { Tone = tone, Cells = cells }); widths = null; Apply(); }
         public int Count { get { return view.Count; } }
         public string SelectedName { get { return selected == null ? "" : selected.Cells[0]; } }
 
@@ -3205,14 +3227,14 @@ namespace C3Ui
         public void Prepend(string tone, params string[] cells)
         {
             var r = new Row { Tone = tone, Cells = cells };
-            rows.Insert(0, r); Apply(); ScrollTo(0);
+            rows.Insert(0, r); widths = null; Apply(); ScrollTo(0);
             Motion.Run(r, Theme.Loop, Theme.Standard, t => { r.Glow = 1 - t; Invalidate(); });
         }
         public void RemoveSelected()
         {
             if (selected == null) return;
             int i = view.IndexOf(selected);
-            rows.Remove(selected); selected = null; Apply();
+            rows.Remove(selected); selected = null; widths = null; Apply();
             if (view.Count > 0) Choose(view[Math.Min(i, view.Count - 1)]);
         }
         // Text in einer beliebigen Spalte und Status in einer Spalte mit Punkt
@@ -3226,7 +3248,7 @@ namespace C3Ui
                 return query == "" || Array.Exists(r.Cells, c => CultureInfo.CurrentCulture.CompareInfo.IndexOf(c, query, CompareOptions.IgnoreCase) >= 0);
             });
             if (selected != null && !view.Contains(selected)) { selected.Chosen = 0; selected = null; }
-            Warm(hover, 0); hover = null; widths = null;
+            Warm(hover, 0); hover = null;
             scroll = Math.Min(scroll, Max); scrollTo = Math.Min(scrollTo, Max);
             Invalidate();
             if (ViewChanged != null) ViewChanged(this, EventArgs.Empty);
@@ -3394,8 +3416,16 @@ namespace C3Ui
                     var ink = c == 0 ? Motion.Lerp(Theme.Text, Theme.AccentText, r.Chosen) : Theme.TextSecondary;
                     int shift = 0;
                     if (columns[c].Badge) { Draw.Dot(g, x, y + RowH / 2f, Theme.Dot(r.Tone)); shift = Theme.S(16); }
-                    Draw.Middle(g, r.Cells[c], columns[c].Badge ? Theme.Caption : Theme.Body, new Rectangle(x + shift, y, w - Theme.S(12) - shift, RowH), ink,
-                        (columns[c].Number ? TextFormatFlags.Right : TextFormatFlags.Left) | TextFormatFlags.PreserveGraphicsClipping, Theme.Body);
+                    var font = columns[c].Badge ? Theme.Caption : Theme.Body;
+                    var align = (columns[c].Number ? TextFormatFlags.Right : TextFormatFlags.Left) | TextFormatFlags.PreserveGraphicsClipping;
+                    int room = w - Theme.S(12) - shift;
+                    if (Draw.Measure(r.Cells[c], font) <= room) Draw.Middle(g, r.Cells[c], font, new Rectangle(x + shift, y, room, RowH), ink, align, Theme.Body);
+                    else
+                    {
+                        // Zwei kleinere Zeilen statt eines abgeschnittenen Textes
+                        int h = Math.Min(RowH, Draw.WrapHeight(r.Cells[c], Theme.Caption, room));
+                        Draw.Wrap(g, r.Cells[c], Theme.Caption, new Rectangle(x + shift, y + (RowH - h) / 2, room, h), ink, align);
+                    }
                     x += w;
                 }
                 Icons.Paint(g, "more", MoreX + Theme.S(4), y + (RowH - Theme.S(16)) / 2, overMore && r == hover ? Theme.Text : Motion.Fade(Theme.TextMuted, .55 + .45 * Math.Max(r.Heat, r.Chosen)));

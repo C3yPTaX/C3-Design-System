@@ -791,13 +791,14 @@
     C3.closeMenu();
     const ov = $('#' + id);
     lastFocus = document.activeElement;
+    // Beim Öffnen leeren, sonst sieht man den Text beim Ausblenden verschwinden
+    $$('input:not([type="checkbox"])', ov).forEach(i => { i.value = ''; i.removeAttribute('aria-invalid'); });
+    $$('.c3-field__error', ov).forEach(x => { x.hidden = true; });
     ov.classList.add('is-open'); ov.setAttribute('aria-hidden', 'false');
     setTimeout(() => { const f = $('input, button:not([data-close])', ov) || $('button', ov); f && f.focus(); }, 40);
   }
   function closeDialog(ov) {
     ov.classList.remove('is-open'); ov.setAttribute('aria-hidden', 'true');
-    $$('input:not([type="checkbox"])', ov).forEach(i => { i.value = ''; i.removeAttribute('aria-invalid'); });
-    $$('.c3-field__error', ov).forEach(x => { x.hidden = true; });
     if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
   }
   document.addEventListener('click', e => {
@@ -894,7 +895,7 @@
     tbody.prepend(tr); C3.init(tr);
     const count = tbody.rows.length;
     $('#statProfiles').textContent = count; $('#navCount').textContent = count; filterTable();
-    closeDialog($('#dlgNew')); inp.value = '';
+    closeDialog($('#dlgNew'));
     toast('success', 'Profil angelegt', `${name} wurde hinzugefügt.`);
   });
   $('#newName').addEventListener('input', e => { if (e.target.value.trim()) { e.target.removeAttribute('aria-invalid'); $('#newNameError').hidden = true; } });

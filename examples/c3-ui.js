@@ -104,7 +104,8 @@ const C3 = (() => {
       e.preventDefault(); key = false; stop(); if (!done) tap();
     });
     const tap = () => btn.dispatchEvent(new CustomEvent('c3-hold-tap', { bubbles: true }));
-    btn.addEventListener('click', () => { if (!done) tap(); done = false; });
+    // Klicks ohne Zeiger (detail 0) kommen von einer Sprachausgabe und zählen immer
+    btn.addEventListener('click', e => { if (!done || e.detail === 0) tap(); done = false; });
   }
 
   /* Button wird Fortschritt --------------------------------------------------- */
