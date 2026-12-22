@@ -88,7 +88,7 @@ p { text-wrap: pretty; }
   box-shadow: inset 0 0 0 1px var(--c3-color-glass-edge-low), inset 0 1px 0 var(--c3-color-glass-edge), var(--shadow);
 }
 /* Unschärfe nur, wo Inhalt darunter liegt. Karten liegen über den Lichtfeldern, die schon weich sind. */
-.c3-glass--float, .c3-menu, .c3-dialog, .c3-toast {
+.c3-glass--float, .c3-menu, .c3-toast {
   background: var(--c3-color-glass-float);
   -webkit-backdrop-filter: blur(var(--c3-glass-blur)) saturate(var(--c3-glass-saturate));
   backdrop-filter: blur(var(--c3-glass-blur)) saturate(var(--c3-glass-saturate));
@@ -155,6 +155,10 @@ p { text-wrap: pretty; }
 .c3-btn:hover { background: var(--btn-bg-hover); }
 .c3-btn:active { background: var(--btn-bg-active); transform: scale(var(--c3-motion-scale-press)); }
 
+/* Der Pfeil eines Menü-Buttons dreht sich mit, wie beim Dropdown */
+.c3-btn[aria-haspopup]:not(.c3-btn--icon) > .c3-icon:last-child { transition: rotate var(--c3-motion-duration-normal) var(--c3-motion-easing-standard); }
+.c3-btn[aria-expanded="true"]:not(.c3-btn--icon) > .c3-icon:last-child { rotate: 180deg; }
+
 .c3-btn--primary {
   --btn-bg: var(--c3-color-accent-default);
   --btn-bg-hover: var(--c3-color-accent-hover);
@@ -217,6 +221,9 @@ p { text-wrap: pretty; }
 }
 .c3-btn--hold.is-holding { transform: scale(var(--c3-motion-scale-press)); }
 .c3-btn--hold.is-holding .c3-btn__fill { clip-path: inset(0); transition: clip-path var(--c3-motion-duration-hold) var(--c3-motion-easing-linear); }
+
+/* Beim Umbau zum Fortschritt-Button wechselt die Fläche in ein eigenes Element, ohne Überblendung */
+.c3-btn.is-preparing { transition: none; }
 
 /* Button wird Fortschritt: Die Fläche sinkt zum Balken zusammen und kommt als Ergebnis zurück */
 .c3-btn--progress, .c3-btn--progress:hover, .c3-btn--progress:active { background: transparent; }
@@ -300,24 +307,24 @@ p { text-wrap: pretty; }
 
 .c3-field__error[hidden] { display: none; }
 
+/* Der Fokusring ist der Rahmen selbst, von 1 auf 2 px verstärkt, der Innenabstand gibt den Pixel zurück.
+   Rahmen plus Schatten wären zwei Kanten, die einzeln geglättet werden: Rundungen fransen aus. */
 .c3-input {
+  --ring: 0px; --pad: var(--c3-space-3);
   width: 100%;
   height: var(--c3-size-control-md);
-  padding: 0 var(--c3-space-3);
+  padding: 0 calc(var(--c3-space-3) - var(--ring)) 0 calc(var(--pad) - var(--ring));
   background: var(--c3-color-glass-field);
   border: 1px solid var(--c3-color-border-control);
   border-radius: var(--c3-radius-sm);
   color: var(--c3-color-text-primary);
   font: var(--c3-typography-body);
-  transition:
-    border-color var(--c3-motion-duration-fast) var(--c3-motion-easing-standard),
-    box-shadow var(--c3-motion-duration-fast) var(--c3-motion-easing-standard);
+  transition: border-color var(--c3-motion-duration-fast) var(--c3-motion-easing-standard);
 }
 .c3-input::placeholder { color: var(--c3-color-text-muted); }
 .c3-input:hover { border-color: var(--c3-color-text-muted); }
-.c3-input:focus { outline: none; border-color: var(--c3-color-accent-default); box-shadow: 0 0 0 1px var(--c3-color-accent-default); }
+.c3-input:focus { --ring: 1px; outline: 0; border-width: 2px; border-color: var(--c3-color-accent-default); }
 .c3-input[aria-invalid="true"] { border-color: var(--c3-color-status-danger); }
-.c3-input[aria-invalid="true"]:focus { box-shadow: 0 0 0 1px var(--c3-color-status-danger); }
 .c3-input:disabled {
   background: var(--c3-color-surface-disabled);
   border-color: var(--c3-color-border-subtle);
@@ -330,26 +337,26 @@ p { text-wrap: pretty; }
   position: absolute; left: 10px; top: 50%; translate: 0 -50%;
   color: var(--c3-color-text-muted); pointer-events: none;
 }
-.c3-input-group > .c3-input { padding-left: 34px; }
+.c3-input-group > .c3-input { --pad: 34px; }
 /* iOS vergrößert die Seite bei Feldern unter 16 px */
 @media (pointer: coarse) { .c3-input, .c3-search input { font-size: var(--c3-font-size-lg); } }
 
 /* Aufklappende Suche: ein Symbol, das beim Fokus zum Feld wird und leer wieder zugeht */
 .c3-search {
-  position: relative; display: inline-block; flex: none; overflow: hidden; cursor: pointer;
+  --ring: 0px;
+  position: relative; display: inline-block; flex: none; cursor: pointer;
   width: var(--c3-size-control-md); height: var(--c3-size-control-md);
   border: 1px solid var(--c3-color-glass-line); border-radius: var(--c3-radius-control);
   background: var(--c3-color-glass-control);
   transition:
     width var(--c3-motion-duration-glide) var(--c3-motion-easing-liquid),
     background-color var(--c3-motion-duration-normal) var(--c3-motion-easing-standard),
-    border-color var(--c3-motion-duration-fast) var(--c3-motion-easing-standard),
-    box-shadow var(--c3-motion-duration-fast) var(--c3-motion-easing-standard);
+    border-color var(--c3-motion-duration-fast) var(--c3-motion-easing-standard);
 }
 .c3-search:hover { background: var(--c3-color-surface-control-hover); }
-.c3-search > .c3-icon { position: absolute; left: 11px; top: calc(50% - 8px); pointer-events: none; }
+.c3-search > .c3-icon { position: absolute; left: calc(11px - var(--ring)); top: calc(50% - 8px); pointer-events: none; }
 .c3-search input {
-  width: 100%; height: 100%; padding: 0 var(--c3-space-3) 0 36px; border: 0; outline: 0; background: none; cursor: inherit;
+  display: block; width: calc(100% - var(--c3-space-3)); height: 100%; padding: 0 0 0 calc(36px - var(--ring)); border: 0; outline: 0; background: none; cursor: inherit;
   color: var(--c3-color-text-primary); font: var(--c3-typography-body); opacity: 0;
   transition: opacity var(--c3-motion-duration-normal) var(--c3-motion-easing-standard);
 }
@@ -358,7 +365,7 @@ p { text-wrap: pretty; }
   width: min(240px, 100%); cursor: text;
   background: var(--c3-color-glass-field); border-color: var(--c3-color-border-control);
 }
-.c3-search:focus-within { border-color: var(--c3-color-accent-default); box-shadow: 0 0 0 1px var(--c3-color-accent-default); }
+.c3-search:focus-within { --ring: 1px; border-width: 2px; border-color: var(--c3-color-accent-default); }
 .c3-search:focus-within input, .c3-search input:not(:placeholder-shown) { opacity: 1; }
 .c3-search:focus-within > .c3-icon { color: var(--c3-color-accent-text); }
 
@@ -404,27 +411,31 @@ p { text-wrap: pretty; }
   box-shadow: inset 0 0 0 1px var(--c3-color-glass-line);
   transition: background-color var(--c3-motion-duration-slow) var(--c3-motion-easing-standard);
 }
-/* Der Knopf hat vier Kanten statt einer Position: Die vordere geht vor, die hintere zieht nach.
+/* Der Knopf ist ein Ausschnitt über der ganzen Spur. Seine Kanten laufen einzeln: Die vordere geht vor,
+   die hintere zieht nach. Ein Ausschnitt gleitet auch zwischen zwei Pixeln, left und right rasten ein.
    Beim Drücken wird er breiter, unterwegs etwas flacher. */
+@property --knob-l { syntax: "<length>"; inherits: false; initial-value: 3px; }
+@property --knob-r { syntax: "<length>"; inherits: false; initial-value: 21px; }
 .c3-switch__track::after {
-  content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; right: 21px;
-  border-radius: var(--c3-radius-full);
+  content: ""; position: absolute; inset: 0;
+  --knob-l: 3px; --knob-r: 21px;
+  clip-path: inset(3px var(--knob-r) 3px var(--knob-l) round var(--c3-radius-full));
   background: var(--c3-color-text-secondary);
   transition:
-    left var(--c3-motion-duration-normal) var(--c3-motion-easing-liquid),
-    right var(--c3-motion-duration-glide) var(--c3-motion-easing-liquid),
+    --knob-l var(--c3-motion-duration-normal) var(--c3-motion-easing-liquid),
+    --knob-r var(--c3-motion-duration-glide) var(--c3-motion-easing-liquid),
     background-color var(--c3-motion-duration-normal) var(--c3-motion-easing-standard);
 }
 .c3-switch input:checked + .c3-switch__track { background: var(--c3-color-accent-default); }
 .c3-switch input:checked + .c3-switch__track::after {
-  left: 21px; right: 3px; background: var(--c3-color-text-on-accent);
+  --knob-l: 21px; --knob-r: 3px; background: var(--c3-color-text-on-accent);
   transition:
-    right var(--c3-motion-duration-normal) var(--c3-motion-easing-liquid),
-    left var(--c3-motion-duration-glide) var(--c3-motion-easing-liquid),
+    --knob-r var(--c3-motion-duration-normal) var(--c3-motion-easing-liquid),
+    --knob-l var(--c3-motion-duration-glide) var(--c3-motion-easing-liquid),
     background-color var(--c3-motion-duration-normal) var(--c3-motion-easing-standard);
 }
-.c3-switch:active input:enabled + .c3-switch__track::after { right: 16px; }
-.c3-switch:active input:enabled:checked + .c3-switch__track::after { left: 16px; right: 3px; }
+.c3-switch:active input:enabled + .c3-switch__track::after { --knob-r: 16px; }
+.c3-switch:active input:enabled:checked + .c3-switch__track::after { --knob-l: 16px; --knob-r: 3px; }
 /* Erst nach der ersten Bedienung, damit beim Laden der Seite nichts zuckt */
 .c3-switch.is-live input:checked + .c3-switch__track::after { animation: c3-squash-on var(--c3-motion-duration-glide) var(--c3-motion-easing-standard); }
 .c3-switch.is-live input:not(:checked) + .c3-switch__track::after { animation: c3-squash-off var(--c3-motion-duration-glide) var(--c3-motion-easing-standard); }
@@ -699,7 +710,7 @@ p { text-wrap: pretty; }
 .c3-overlay {
   position: fixed; inset: 0; z-index: 50;
   display: grid; place-items: center; padding: var(--c3-space-4);
-  /* Farbe statt Deckkraft animieren, sonst verliert das Glas des Dialogs währenddessen seine Unschärfe */
+  /* Farbe statt Deckkraft, damit Abdunklung und Dialog eigene Zeiten haben */
   background: transparent; visibility: hidden; pointer-events: none;
   transition:
     background-color var(--c3-motion-duration-fast) var(--c3-motion-easing-exit),
@@ -711,7 +722,8 @@ p { text-wrap: pretty; }
 }
 .c3-dialog {
   width: min(460px, 100%);
-  background: var(--c3-color-glass-float);
+  /* Deckend: Hinter dem Dialog liegt nur die Abdunklung, Glas hätte dort nichts zu zeigen */
+  background: var(--c3-color-surface-popover);
   border-radius: var(--c3-radius-xl);
   --shadow: var(--c3-shadow-lg);
   opacity: 0;
@@ -723,7 +735,7 @@ p { text-wrap: pretty; }
 .c3-overlay.is-open .c3-dialog {
   opacity: 1; transform: none;
   transition:
-    opacity var(--c3-motion-duration-slow) var(--c3-motion-easing-enter),
+    opacity var(--c3-motion-duration-fast) var(--c3-motion-easing-enter),
     transform var(--c3-motion-duration-slow) var(--c3-motion-easing-enter);
 }
 .c3-dialog__header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--c3-space-4); padding: var(--c3-space-5) var(--c3-space-card) 0; }
@@ -817,10 +829,10 @@ p { text-wrap: pretty; }
 [data-c3-profile="desktop"] .c3-search input { opacity: 1; }
 [data-c3-profile="desktop"] .c3-check__box { width: 18px; height: 18px; }
 [data-c3-profile="desktop"] .c3-switch__track { width: 36px; height: 20px; }
-[data-c3-profile="desktop"] .c3-switch__track::after { right: 19px; }
-[data-c3-profile="desktop"] .c3-switch input:checked + .c3-switch__track::after { left: 19px; right: 3px; }
-[data-c3-profile="desktop"] .c3-switch:active input:enabled + .c3-switch__track::after { right: 16px; }
-[data-c3-profile="desktop"] .c3-switch:active input:enabled:checked + .c3-switch__track::after { left: 16px; right: 3px; }
+[data-c3-profile="desktop"] .c3-switch__track::after { --knob-r: 19px; }
+[data-c3-profile="desktop"] .c3-switch input:checked + .c3-switch__track::after { --knob-l: 19px; --knob-r: 3px; }
+[data-c3-profile="desktop"] .c3-switch:active input:enabled + .c3-switch__track::after { --knob-r: 16px; }
+[data-c3-profile="desktop"] .c3-switch:active input:enabled:checked + .c3-switch__track::after { --knob-l: 16px; --knob-r: 3px; }
 [data-c3-profile="desktop"] .c3-btn--progress[data-state="running"] .c3-btn__bar { inset: 22px 0 3px; }
 [data-c3-profile="desktop"] .c3-btn--progress[data-state="running"] .c3-btn__label { transform: translateY(-6px); }
 

@@ -28,7 +28,7 @@ Hilfetext oder Fehler   caption
 | Zustand | Darstellung |
 | --- | --- |
 | Hover | Rahmen `text.muted` |
-| Fokus | Rahmen `accent.default` plus 1 px innerer Ring in derselben Farbe |
+| Fokus | Rahmen wächst von 1 auf 2 px in `accent.default`, der Innenabstand gibt den Pixel zurück. Kein Ring aus Rahmen und Schatten, sonst fransen die Rundungen aus |
 | Fehler | Rahmen `status.danger`, Meldung mit Fehlersymbol darunter |
 | Deaktiviert | Fläche `surface.disabled`, Rahmen `border.subtle`, Text `text.disabled` |
 | Nur lesen | Wie normal, aber ohne Rahmen. Text bleibt kopierbar |

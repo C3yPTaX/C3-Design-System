@@ -77,8 +77,8 @@
         "$description": "Karten, Seitenleiste. Deckend: surface.card"
       },
       "float": {
-        "$value": "#1C2127DB",
-        "$description": "Menüs, Toasts, Dialoge, untere Leiste. Deckend: surface.popover"
+        "$value": "#1C2127EB",
+        "$description": "Menüs, Toasts, untere Leiste. Deckend: surface.popover"
       },
       "field": {
         "$value": "#0A0D108C",

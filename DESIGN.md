@@ -67,9 +67,9 @@ Die neutralen Grautöne sind leicht in Richtung des kühlen Blauschwarz der Mark
 | Nebenhintergrund | `color.bg.subtle` | `#0E1215` | Seitenleiste, Titel- und Statusleiste |
 | Karte, deckend | `color.surface.card` | `#14181D` | Ersatz für `glass.panel` |
 | Eingabe, deckend | `color.surface.input` | `#1A1F25` | Ersatz für `glass.field` |
-| Popover, deckend | `color.surface.popover` | `#1C2127` | Tooltips, Ersatz für `glass.float` |
+| Popover, deckend | `color.surface.popover` | `#1C2127` | Dialoge, Tooltips, Ersatz für `glass.float` |
 | Glasfläche | `color.glass.panel` | `#14181DA3` | Karten, Seitenleiste |
-| Glas schwebend | `color.glass.float` | `#1C2127DB` | Menüs, Toasts, Dialoge, untere Leiste |
+| Glas schwebend | `color.glass.float` | `#1C2127EB` | Menüs, Toasts, untere Leiste |
 | Glas vertieft | `color.glass.field` | `#0A0D108C` | Eingabefelder, Spur von Tabs |
 | Bedienelement | `color.surface.control` | `#20262D` | Sekundäre Buttons |
 | Trennlinie | `color.border.subtle` | `#232A31` | Tabellenzeilen, Trenner |

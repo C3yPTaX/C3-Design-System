@@ -26,7 +26,7 @@ Ein Panel ist ein fester Bereich des Fensters wie Seitenleiste, Eigenschaftenlei
 | Eigenschaft | Wert |
 | --- | --- |
 | Breite | 400 bis 560 px, Standard 460 px |
-| Fläche | `glass.float`, ohne Glas `surface.card` |
+| Fläche | `surface.popover` mit Lichtkante, am Desktop `surface.card`. Kein Glas, dahinter liegt nur die Abdunklung |
 | Rahmen | Lichtkante, ohne Glas 1 px `border.default` |
 | Radius | `xl` |
 | Schatten | `lg` |
@@ -42,4 +42,4 @@ Verhalten:
 - Bestätigungsdialoge für destruktive Aktionen: Titel als Frage (`Profil löschen?`), ein Satz zu den Folgen, Buttons `Abbrechen` und die konkrete Aktion (`Löschen`) als destruktiver Button.
 - Keine Dialoge für reine Erfolgsmeldungen. Dafür gibt es Toasts.
 
-Bewegung: Abdunklung blendet in `slow` ein. Der Dialog blendet gleichzeitig ein, wächst von 0,97 auf 1 und rückt 8 px nach oben, `slow` mit `enter`. Schließen in `fast` mit `exit`. In WinForms nur über `Form.Opacity`.
+Bewegung: Abdunklung blendet in `slow` ein. Der Dialog blendet in `fast` ein, damit sein Text nicht mit dem Hintergrund verschwimmt, wächst dabei von 0,97 auf 1 und rückt 8 px nach oben, `slow` mit `enter`. Schließen in `fast` mit `exit`. In WinForms nur über `Form.Opacity`.

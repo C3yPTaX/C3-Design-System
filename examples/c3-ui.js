@@ -115,8 +115,10 @@ const C3 = (() => {
       const bar = document.createElement('span'); bar.className = 'c3-btn__bar';
       btn.append(bar, label);
       btn.c3Idle = label.innerHTML;
-      btn.classList.add('c3-btn--progress');
+      btn.c3MinWidth = btn.style.minWidth;
+      btn.classList.add('is-preparing', 'c3-btn--progress');
       void btn.offsetWidth;
+      btn.classList.remove('is-preparing');
     }
     const swap = (state, html) => {
       const changed = btn.dataset.state !== state;
@@ -136,7 +138,7 @@ const C3 = (() => {
       },
       done(s) { btn.removeAttribute('aria-busy'); swap('done', CHECK + text(s)); },
       fail(s) { btn.removeAttribute('aria-busy'); swap('error', text(s)); },
-      reset() { btn.removeAttribute('aria-busy'); btn.style.removeProperty('--progress'); btn.style.minWidth = ''; swap('idle', btn.c3Idle); },
+      reset() { btn.removeAttribute('aria-busy'); btn.style.removeProperty('--progress'); btn.style.minWidth = btn.c3MinWidth; swap('idle', btn.c3Idle); },
     };
     return api;
   }

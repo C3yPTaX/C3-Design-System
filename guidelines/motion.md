@@ -72,7 +72,7 @@ Umgesetzt in [`examples/c3-ui.css`](../examples/c3-ui.css) und [`examples/c3-ui.
 | Navigation | Markierung wie bei Tabs | `normal` und `glide`, `liquid` |
 | Dropdown, Menü | Öffnen siehe oben, Schließen schneller | `slow` `liquid`, `fast` `exit` |
 | Aufklappbarer Bereich | Höhe öffnet weich, Inhalt blendet ein, Chevron dreht 180 Grad | `slow`, `standard` |
-| Dialog | Abdunklung blendet ein. Dialog blendet ein, wächst von 0,97 und rückt 8 px hoch | `slow` `enter`, Schließen `fast` `exit` |
+| Dialog | Abdunklung blendet ein. Dialog blendet in `fast` ein, wächst von 0,97 und rückt 8 px hoch | `slow` `enter`, Schließen `fast` `exit` |
 | Toast | Blendet ein und rückt 8 px hoch. Geht mit 4 px nach unten | `slow` `enter`, `fast` `exit` |
 | Badge bei Statuswechsel | Farben wechseln, kurzer Einblendimpuls | `normal` und `slow` |
 | Neue Tabellenzeile | Blendet ein, Hintergrund in `accent.subtle` klingt aus | 1600 ms gesamt, einmalig |
