@@ -306,9 +306,7 @@ Set-C3Bounds $seg 16 60 ($seg.FitWidth() / $T::Scale) $C3.Size.Control.Sm
 $c = Add-C3Card $partButtons 'Tabs mit Linie' 328 240 316 112 'Top, Left, Right'
 $lineTabs = Add-C3 $c 'C3Tabs' @{ Style = 'Line' }
 foreach ($o in 'Allgemein', 'Geräte', 'Verlauf') { $lineTabs.Add($o) }
-Set-C3Bounds $lineTabs 16 52 ($lineTabs.FitWidth() / $T::Scale) 40
-$rule = Add-C3 $c 'C3Rule' @{}
-Set-C3Bounds $rule 16 91 284 1 'Top, Left, Right'
+Set-C3Bounds $lineTabs 16 52 284 40 'Top, Left, Right'
 
 # Formulare
 $c = Add-C3Card $partForms 'Eingaben' 0 0 316 352

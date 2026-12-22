@@ -1777,7 +1777,12 @@ namespace C3Ui
             if (items.Count == 0) return;
             if (x0 < 0) { var s = Tab(selected); x0 = s.X; x1 = s.Right; }
             var f = Face;
-            if (Style == C3TabStyle.Line) Draw.Fill(g, new RectangleF(x0, f.Bottom - Theme.S(2), x1 - x0, Theme.S(2)), 0, Theme.Accent);
+            if (Style == C3TabStyle.Line)
+            {
+                // Grundlinie über die ganze Breite des Controls, darauf die gleitende Linie
+                Draw.Rule(g, (int)f.X, (int)f.Bottom - Theme.S(1), (int)f.Width);
+                Draw.Fill(g, new RectangleF(x0, f.Bottom - Theme.S(2), x1 - x0, Theme.S(2)), 0, Theme.Accent);
+            }
             else
             {
                 Draw.Fill(g, f, f.Height, Theme.Field);
