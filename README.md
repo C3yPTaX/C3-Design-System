@@ -4,79 +4,53 @@
 
 # C3yPTaX Design System
 
-Die gemeinsame Designgrundlage aller C3yPTaX-Projekte: Farben, Schrift, Abstände, Bewegung, Komponentenregeln und Branding. Technologieunabhängig, damit PowerShell- und WinForms-Anwendungen genauso aussehen wie Weboberflächen.
+Die gemeinsame Designgrundlage aller C3yPTaX-Projekte: Farben, Schrift, Abstände, Bewegung, Komponentenregeln und Branding. Technologieunabhängig, mit einem Profil für Weboberflächen und einem für Windows-Programme.
 
-**Dunkel, modern, technisch, minimalistisch, professionell.** Das Logo darf auffallen, die Oberfläche hält sich zurück.
+**Glas über weichem Licht, fließende Bewegung, Cyan als einziger Akzent.** Das Logo darf auffallen, die Oberfläche hält sich zurück.
 
-## Vorschau
+## Schnellstart
 
-[`examples/preview.html`](examples/preview.html) im Browser öffnen. Keine Installation nötig. Die Vorschau zeigt eine realistische Verwaltungsansicht, alle Komponenten, die Farbpalette und die Animationen zum Ausprobieren.
+```
+git clone https://github.com/C3yPTaX/C3-Design-System
+python C3-Design-System/scripts/install.py MeinTool/c3 --fuer powershell --start
+```
+
+Das legt ein lauffähiges Programm mit allen nötigen Dateien an. Statt `powershell` geht auch `csharp` oder `web`. Mehr dazu, auch zum Umstellen vorhandener Tools: [guidelines/adoption.md](guidelines/adoption.md).
+
+**Mit einer KI** genügt dieser Satz:
+
+> Gestalte die Oberfläche nach dem C3yPTaX Design System (github.com/C3yPTaX/C3-Design-System). Lies dort zuerst AGENTS.md und halte dich daran.
+
+## Ansehen
+
+- **Web:** [`examples/preview.html`](examples/preview.html) im Browser öffnen
+- **Windows:** `powershell -ExecutionPolicy Bypass -File examples\winforms-demo.ps1`
+
+Beide zeigen alle Bausteine mit ihren Zuständen und Bewegungen zum Ausprobieren.
 
 ## Aufbau
 
 ```
-assets/
-  originals/     Gelieferte Grafiken, unverändert, mit Prüfsummen
-  logo/          Hauptlogo mit Schriftzug als PNG
-  mark/          Kompaktlogo ohne Schrift
-  icon/          Programmicon als ICO und PNG
-  profile/       Profilbild
-  wallpaper/     Wallpaper in Full HD, WQHD und 4K, mit und ohne Schriftzug
-  product-icon/  Vorlage für Produkt-Icons
-tokens/
-  tokens.json    Einzige Quelle aller Designwerte (W3C Design Tokens)
-  c3.css         Generiert: CSS-Variablen
-  c3-theme.ps1   Generiert: PowerShell-Hashtable für WinForms
-guidelines/      Branding, Sprache, Bewegung, Umsetzung pro Plattform
-components/      Spezifikationen der Bedienelemente
-examples/        Designvorschau, CSS-Referenzkomponenten, WinForms-Beispiel
-scripts/         Erzeugen von Tokens und Assets, Qualitätsprüfung
+AGENTS.md        Einstieg für KI-Werkzeuge
 DESIGN.md        Designsprache und verbindliche Regeln
-AGENTS.md        Anweisungen für Claude und andere KI-Werkzeuge
+VERSION          Stand, den install.py in die Projekte schreibt
+ui/              Fertige Bausteine zum Übernehmen
+  winforms.md      Referenz Windows    c3-winforms.cs, c3-winforms.ps1
+  web.md           Referenz Web        c3-ui.css, c3-ui.js
+tokens/          Designwerte. tokens.json ist die einzige Quelle, der Rest ist generiert
+components/      Aussehen und Verhalten jedes Bausteins
+guidelines/      Übernahme, Sprache, Bewegung, Bauweise, Branding
+examples/        Vorschau, Windows-Demo und Grundgerüste
+assets/          Logos, Icons, Wallpaper
+scripts/         Übernehmen, Erzeugen, Prüfen
 ```
-
-## Verwendung
-
-### In einem HTML-Projekt
-
-`tokens/c3.css` ins Projekt kopieren und einbinden. Optional `examples/c3-ui.css` als Startpunkt für Komponenten.
-
-```html
-<link rel="stylesheet" href="c3.css">
-<style>
-  .panel { background: var(--c3-color-surface-card); border-radius: var(--c3-radius-lg); }
-</style>
-```
-
-### In PowerShell und WinForms
-
-`tokens/c3-theme.ps1` und das Produkt-Icon ins Projekt kopieren. Ohne eigenes Produkt-Icon `assets/icon/c3yptax.ico`.
-
-```powershell
-. "$PSScriptRoot\c3-theme.ps1"
-$form.BackColor = $C3.Color.Bg.Canvas
-$form.Icon = New-Object System.Drawing.Icon("$PSScriptRoot\Resources\c3yptax.ico")
-```
-
-Ein lauffähiges Beispiel mit animierten Buttons steht in [`examples/winforms-demo.ps1`](examples/winforms-demo.ps1).
-
-### In anderen Technologien
-
-`tokens/tokens.json` mit einem JSON-Parser lesen oder mit Style Dictionary in das passende Format umwandeln. Hinweise in [guidelines/platforms.md](guidelines/platforms.md).
-
-### In Claude-Sessions
-
-Das Repository als Referenz angeben, zum Beispiel:
-
-> Gestalte die Oberfläche nach dem C3yPTaX Design System (github.com/C3yPTaX/C3-Design-System). Lies zuerst AGENTS.md.
-
-Claude und andere Werkzeuge finden in [AGENTS.md](AGENTS.md) die verbindlichen Regeln und die Reihenfolge, in der die Dateien gelesen werden.
 
 ## Werte ändern
 
 1. `tokens/tokens.json` bearbeiten.
 2. `python scripts/build-tokens.py` ausführen.
-3. `python scripts/check.py` ausführen. Prüft Kontraste, Sprachregeln, Originale und ob alles generiert ist.
+3. `python scripts/check.py` ausführen. Prüft Kontraste, Sprachregeln, Originale, Links und ob Tokens, Referenz und Code zusammenpassen.
+4. `VERSION` erhöhen.
 
 Neue Grafiken kommen nach `assets/originals/`, danach `python scripts/build-assets.py` (benötigt Pillow) und die Prüfsumme in `SHA256SUMS` ergänzen.
 
@@ -85,15 +59,6 @@ Die Wallpaper erzeugt `python scripts/build-wallpapers.py` (benötigt Pillow und
 Das Programmicon eines Produkts erzeugt `python scripts/build-product-icon.py <zeichen.svg> <zielordner>` (benötigt Pillow und resvg-py). Regeln für das Zeichen in [guidelines/branding.md](guidelines/branding.md).
 
 Die Prüfung läuft auch automatisch bei jedem Push über GitHub Actions.
-
-## Dokumentation
-
-- [DESIGN.md](DESIGN.md): Haltung, Farbe, Typografie, Raster, Form, Zustände
-- [guidelines/branding.md](guidelines/branding.md): Logos, Icons, Wallpaper
-- [guidelines/writing.md](guidelines/writing.md): Sprache und Texte
-- [guidelines/motion.md](guidelines/motion.md): Bewegung und Animation
-- [guidelines/platforms.md](guidelines/platforms.md): HTML, WinForms, andere Frameworks
-- [components/](components/): Buttons, Formulare, Container, Navigation, Rückmeldung, Daten
 
 ## Marke
 

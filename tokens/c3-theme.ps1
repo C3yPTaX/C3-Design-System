@@ -1,8 +1,9 @@
-﻿# Generiert aus tokens/tokens.json mit scripts/build-tokens.py. Nicht von Hand bearbeiten.
+﻿# Version 2.0.0. Generiert aus tokens/tokens.json mit scripts/build-tokens.py. Nicht von Hand bearbeiten.
+# Profil Desktop: kompakte Maße für Windows-Programme.
 #
 # Verwendung:  . "$PSScriptRoot\c3-theme.ps1"
 #              $form.BackColor = $C3.Color.Bg.Canvas
-#              $font = New-Object System.Drawing.Font($C3.Font.Family.Ui, $C3.Font.SizePt.Md)
+#              $font = New-Object System.Drawing.Font($C3.Font.Family.Ui, $C3.Font.StylePt.Body)
 # Schriftgrößen in Punkt, Maße in Pixel bei 96 dpi, Dauer in Millisekunden.
 
 Add-Type -AssemblyName System.Drawing
@@ -30,6 +31,22 @@ $C3 = @{
             'ControlHover' = [System.Drawing.Color]::FromArgb(255, 41, 48, 58)
             'ControlPressed' = [System.Drawing.Color]::FromArgb(255, 28, 33, 40)
             'Disabled' = [System.Drawing.Color]::FromArgb(255, 23, 27, 32)
+        }
+        'Glass' = @{
+            'Panel' = [System.Drawing.Color]::FromArgb(163, 20, 24, 29)
+            'Float' = [System.Drawing.Color]::FromArgb(235, 28, 33, 39)
+            'Field' = [System.Drawing.Color]::FromArgb(140, 10, 13, 16)
+            'Control' = [System.Drawing.Color]::FromArgb(204, 32, 38, 45)
+            'Active' = [System.Drawing.Color]::FromArgb(41, 25, 212, 220)
+            'Line' = [System.Drawing.Color]::FromArgb(23, 213, 253, 254)
+            'Edge' = [System.Drawing.Color]::FromArgb(31, 213, 253, 254)
+            'EdgeLow' = [System.Drawing.Color]::FromArgb(15, 213, 253, 254)
+            'Sheen' = [System.Drawing.Color]::FromArgb(10, 213, 253, 254)
+        }
+        'Light' = @{
+            'Accent' = [System.Drawing.Color]::FromArgb(36, 25, 212, 220)
+            'Secondary' = [System.Drawing.Color]::FromArgb(18, 31, 199, 182)
+            'Base' = [System.Drawing.Color]::FromArgb(51, 29, 106, 112)
         }
         'Border' = @{
             'Subtle' = [System.Drawing.Color]::FromArgb(255, 35, 42, 49)
@@ -94,6 +111,16 @@ $C3 = @{
             '2xl' = 18
             '3xl' = 21
         }
+        'StylePt' = @{
+            'Display' = 15
+            'Title' = 15
+            'Heading' = 12
+            'Label' = 9.75
+            'Body' = 9.75
+            'Small' = 9
+            'Caption' = 9
+            'Code' = 9.75
+        }
     }
     'Space' = @{
         '0' = 0
@@ -106,13 +133,17 @@ $C3 = @{
         '8' = 32
         '10' = 40
         '12' = 48
+        'Card' = 16
+        'Gap' = 12
+        'Page' = 16
     }
     'Radius' = @{
         'Xs' = 4
-        'Sm' = 6
-        'Md' = 8
-        'Lg' = 10
-        'Xl' = 14
+        'Sm' = 8
+        'Md' = 12
+        'Lg' = 16
+        'Xl' = 20
+        'Control' = 9999
         'Full' = 9999
     }
     'Size' = @{
@@ -126,12 +157,29 @@ $C3 = @{
             'Md' = 20
         }
         'Row' = @{
-            'Compact' = 32
-            'Default' = 40
+            'Compact' = 28
+            'Default' = 32
         }
-        'Sidebar' = 232
-        'Titlebar' = 44
+        'Sidebar' = 200
+        'Titlebar' = 32
         'FocusRing' = 2
+    }
+    'Shadow' = @{
+        'Sm' = @{
+            'Color' = [System.Drawing.Color]::FromArgb(102, 0, 0, 0)
+            'Y' = 1
+            'Blur' = 2
+        }
+        'Md' = @{
+            'Color' = [System.Drawing.Color]::FromArgb(115, 0, 0, 0)
+            'Y' = 8
+            'Blur' = 24
+        }
+        'Lg' = @{
+            'Color' = [System.Drawing.Color]::FromArgb(140, 0, 0, 0)
+            'Y' = 24
+            'Blur' = 64
+        }
     }
     'Motion' = @{
         'DurationMs' = @{
@@ -139,6 +187,9 @@ $C3 = @{
             'Fast' = 120
             'Normal' = 180
             'Slow' = 250
+            'Glide' = 320
+            'Stagger' = 40
+            'Hold' = 1200
             'Loop' = 1400
             'Spin' = 900
         }
@@ -146,6 +197,7 @@ $C3 = @{
             'Standard' = @(0.2, 0, 0, 1)
             'Enter' = @(0.16, 1, 0.3, 1)
             'Exit' = @(0.4, 0, 1, 1)
+            'Liquid' = @(0.32, 0.72, 0, 1)
             'Linear' = @(0, 0, 1, 1)
         }
         'DistancePx' = @{
@@ -156,6 +208,8 @@ $C3 = @{
         'Scale' = @{
             'Press' = 0.98
             'Enter' = 0.97
+            'Menu' = 1
+            'Squash' = 0.8
         }
     }
 }

@@ -1,310 +1,480 @@
 ﻿# C3yPTaX Design System: WinForms-Beispiel
 #
-# Zeigt Tokens, Programmicon, dunkle Titelleiste, eigengezeichnete Buttons mit
-# Farbübergang und Karten. Gedacht als Vorlage, nicht als fertige Bibliothek.
+# Zeigt alle Bausteine aus ui/c3-winforms.cs in einem nativen Windows-Fenster, dazu die Bewegungen
+# aus guidelines/motion.md. Die Seiten entsprechen der Web-Vorschau in preview.html.
 #
 # Start unter Windows mit Windows PowerShell 5.1:
 #   powershell -ExecutionPolicy Bypass -File .\examples\winforms-demo.ps1
 
-Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-. "$PSScriptRoot\..\tokens\c3-theme.ps1"
+. "$PSScriptRoot\..\ui\c3-winforms.ps1"
+$md = $C3.Size.Control.Md
 
-Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing -TypeDefinition @'
-using System;
-using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Runtime.InteropServices;
-using System.Windows.Forms;
+# Fenster --------------------------------------------------------------------------
 
-namespace C3Demo
-{
-    public static class Motion
-    {
-        // Windows-Einstellung "Animationseffekte". Aus bedeutet: keine Übergänge.
-        public static bool Enabled = SystemInformation.UIEffectsEnabled;
+$form = New-C3Window 'C3 Manager' 900 492 "$PSScriptRoot\..\assets\icon\c3yptax.ico"
 
-        // Kubische Bézierkurve wie in CSS (motion.easing.*)
-        public static double Ease(double t, double x1, double y1, double x2, double y2)
-        {
-            double lo = 0, hi = 1, s = t;
-            for (int i = 0; i < 12; i++)
-            {
-                s = (lo + hi) / 2;
-                double x = 3 * (1 - s) * (1 - s) * s * x1 + 3 * (1 - s) * s * s * x2 + s * s * s;
-                if (x < t) lo = s; else hi = s;
-            }
-            return 3 * (1 - s) * (1 - s) * s * y1 + 3 * (1 - s) * s * s * y2 + s * s * s;
-        }
+# Seitenleiste. Logo, Symbole, Überschrift und Status beginnen auf derselben Linie.
+$side = Add-C3Card $form '' 16 16 $C3.Size.Sidebar 460 'Top, Bottom, Left'
+[void](Add-C3Image $side "$PSScriptRoot\..\assets\icon\c3yptax-icon-128.png" 20 12 40)
+[void](Add-C3Text $side 'C3 Manager' $T::Heading 'text' 72 16 116 32)
+[void](Add-C3Text $side 'Anwendung' $T::Caption '' 20 64 160 16)
 
-        public static Color Lerp(Color a, Color b, double t)
-        {
-            return Color.FromArgb(
-                (int)(a.A + (b.A - a.A) * t), (int)(a.R + (b.R - a.R) * t),
-                (int)(a.G + (b.G - a.G) * t), (int)(a.B + (b.B - a.B) * t));
-        }
+$nav = Add-C3 $side 'C3Nav' @{}
+$nav.Add('Übersicht', 'grid'); $nav.Add('Profile', 'layers'); $nav.Add('Bausteine', 'blocks'); $nav.Add('Bewegung', 'motion'); $nav.Add('Einstellungen', 'settings')
+Set-C3Bounds $nav 8 88 184 ($nav.FitHeight / $T::Scale)
 
-        public static GraphicsPath Rounded(Rectangle r, int radius)
-        {
-            int d = radius * 2;
-            var p = new GraphicsPath();
-            p.AddArc(r.X, r.Y, d, d, 180, 90);
-            p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
-            p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
-            p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
-            p.CloseFigure();
-            return p;
-        }
+$status = Add-C3 $side 'C3Status' @{ Text = 'Verbunden'; Info = 'Version 2.0' }
+Set-C3Bounds $status 20 424 160 20 'Bottom, Left'
 
-        [DllImport("dwmapi.dll")]
-        static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
-
-        // Dunkle native Titelleiste, unter Windows 11 zusätzlich in Bg.Subtle
-        public static void DarkTitleBar(Form f, Color caption)
-        {
-            int on = 1;
-            DwmSetWindowAttribute(f.Handle, 20, ref on, 4);
-            int colorRef = caption.R | (caption.G << 8) | (caption.B << 16);
-            DwmSetWindowAttribute(f.Handle, 35, ref colorRef, 4);
-        }
-    }
-
-    public class C3Button : Control
-    {
-        public Color Fill, FillHover, FillPressed, FillDisabled, TextColor, TextDisabled, FocusColor;
-        public int Radius = 6;
-        public int HoverMs = 120;
-        public int PressMs = 80;
-
-        Color current, from, to;
-        DateTime start;
-        int duration;
-        bool hover;
-        readonly Timer timer = new Timer { Interval = 15 };
-
-        public C3Button()
-        {
-            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
-                     ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
-            Cursor = Cursors.Hand;
-            timer.Tick += Step;
-        }
-
-        protected override void OnCreateControl() { base.OnCreateControl(); current = Enabled ? Fill : FillDisabled; }
-
-        void AnimateTo(Color target, int ms)
-        {
-            from = current; to = target; start = DateTime.Now; duration = ms;
-            if (!Motion.Enabled || ms <= 0) { current = target; timer.Stop(); Invalidate(); return; }
-            timer.Start();
-        }
-
-        void Step(object sender, EventArgs e)
-        {
-            double t = Math.Min(1.0, (DateTime.Now - start).TotalMilliseconds / duration);
-            current = Motion.Lerp(from, to, Motion.Ease(t, 0.2, 0, 0, 1));   // motion.easing.standard
-            Invalidate();
-            if (t >= 1.0) timer.Stop();
-        }
-
-        protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); hover = true; if (Enabled) AnimateTo(FillHover, HoverMs); }
-        protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); hover = false; if (Enabled) AnimateTo(Fill, HoverMs); }
-        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); Focus(); if (Enabled) AnimateTo(FillPressed, PressMs); }
-        protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); if (Enabled) AnimateTo(hover ? FillHover : Fill, HoverMs); }
-        protected override void OnEnabledChanged(EventArgs e) { base.OnEnabledChanged(e); AnimateTo(Enabled ? Fill : FillDisabled, 0); }
-        protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); }
-        protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
-
-        protected override void OnKeyUp(KeyEventArgs e)
-        {
-            base.OnKeyUp(e);
-            if (e.KeyCode == Keys.Space || e.KeyCode == Keys.Enter) OnClick(EventArgs.Empty);
-        }
-
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            var g = e.Graphics;
-            g.Clear(Parent != null ? Parent.BackColor : BackColor);
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            var r = new Rectangle(0, 0, Width - 1, Height - 1);
-            using (var path = Motion.Rounded(r, Radius))
-            using (var b = new SolidBrush(current)) g.FillPath(b, path);
-            if (Focused && ShowFocusCues)
-            {
-                using (var path = Motion.Rounded(new Rectangle(1, 1, Width - 3, Height - 3), Radius - 1))
-                using (var pen = new Pen(FocusColor, 2)) g.DrawPath(pen, path);
-            }
-            TextRenderer.DrawText(g, Text, Font, ClientRectangle, Enabled ? TextColor : TextDisabled,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-        }
-
-        protected override void Dispose(bool disposing) { if (disposing) timer.Dispose(); base.Dispose(disposing); }
-    }
-
-    public class C3Card : Panel
-    {
-        public Color Fill, Border;
-        public int Radius = 10;
-
-        public C3Card()
-        {
-            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
-                     ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
-            Padding = new Padding(20);
-        }
-
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            var g = e.Graphics;
-            g.Clear(Parent != null ? Parent.BackColor : BackColor);
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            var r = new Rectangle(0, 0, Width - 1, Height - 1);
-            using (var path = Motion.Rounded(r, Radius))
-            {
-                using (var b = new SolidBrush(Fill)) g.FillPath(b, path);
-                using (var p = new Pen(Border)) g.DrawPath(p, path);
-            }
-        }
-    }
+$pages = foreach ($p in @(
+        @('Übersicht', 'Profile, Geräte und letzte Aktivitäten'), @('Profile', 'Suchen, filtern und bearbeiten'),
+        @('Bausteine', 'Alle Bedienelemente mit ihren Zuständen'), @('Bewegung', 'Die Interaktionen zum Ausprobieren'),
+        @('Einstellungen', 'Änderungen gelten sofort'))) {
+    $page = Add-C3Area $form 240 0 660 492
+    [void](Add-C3Text $page $p[0] $T::Display 'text' 0 16 400 28)
+    [void](Add-C3Text $page $p[1] $T::Body 'secondary' 0 44 400 20)
+    $page
 }
-'@
+$pageHome, $pageProfiles, $pageParts, $pageMotion, $pageOptions = $pages
 
-[System.Windows.Forms.Application]::EnableVisualStyles()
+# Übersicht ------------------------------------------------------------------------
 
-function New-C3Font([string]$style) {
-    $semibold = @{ Title = 'Xl'; Heading = 'Lg'; Label = 'Sm' }
-    $regular  = @{ Body = 'Md'; Small = 'Sm'; Caption = 'Xs' }
-    if ($semibold.ContainsKey($style)) { return New-Object System.Drawing.Font('Segoe UI Semibold', $C3.Font.SizePt[$semibold[$style]]) }
-    return New-Object System.Drawing.Font($C3.Font.Family.Ui, $C3.Font.SizePt[$regular[$style]])
+$stats = Add-C3 $pageHome 'C3Stats' @{}
+$stats.Add('Profile', '14', '3 Entwürfe', '')
+$stats.Add('Verbundene Geräte', '1 von 3', 'Controller A aktiv', '')
+$stats.Add('Letzte Synchronisierung', '09:42', 'Erfolgreich', 'ok')
+Set-C3Bounds $stats 0 80 644 88 'Top, Left, Right'
+
+$list = Add-C3 $pageHome 'C3List' @{ Title = 'Zuletzt geändert' }
+$list.Add('Standardprofil', 'Verbunden', 'ok', 'Heute, 09:42')
+$list.Add('Präzision', 'Getrennt', '', 'Gestern, 18:10')
+$list.Add('Streaming', 'Firmware veraltet', 'warn', '12. Nov.')
+$list.Add('Testlauf', 'Entwurf', '', '8. Nov.')
+$list.Add('Aufnahme', 'Getrennt', '', '5. Nov.')
+$list.Add('Schreibtisch', 'Getrennt', '', '2. Nov.')
+Set-C3Bounds $list 0 180 356 296 'Top, Left, Right'
+
+$card = Add-C3Card $pageHome 'Neues Profil' 368 180 276 192 'Top, Right'
+[void](Add-C3Text $card 'Profilname' $T::Label 'secondary' 16 48 244 18)
+$field = Add-C3 $card 'C3Field' @{ Placeholder = 'Zum Beispiel Turnier' }
+Set-C3Bounds $field 16 70 244 $md
+$field.Box.MaxLength = 18
+$field.Box.AccessibleName = 'Profilname'
+$hint = Add-C3 $card 'C3Hint' @{}
+Set-C3Bounds $hint 16 108 244 20
+$hintText = 'Später jederzeit änderbar.'
+$hint.Show($hintText, '')
+# Beide Buttons gleich breit, zusammen so breit wie das Feld
+$btnCancel = Add-C3Button $card 'Abbrechen' 'Secondary' '' 16 144 118
+$btnSave = Add-C3Button $card 'Profil anlegen' 'Primary' '' 142 144 118
+
+$device = Add-C3Card $pageHome 'Controller A' 368 384 276 92 'Top, Right'
+$deviceStatus = Add-C3 $device 'C3Status' @{ Text = 'Verbunden'; Info = 'Firmware 2.4.1' }
+Set-C3Bounds $deviceStatus 16 54 244 20
+
+function Update-C3Count {
+    $stats.Set(0, "$($script:profiles)")
+    $nav.SetCount(1, "$($script:profiles)")
 }
-
-function New-C3Label([string]$text, [string]$style, $color, [int]$x, [int]$y) {
-    $l = New-Object System.Windows.Forms.Label
-    $l.Text = $text; $l.Font = New-C3Font $style; $l.ForeColor = $color
-    $l.AutoSize = $true; $l.Location = New-Object System.Drawing.Point($x, $y)
-    return $l
+function Add-C3Profile([string]$name, [string]$device = 'Kein Gerät') {
+    $script:profiles++
+    $list.Prepend($name, 'Neu', 'info', 'Gerade eben')
+    $table.Prepend('info', $name, $device, 'Neu', 'Gerade eben')
+    Update-C3Count
 }
-
-function New-C3Button([string]$text, [string]$variant, [int]$x, [int]$y, [int]$w) {
-    $b = New-Object C3Demo.C3Button
-    $b.Text = $text; $b.Font = New-C3Font 'Label'
-    $b.Size = New-Object System.Drawing.Size($w, $C3.Size.Control.Md)
-    $b.Location = New-Object System.Drawing.Point($x, $y)
-    $b.Radius = $C3.Radius.Sm
-    $b.HoverMs = $C3.Motion.DurationMs.Fast
-    $b.PressMs = $C3.Motion.DurationMs.Instant
-    $b.FillDisabled = $C3.Color.Surface.Disabled
-    $b.TextDisabled = $C3.Color.Text.Disabled
-    $b.FocusColor = $C3.Color.Border.Focus
-    if ($variant -eq 'Primary') {
-        $b.Fill = $C3.Color.Accent.Default; $b.FillHover = $C3.Color.Accent.Hover; $b.FillPressed = $C3.Color.Accent.Pressed
-        $b.TextColor = $C3.Color.Text.OnAccent
-    } else {
-        $b.Fill = $C3.Color.Surface.Control; $b.FillHover = $C3.Color.Surface.ControlHover; $b.FillPressed = $C3.Color.Surface.ControlPressed
-        $b.TextColor = $C3.Color.Text.Primary
-    }
-    return $b
-}
-
-# Fenster ----------------------------------------------------------------------
-
-$form = New-Object System.Windows.Forms.Form
-$form.Text = 'C3 Manager'
-$form.ClientSize = New-Object System.Drawing.Size(820, 500)
-$form.StartPosition = 'CenterScreen'
-$form.BackColor = $C3.Color.Bg.Canvas
-$form.ForeColor = $C3.Color.Text.Primary
-$form.Font = New-C3Font 'Body'
-$form.AutoScaleMode = 'Dpi'
-$iconPath = Join-Path $PSScriptRoot '..\assets\icon\c3yptax.ico'
-if (Test-Path $iconPath) { $form.Icon = New-Object System.Drawing.Icon($iconPath) }
-$form.Add_HandleCreated({ [C3Demo.Motion]::DarkTitleBar($form, $C3.Color.Bg.Subtle) })
-
-# Seitenleiste
-$side = New-Object System.Windows.Forms.Panel
-$side.Dock = 'Left'; $side.Width = $C3.Size.Sidebar; $side.BackColor = $C3.Color.Bg.Subtle
-$side.Add_Paint({ param($s, $e)
-    $p = New-Object System.Drawing.Pen($C3.Color.Border.Subtle)
-    $e.Graphics.DrawLine($p, $s.Width - 1, 0, $s.Width - 1, $s.Height); $p.Dispose() })
-$side.Controls.Add((New-C3Label 'Anwendung' 'Caption' $C3.Color.Text.Muted 24 20))
-$navActive = New-Object System.Windows.Forms.Panel
-$navActive.Location = New-Object System.Drawing.Point(12, 44); $navActive.Size = New-Object System.Drawing.Size(208, 36)
-$navActive.BackColor = $C3.Color.Accent.Subtle
-$navBar = New-Object System.Windows.Forms.Panel
-$navBar.Location = New-Object System.Drawing.Point(0, 9); $navBar.Size = New-Object System.Drawing.Size(3, 18); $navBar.BackColor = $C3.Color.Accent.Default
-$navActive.Controls.Add($navBar)
-$navActive.Controls.Add((New-C3Label 'Übersicht' 'Body' $C3.Color.Text.Primary 14 8))
-$side.Controls.Add($navActive)
-$side.Controls.Add((New-C3Label 'Geräte' 'Body' $C3.Color.Text.Secondary 26 92))
-$side.Controls.Add((New-C3Label 'Einstellungen' 'Body' $C3.Color.Text.Secondary 26 128))
-
-# Inhalt
-$content = New-Object System.Windows.Forms.Panel
-$content.Dock = 'Fill'; $content.BackColor = $C3.Color.Bg.Canvas
-$content.Controls.Add((New-C3Label 'Übersicht' 'Title' $C3.Color.Text.Primary 32 28))
-$content.Controls.Add((New-C3Label 'Profile, Geräte und letzte Aktivitäten' 'Body' $C3.Color.Text.Muted 33 62))
-
-$card = New-Object C3Demo.C3Card
-$card.Fill = $C3.Color.Surface.Card; $card.Border = $C3.Color.Border.Subtle; $card.Radius = $C3.Radius.Lg
-$card.Location = New-Object System.Drawing.Point(32, 104); $card.Size = New-Object System.Drawing.Size(520, 240)
-$card.BackColor = $C3.Color.Surface.Card   # Ecken werden in der Farbe des Elternelements gezeichnet
-$card.Controls.Add((New-C3Label 'Neues Profil' 'Heading' $C3.Color.Text.Primary 20 18))
-$card.Controls.Add((New-C3Label 'Profilname' 'Label' $C3.Color.Text.Secondary 20 62))
-
-# Eingabefeld: native TextBox in einem Rahmen-Panel
-$inputFrame = New-Object System.Windows.Forms.Panel
-$inputFrame.Location = New-Object System.Drawing.Point(20, 84); $inputFrame.Size = New-Object System.Drawing.Size(480, $C3.Size.Control.Md)
-$inputFrame.BackColor = $C3.Color.Surface.Input
-$inputFrame.Padding = New-Object System.Windows.Forms.Padding(12, 7, 12, 0)
-$script:inputBorder = $C3.Color.Border.Control
-$inputFrame.Add_Paint({ param($s, $e)
-    $p = New-Object System.Drawing.Pen($script:inputBorder)
-    $e.Graphics.DrawRectangle($p, 0, 0, $s.Width - 1, $s.Height - 1); $p.Dispose() })
-$tb = New-Object System.Windows.Forms.TextBox
-$tb.BorderStyle = 'None'; $tb.Dock = 'Fill'; $tb.BackColor = $C3.Color.Surface.Input; $tb.ForeColor = $C3.Color.Text.Primary
-$tb.Font = New-C3Font 'Body'
-$tb.Add_GotFocus({ $script:inputBorder = $C3.Color.Accent.Default; $inputFrame.Invalidate() })
-$tb.Add_LostFocus({ $script:inputBorder = $C3.Color.Border.Control; $inputFrame.Invalidate() })
-$inputFrame.Controls.Add($tb)
-$card.Controls.Add($inputFrame)
-
-$hint = New-C3Label 'Das Profil kann später jederzeit geändert werden.' 'Caption' $C3.Color.Text.Muted 20 124
-$card.Controls.Add($hint)
-
-$btnCancel = New-C3Button 'Abbrechen' 'Secondary' 288 184 100
-$btnSave = New-C3Button 'Profil anlegen' 'Primary' 396 184 104
-$card.Controls.AddRange(@($btnCancel, $btnSave))
 
 $btnSave.Add_Click({
-    if ([string]::IsNullOrWhiteSpace($tb.Text)) {
-        $script:inputBorder = $C3.Color.Status.Danger; $inputFrame.Invalidate()
-        $hint.Text = 'Bitte einen Namen eingeben.'; $hint.ForeColor = $C3.Color.Status.Danger
+    $name = $field.Box.Text.Trim()
+    if (-not $name) {
+        $field.Error = $true
+        $hint.Show('Bitte einen Namen eingeben.', 'error')
+        [void]$field.Box.Focus()
         return
     }
-    $script:inputBorder = $C3.Color.Border.Control; $inputFrame.Invalidate()
-    $hint.Text = "$($tb.Text.Trim()) wurde angelegt."; $hint.ForeColor = $C3.Color.Status.Success
-    $tb.Clear()
+    Add-C3Profile $name
+    $field.Box.Clear()
+    $hint.Show('Das Profil wurde angelegt.', 'ok')
 })
-$btnCancel.Add_Click({ $tb.Clear(); $hint.Text = 'Das Profil kann später jederzeit geändert werden.'; $hint.ForeColor = $C3.Color.Text.Muted })
+$btnCancel.Add_Click({ $field.Error = $false; $field.Box.Clear(); $hint.Show($hintText, '') })
+# Sobald wieder ein Name im Feld steht, verschwindet die Meldung
+$field.Box.Add_TextChanged({ if ($field.Box.Text.Trim()) { $field.Error = $false; $hint.Show($hintText, '') } })
+$field.Box.Add_KeyDown({ param($s, $e)
+    if ($e.KeyCode -eq 'Return') { $e.SuppressKeyPress = $true; $btnSave.PerformClick() }
+    if ($e.KeyCode -eq 'Escape') { $e.SuppressKeyPress = $true; $btnCancel.PerformClick() }
+})
 
-$content.Controls.Add($card)
-$form.Controls.Add($content)
-$form.Controls.Add($side)
+# Profile --------------------------------------------------------------------------
 
-# Fenster weich einblenden (motion.duration.slow, motion.easing.enter)
-if ([C3Demo.Motion]::Enabled) {
-    $form.Opacity = 0
-    $fade = New-Object System.Windows.Forms.Timer
-    $fade.Interval = 15
-    $script:fadeStart = $null
-    $fade.Add_Tick({
-        if (-not $script:fadeStart) { $script:fadeStart = Get-Date }
-        $t = [Math]::Min(1.0, ((Get-Date) - $script:fadeStart).TotalMilliseconds / $C3.Motion.DurationMs.Slow)
-        $e = $C3.Motion.Easing.Enter
-        $form.Opacity = [C3Demo.Motion]::Ease($t, $e[0], $e[1], $e[2], $e[3])
-        if ($t -ge 1.0) { $fade.Stop(); $fade.Dispose() }
-    })
-    $form.Add_Shown({ $fade.Start() })
+$search = Add-C3 $pageProfiles 'C3Field' @{ Placeholder = 'Profile durchsuchen'; Icon = 'search'; Pill = $true }
+Set-C3Bounds $search 0 80 200 $md
+$search.Box.AccessibleName = 'Profile durchsuchen'
+$filter = Add-C3 $pageProfiles 'C3Select' @{ AccessibleName = 'Status' }
+foreach ($o in 'Alle Status', 'Verbunden', 'Getrennt', 'Entwurf', 'Firmware veraltet') { $filter.Add($o) }
+Set-C3Bounds $filter 208 80 156 $md
+$btnExport = Add-C3Button $pageProfiles 'Exportieren' 'Secondary' 'download' 0 80
+$btnNew = Add-C3Button $pageProfiles 'Neues Profil' 'Primary' 'plus' 0 80
+$btnNew.Left = (S 652) - $btnNew.Width + (S 4); $btnNew.Anchor = 'Top, Right'
+$btnExport.Left = $btnNew.Left - $btnExport.Width; $btnExport.Anchor = 'Top, Right'
+
+$table = Add-C3 $pageProfiles 'C3Table' @{}
+$table.AddColumn('Name', 30, $false, $false); $table.AddColumn('Gerät', 21, $false, $false)
+$table.AddColumn('Status', 27, $true, $false); $table.AddColumn('Geändert', 22, $false, $true)
+$rows = @(
+    @('ok', 'Standardprofil', 'Verbunden', 'Controller A', 'Heute, 09:42'), @('', 'Präzision', 'Getrennt', 'Controller B', 'Gestern, 18:10'),
+    @('warn', 'Streaming', 'Firmware veraltet', 'Controller C', '12. Nov.'), @('', 'Testlauf', 'Entwurf', 'Kein Gerät', '8. Nov.'),
+    @('', 'Aufnahme', 'Getrennt', 'Controller B', '5. Nov.'), @('', 'Schreibtisch', 'Getrennt', 'Controller A', '2. Nov.'),
+    @('', 'Rennspiel', 'Getrennt', 'Controller A', '30. Okt.'), @('', 'Nachtmodus', 'Entwurf', 'Kein Gerät', '27. Okt.'),
+    @('', 'Zweitgerät', 'Getrennt', 'Controller B', '21. Okt.'), @('warn', 'Werkstatt', 'Firmware veraltet', 'Controller C', '18. Okt.'),
+    @('', 'Unterwegs', 'Getrennt', 'Controller A', '11. Okt.'), @('', 'Vorführung', 'Getrennt', 'Controller B', '4. Okt.'),
+    @('', 'Vorlage', 'Entwurf', 'Kein Gerät', '1. Okt.'), @('', 'Sicherung', 'Getrennt', 'Controller A', '24. Sept.'))
+foreach ($r in $rows) { $table.AddRow($r[0], [string[]]@($r[1], $r[3], $r[2], $r[4])) }
+Set-C3Bounds $table 0 124 644 324 'Top, Bottom, Left, Right'
+$count = Add-C3Text $pageProfiles "$($table.Count) Profile" $T::Caption '' 0 456 300 20
+$count.Anchor = 'Bottom, Left'
+$table.Add_ViewChanged({ $count.Text = $(if ($table.Count -eq 1) { '1 Profil' } else { "$($table.Count) Profile" }) })
+$script:profiles = $rows.Count
+Update-C3Count
+
+$applyFilter = { $table.Filter($search.Box.Text.Trim(), $(if ($filter.SelectedIndex -gt 0) { $filter.Selected } else { '' })) }
+$search.Box.Add_TextChanged($applyFilter)
+$filter.Add_SelectedChanged($applyFilter)
+
+function Remove-C3Profile {
+    $name = $table.SelectedName
+    if (-not $name) { return }
+    if (-not [C3Ui.C3Dialog]::Ask($form, 'Profil löschen?', "Das Profil $name wird dauerhaft entfernt. Das lässt sich nicht rückgängig machen.", 'Löschen', $true)) { return }
+    $table.RemoveSelected()
+    $list.Remove($name)
+    $script:profiles--
+    Update-C3Count
+    [C3Ui.C3Toast]::Show($form, 'ok', 'Gelöscht', "Das Profil $name wurde entfernt.")
 }
+$rowMenu = New-Object C3Ui.C3Menu
+$rowMenu.Add('Duplizieren', 'copy', '', [Action] { Add-C3Profile "$($table.SelectedName) 2" })
+$rowMenu.Add('Exportieren', 'download', '', [Action] { $btnExport.PerformClick() })
+$rowMenu.AddRule()
+$rowMenu.AddDanger('Löschen', 'trash', [Action] { Remove-C3Profile })
+$table.Add_MenuRequested([Action[System.Drawing.Point]] { param($at) $rowMenu.ShowAt($table, $at) })
+$table.Add_KeyDown({ param($s, $e) if ($e.KeyCode -eq 'Delete') { Remove-C3Profile } })
+
+$btnExport.Add_Click({
+    $btnExport.Busy = $true
+    [void][C3Ui.Motion]::Later(1600, [Action] {
+        $btnExport.Busy = $false
+        [C3Ui.C3Toast]::Show($form, 'ok', 'Export fertig', "$($table.Count) Profile wurden gespeichert.")
+    })
+})
+
+function Show-C3NewProfile {
+    $d = New-Object C3Ui.C3Dialog $form, 'Neues Profil', 'Das Profil kann später jederzeit geändert werden.', 460, 172
+    $y = $d.ContentTop
+    [void](Add-C3Text $d.Body 'Name' $T::Label 'secondary' 16 ($y + 8) 428 18)
+    $name = Add-C3 $d.Body 'C3Field' @{ Placeholder = 'Zum Beispiel Turnier' }
+    Set-C3Bounds $name 16 ($y + 30) 428 $md
+    $name.Box.MaxLength = 18; $name.Box.AccessibleName = 'Name'
+    [void](Add-C3Text $d.Body 'Gerät' $T::Label 'secondary' 16 ($y + 74) 428 18)
+    $pick = Add-C3 $d.Body 'C3Select' @{ AccessibleName = 'Gerät' }
+    foreach ($o in 'Controller A', 'Controller B', 'Controller C') { $pick.Add($o) }
+    Set-C3Bounds $pick 16 ($y + 96) 428 $md
+    $standard = Add-C3 $d.Body 'C3Check' @{ Text = 'Als Standard verwenden'; Checked = $true }
+    Set-C3Bounds $standard 16 ($y + 140) ($standard.FitWidth() / $T::Scale) 24
+    $ok = New-Object C3Ui.C3Button; $ok.Text = 'Profil anlegen'; $ok.Kind = 'Primary'
+    $no = New-Object C3Ui.C3Button; $no.Text = 'Abbrechen'
+    $ok.Add_Click({
+        $script:newName = $name.Box.Text.Trim(); $script:newDevice = $pick.Selected
+        if ($script:newName) { $d.CloseDialog($true) } else { $name.Error = $true; [void]$name.Box.Focus() }
+    })
+    $no.Add_Click({ $d.CloseDialog($false) })
+    $name.Box.Add_TextChanged({ $name.Error = $false; $d.KeepOpen = [bool]$name.Box.Text.Trim() })
+    $name.Box.Add_KeyDown({ param($s, $e) if ($e.KeyCode -eq 'Return') { $e.SuppressKeyPress = $true; $ok.PerformClick() } })
+    $d.AddAction($ok); $d.AddAction($no)
+    if ($d.Wait()) {
+        Add-C3Profile $script:newName $script:newDevice
+        [C3Ui.C3Toast]::Show($form, 'ok', 'Profil angelegt', "$($script:newName) wurde hinzugefügt.")
+    }
+}
+$btnNew.Add_Click({ Show-C3NewProfile })
+
+# Bausteine ------------------------------------------------------------------------
+
+$tabs = Add-C3 $pageParts 'C3Tabs' @{}
+foreach ($o in 'Buttons', 'Formulare', 'Rückmeldung', 'Dialoge') { $tabs.Add($o) }
+Set-C3Bounds $tabs 0 80 ($tabs.FitWidth() / $T::Scale) $md
+$parts = 1..4 | ForEach-Object { Add-C3Area $pageParts 0 124 660 368 }
+$partButtons, $partForms, $partStates, $partDialogs = $parts
+
+# Buttons
+$c = Add-C3Card $partButtons 'Arten' 0 0 644 104 'Top, Left, Right'
+$b = Add-C3Button $c 'Speichern' 'Primary' '' 16 56
+$b = Add-C3Button $c 'Bearbeiten' 'Secondary' '' ((Get-C3Right $b) + 8) 56
+$b = Add-C3Button $c 'Zurück' 'Ghost' '' ((Get-C3Right $b) + 8) 56
+$b = Add-C3Button $c 'Löschen' 'Danger' 'trash' ((Get-C3Right $b) + 8) 56
+$b = Add-C3Button $c 'Gesperrt' 'Secondary' '' ((Get-C3Right $b) + 8) 56
+$b.Enabled = $false
+$link = Add-C3 $c 'C3Link' @{ Text = 'Anleitung öffnen' }
+Set-C3Bounds $link ((Get-C3Right $b) + 16) 60 ($link.FitWidth() / $T::Scale) 24
+
+$c = Add-C3Card $partButtons 'Größen' 0 116 316 112
+$b = Add-C3Button $c 'Klein' 'Secondary' '' 16 62 0 $C3.Size.Control.Sm
+$b = Add-C3Button $c 'Normal' 'Secondary' '' ((Get-C3Right $b) + 8) 60
+$b = Add-C3Button $c 'Groß' 'Secondary' '' ((Get-C3Right $b) + 8) 56 0 $C3.Size.Control.Lg
+
+$c = Add-C3Card $partButtons 'Mit Symbol' 328 116 316 112 'Top, Left, Right'
+$x = 16
+foreach ($o in @(@('refresh', 'Neu laden'), @('copy', 'Kopieren'), @('edit', 'Bearbeiten'))) {
+    $b = Add-C3Button $c '' 'Ghost' $o[0] $x 60 $md
+    [C3Ui.C3Tip]::Set($b, $o[1])
+    $x += $md + 4
+}
+$btnBusy = Add-C3Button $c 'Neu laden' 'Secondary' 'refresh' ($x + 8) 60
+$btnBusy.Add_Click({ $btnBusy.Busy = $true; [void][C3Ui.Motion]::Later(2000, [Action] { $btnBusy.Busy = $false }) })
+
+$c = Add-C3Card $partButtons 'Umschalten' 0 240 316 112
+$seg = Add-C3 $c 'C3Tabs' @{ Style = 'Segment' }
+foreach ($o in 'Tag', 'Woche', 'Monat') { $seg.Add($o) }
+Set-C3Bounds $seg 16 60 ($seg.FitWidth() / $T::Scale) $C3.Size.Control.Sm
+
+$c = Add-C3Card $partButtons 'Tabs mit Linie' 328 240 316 112 'Top, Left, Right'
+$lineTabs = Add-C3 $c 'C3Tabs' @{ Style = 'Line' }
+foreach ($o in 'Allgemein', 'Geräte', 'Verlauf') { $lineTabs.Add($o) }
+Set-C3Bounds $lineTabs 16 52 284 40 'Top, Left, Right'
+
+# Formulare
+$c = Add-C3Card $partForms 'Eingaben' 0 0 316 352
+[void](Add-C3Text $c 'Name' $T::Label 'secondary' 16 48 284 18)
+$f1 = Add-C3 $c 'C3Field' @{ Placeholder = 'Zum Beispiel Turnier' }
+Set-C3Bounds $f1 16 70 284 $md
+[void](Add-C3Text $c 'Adresse' $T::Label 'secondary' 16 114 284 18)
+$f2 = Add-C3 $c 'C3Field' @{ Error = $true }
+$f2.Box.Text = '192.168.0'
+Set-C3Bounds $f2 16 136 284 $md
+$h2 = Add-C3 $c 'C3Hint' @{}
+$h2.Show('Es fehlt der letzte Block.', 'error')
+Set-C3Bounds $h2 16 172 284 20
+# Geprüft wird beim Verlassen, behoben verschwindet die Meldung sofort
+$isAddress = { $f2.Box.Text -match '^\d{1,3}(\.\d{1,3}){3}$' }
+$f2.Box.Add_TextChanged({ if (& $isAddress) { $f2.Error = $false; $h2.Show('Die Adresse ist gültig.', 'ok') } })
+$f2.Box.Add_LostFocus({ if (-not (& $isAddress)) { $f2.Error = $true; $h2.Show('Es fehlt der letzte Block.', 'error') } })
+[void](Add-C3Text $c 'Notiz' $T::Label 'secondary' 16 204 284 18)
+$f3 = Add-C3 $c 'C3Field' @{ Multiline = $true }
+$f3.Box.Text = "Für Turniere am Wochenende.`r`nEmpfindlichkeit vorher prüfen."
+Set-C3Bounds $f3 16 226 284 66
+$f4 = Add-C3 $c 'C3Field' @{ Enabled = $false }
+$f4.Box.Text = 'Gesperrt'
+Set-C3Bounds $f4 16 304 138 $md
+$f5 = Add-C3 $c 'C3Field' @{ ReadOnly = $true }
+$f5.Box.Text = 'Nur lesen'
+Set-C3Bounds $f5 162 304 138 $md
+
+$c = Add-C3Card $partForms 'Auswahl' 328 0 316 352 'Top, Left, Right'
+[void](Add-C3Text $c 'Gerät' $T::Label 'secondary' 16 48 138 18)
+$s1 = Add-C3 $c 'C3Select' @{ AccessibleName = 'Gerät' }
+foreach ($o in 'Controller A', 'Controller B', 'Controller C') { $s1.Add($o) }
+Set-C3Bounds $s1 16 70 138 $md
+[void](Add-C3Text $c 'Verzögerung in ms' $T::Label 'secondary' 162 48 138 18)
+$n1 = Add-C3 $c 'C3Number' ([ordered]@{ Maximum = 500; Step = 5; Value = 120 })
+$n1.Box.AccessibleName = 'Verzögerung in Millisekunden'
+Set-C3Bounds $n1 162 70 138 $md
+[void](Add-C3Text $c 'Empfindlichkeit' $T::Label 'secondary' 16 114 200 18)
+$sv = Add-C3Text $c '60 %' $T::Label 'text' 220 114 80 18
+$sv.End = $true
+$sl = Add-C3 $c 'C3Slider' @{ Value = 60; AccessibleName = 'Empfindlichkeit' }
+Set-C3Bounds $sl 16 136 284 24
+$sl.Add_ValueChanged({ $sv.Text = "$($sl.Value) %" })
+$y = 176
+foreach ($o in @(@('Beim Start laden', $true), @('Ton abspielen', $false))) {
+    $k = Add-C3 $c 'C3Check' @{ Text = $o[0]; Checked = $o[1] }
+    Set-C3Bounds $k 16 $y ($k.FitWidth() / $T::Scale) 24
+    $y += 28
+}
+$k = Add-C3 $c 'C3Check' @{ Text = 'Gesperrt'; Checked = $true; Enabled = $false }
+Set-C3Bounds $k 180 176 ($k.FitWidth() / $T::Scale) 24
+$rule = Add-C3 $c 'C3Rule' @{}
+Set-C3Bounds $rule 16 244 284 1 'Top, Left, Right'
+$y = 256
+foreach ($o in 'Schnell', 'Ausgewogen', 'Sparsam') {
+    $k = Add-C3 $c 'C3Radio' @{ Text = $o }
+    Set-C3Bounds $k 16 $y ($k.FitWidth() / $T::Scale) 24
+    if ($o -eq 'Ausgewogen') { $k.Checked = $true }
+    $y += 28
+}
+
+# Rückmeldung
+$c = Add-C3Card $partStates 'Fortschritt' 0 0 316 208
+[void](Add-C3Text $c 'Firmware wird übertragen' $T::Body 'secondary' 16 52 220 18)
+$pv = Add-C3Text $c '40 %' $T::Label 'text' 240 52 60 18
+$pv.End = $true
+$pb = Add-C3 $c 'C3Progress' @{ Value = 0.4 }
+Set-C3Bounds $pb 16 78 284 4
+[void](Add-C3Text $c 'Geräte werden gesucht' $T::Body 'secondary' 16 98 284 18)
+$pe = Add-C3 $c 'C3Progress' @{ Endless = $true }
+Set-C3Bounds $pe 16 124 284 4
+$sp = Add-C3 $c 'C3Spinner' @{ Text = 'Wird geprüft' }
+Set-C3Bounds $sp 16 160 110 24
+$btnStep = Add-C3Button $c 'Weiter' 'Secondary' '' 0 156
+$btnStep.Left = (S 300) - $btnStep.Width + (S 4)
+$btnStep.Add_Click({
+    $pb.Value = $(if ($pb.Value -ge 1) { 0 } else { $pb.Value + 0.2 })
+    $pv.Text = "$([Math]::Round($pb.Value * 100)) %"
+})
+
+$c = Add-C3Card $partStates 'Status' 0 220 316 132
+$x = 16; $y = 56
+foreach ($o in @(@('ok', 'Verbunden'), @('warn', 'Firmware veraltet'), @('error', 'Fehler beim Lesen'), @('', 'Getrennt'))) {
+    $k = Add-C3 $c 'C3Status' @{ Text = $o[1]; Ink = 'secondary' }
+    $k.Tone = $o[0]
+    Set-C3Bounds $k $x $y 140 24
+    if ($x -eq 16) { $x = 160 } else { $x = 16; $y += 32 }
+}
+
+$c = Add-C3Card $partStates 'Hinweise' 328 0 316 208 'Top, Left, Right'
+$y = 48
+foreach ($o in @(@('info', 'Neue Firmware', 'Version 2.5 steht bereit.'), @('warn', 'Akku fast leer', 'Noch etwa zehn Minuten.'))) {
+    $k = Add-C3 $c 'C3Alert' @{ Tone = $o[0]; Title = $o[1]; Text = $o[2] }
+    Set-C3Bounds $k 16 $y 284 64 'Top, Left, Right'
+    $y += 72
+}
+$c = Add-C3Card $partStates 'Toasts' 328 220 316 132 'Top, Left, Right'
+$b = Add-C3Button $c 'Erfolg' 'Secondary' 'ok' 16 60
+$b.Tone = 'ok'
+$b.Add_Click({ [C3Ui.C3Toast]::Show($form, 'ok', 'Gespeichert', 'Das Profil ist aktuell.') })
+$b = Add-C3Button $c 'Fehler' 'Secondary' 'error' ((Get-C3Right $b) + 8) 60
+$b.Tone = 'error'
+$b.Add_Click({ [C3Ui.C3Toast]::Show($form, 'error', 'Verbindung verloren', 'Prüfe das Kabel und verbinde das Gerät neu.') })
+
+# Dialoge
+$c = Add-C3Card $partDialogs 'Dialoge' 0 0 316 132
+$answer = Add-C3Text $c 'Noch keine Antwort' $T::Caption '' 16 100 284 20
+$b = Add-C3Button $c 'Rückfrage' 'Secondary' '' 16 56
+$b.Add_Click({
+    $yes = [C3Ui.C3Dialog]::Ask($form, 'Profil löschen?', 'Das Profil wird dauerhaft entfernt. Verbundene Geräte wechseln zum Standardprofil.', 'Löschen', $true)
+    $answer.Text = $(if ($yes) { 'Antwort: Löschen' } else { 'Antwort: Abbrechen' })
+})
+$b = Add-C3Button $c 'Hinweis' 'Secondary' '' ((Get-C3Right $b) + 8) 56
+$b.Add_Click({ [C3Ui.C3Dialog]::Tell($form, 'Neustart nötig', 'Die neue Firmware wird beim nächsten Start aktiv.'); $answer.Text = 'Hinweis gelesen' })
+$b = Add-C3Button $c 'Formular' 'Secondary' '' ((Get-C3Right $b) + 8) 56
+$b.Add_Click({ Show-C3NewProfile })
+
+$c = Add-C3Card $partDialogs 'Aufklappen' 0 144 316 208
+$acc = Add-C3 $c 'C3Accordion' @{}
+$acc.Add('Erweiterte Optionen', 'Hier stehen Einstellungen, die man selten braucht.')
+$acc.Add('Protokoll', 'Die letzten Ereignisse werden sieben Tage aufbewahrt.')
+$acc.Add('Diagnose', 'Prüft Kabel, Treiber und Firmware.')
+Set-C3Bounds $acc 16 44 284 152
+
+$c = Add-C3Card $partDialogs '' 328 0 316 352 'Top, Left, Right'
+$empty = Add-C3 $c 'C3Empty' @{ Icon = 'layers'; Title = 'Noch keine Profile'; Text = 'Lege ein Profil an, um schnell zu wechseln.' }
+Set-C3Bounds $empty 0 60 316 160 'Top, Left, Right'
+$b = Add-C3Button $c 'Profil anlegen' 'Primary' 'plus' 0 228
+$b.Left = [int](((S 316) - $b.Width) / 2); $b.Anchor = 'Top'
+$b.Add_Click({ Show-C3NewProfile })
+
+Connect-C3Pages $tabs $parts
+
+# Bewegung -------------------------------------------------------------------------
+
+[void](Add-C3Text $pageMotion 'Reduzierte Bewegung' $T::Body 'secondary' 460 28 140 24)
+$calm = Add-C3 $pageMotion 'C3Switch' @{ AccessibleName = 'Reduzierte Bewegung'; Checked = -not [C3Ui.Motion]::Enabled }
+Set-C3Bounds $calm 608 30 36 20
+
+$c = Add-C3Card $pageMotion 'Schalter' 0 80 206 192
+$y = 56
+foreach ($o in @(@('Vibration', $true), @('Automatik', $false), @('Ton', $true))) {
+    [void](Add-C3Text $c $o[0] $T::Body 'text' 16 $y 120 20)
+    $k = Add-C3 $c 'C3Switch' @{ AccessibleName = $o[0]; Checked = $o[1] }
+    Set-C3Bounds $k 154 $y 36 20
+    $y += 40
+}
+
+$c = Add-C3Card $pageMotion 'Halten' 218 80 208 192
+$holdText = Add-C3Text $c 'Ein kurzer Klick fragt stattdessen nach.' $T::Caption '' 16 48 176 36 -wrap
+$hold = Add-C3 $c 'C3HoldButton' @{ Text = 'Zum Löschen halten' }
+Set-C3Bounds $hold 16 144 176 $md
+$hold.Add_Held({ [C3Ui.C3Toast]::Show($form, 'ok', 'Gelöscht', 'Das Profil Testlauf wurde entfernt.') })
+$hold.Add_Click({
+    if ([C3Ui.C3Dialog]::Ask($form, 'Profil löschen?', 'Das Profil Testlauf wird dauerhaft entfernt. Das lässt sich nicht rückgängig machen.', 'Löschen', $true)) {
+        [C3Ui.C3Toast]::Show($form, 'ok', 'Gelöscht', 'Das Profil Testlauf wurde entfernt.')
+    }
+})
+
+$c = Add-C3Card $pageMotion 'Button wird Fortschritt' 438 80 206 192
+[void](Add-C3Text $c 'Jeder zweite Versuch schlägt zur Probe fehl.' $T::Caption '' 16 48 174 36 -wrap)
+$run = Add-C3 $c 'C3ProgressButton' @{ Text = 'Installieren'; DoneText = 'Installiert'; Primary = $true }
+Set-C3Bounds $run 16 144 174 $md
+$script:tries = 0
+$runTimer = New-Object System.Windows.Forms.Timer
+$runTimer.Interval = 260
+$runTimer.Add_Tick({
+    if ($script:tries % 2 -eq 0 -and $run.Progress -ge 0.55) { $runTimer.Stop(); $run.Fail(); return }
+    if ($run.Progress -ge 0.99) { $runTimer.Stop(); $run.Finish(); return }
+    $run.Progress = $run.Progress + 0.13
+})
+$run.Add_Click({ if ($run.State -eq 'done') { return }; $script:tries++; $run.Start(); $runTimer.Start() })
+
+$skeleton = Add-C3 $pageMotion 'C3List' @{ Title = 'Skeleton' }
+$skeleton.Add('Controller A', 'Verbunden', 'ok', '2.4.1')
+$skeleton.Add('Controller B', 'Getrennt', '', '2.4.1')
+$skeleton.Add('Controller C', 'Veraltet', 'warn', '2.2.0')
+Set-C3Bounds $skeleton 0 284 316 192
+$btnLoad = Add-C3Button $skeleton 'Neu laden' 'Ghost' 'refresh' 0 10 0 $C3.Size.Control.Sm
+$btnLoad.Left = (S 304) - $btnLoad.Width + (S 4)
+$btnLoad.Add_Click({
+    $btnLoad.Enabled = $false; $skeleton.Loading = $true
+    [void][C3Ui.Motion]::Later(2200, [Action] { $skeleton.Loading = $false; $btnLoad.Enabled = $true })
+})
+
+$c = Add-C3Card $pageMotion 'Tabs und Menü' 328 284 316 192
+$mt = Add-C3 $c 'C3Tabs' @{}
+foreach ($o in 'Tasten', 'Sticks', 'Licht') { $mt.Add($o) }
+Set-C3Bounds $mt 16 52 ($mt.FitWidth() / $T::Scale) $md
+$mtText = foreach ($o in 'Belegung der Tasten ändern.', 'Totzone und Kurve einstellen.', 'Farbe und Helligkeit wählen.') {
+    $a = Add-C3 $c 'C3Page' @{ Visible = $false }
+    Set-C3Bounds $a 16 96 284 20
+    [void](Add-C3Text $a $o $T::Body 'secondary' 0 0 284 20)
+    $a
+}
+Connect-C3Pages $mt $mtText 0
+$btnMenu = Add-C3Button $c 'Aktionen' 'Secondary' '' 16 144
+$btnMenu.Dropdown = $true
+$btnMenu.Width = $btnMenu.FitWidth($btnMenu.Height) + (S 8)
+$menu = New-Object C3Ui.C3Menu
+$menuText = Add-C3Text $c '' $T::Caption '' 140 144 160 $md
+$menu.Add('Bearbeiten', 'edit', 'Strg+E', [Action] { $menuText.Text = 'Bearbeiten gewählt' })
+$menu.Add('Duplizieren', 'copy', 'Strg+D', [Action] { $menuText.Text = 'Duplizieren gewählt' })
+$menu.Add('Exportieren', 'download', '', [Action] { $menuText.Text = 'Exportieren gewählt' })
+$menu.AddRule()
+$menu.AddDanger('Löschen', 'trash', [Action] { $menuText.Text = 'Löschen gewählt' })
+$btnMenu.Add_Click({ $menu.Toggle($btnMenu) })
+
+$calm.Add_CheckedChanged({ [C3Ui.Motion]::Enabled = -not $calm.Checked })
+
+# Einstellungen --------------------------------------------------------------------
+
+$c = Add-C3Card $pageOptions '' 0 80 644 192 'Top, Left, Right'
+$y = 0
+foreach ($o in @(@('Beim Start laden', 'Aktiv nach jedem Neustart', $true), @('Automatisch sichern', 'Nach jeder Änderung', $false), @('Mitteilungen', 'Bei Fehlern und Updates', $true))) {
+    if ($y) { $rule = Add-C3 $c 'C3Rule' @{}; Set-C3Bounds $rule 16 $y 612 1 'Top, Left, Right' }
+    [void](Add-C3Text $c $o[0] $T::Label 'text' 16 ($y + 14) 480 18)
+    [void](Add-C3Text $c $o[1] $T::Caption '' 16 ($y + 33) 480 16)
+    $sw = Add-C3 $c 'C3Switch' @{ AccessibleName = $o[0]; Checked = $o[2] }
+    Set-C3Bounds $sw 592 ($y + 22) 36 20 'Top, Right'
+    $y += 64
+}
+$c = Add-C3Card $pageOptions '' 0 284 644 64 'Top, Left, Right'
+[void](Add-C3Text $c 'Zurücksetzen' $T::Label 'text' 16 14 400 18)
+[void](Add-C3Text $c 'Stellt alle Einstellungen wieder auf Standard' $T::Caption '' 16 33 400 16)
+$reset = Add-C3Button $c 'Zurücksetzen' 'Secondary' '' 0 16
+$reset.Left = (S 628) - $reset.Width + (S 4); $reset.Anchor = 'Top, Right'
+$reset.Add_Click({
+    if ([C3Ui.C3Dialog]::Ask($form, 'Einstellungen zurücksetzen?', 'Deine Profile bleiben erhalten.', 'Zurücksetzen', $false)) {
+        [C3Ui.C3Toast]::Show($form, 'ok', 'Zurückgesetzt', 'Alle Einstellungen stehen auf Standard.')
+    }
+})
+
+# Start ----------------------------------------------------------------------------
+
+Connect-C3Pages $nav $pages
+$form.ActiveControl = $field.Box
 
 [void]$form.ShowDialog()
 $form.Dispose()

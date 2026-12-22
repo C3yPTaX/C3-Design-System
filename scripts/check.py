@@ -10,6 +10,10 @@ Prüft:
     5. Keine privaten Daten (E-Mail-Adressen, Telefonnummern)
     6. ICO-Datei enthält alle Größen
     7. Wallpaper vollständig und in der richtigen Größe
+    8. Links und genannte Dateien vorhanden
+    9. Referenzen in ui/ passen zum Code, Symbole heißen im Web und unter Windows gleich
+   10. Tokennamen in der Dokumentation existieren
+   11. install.py liefert vollständige Dateien, PowerShell-Dateien haben eine BOM
 
 Benötigt Pillow für Punkt 6 und 7. Ohne Pillow werden diese Punkte übersprungen.
 """
@@ -19,6 +23,7 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -47,6 +52,8 @@ if r.returncode != 0:
 
 # 3. Kontraste -----------------------------------------------------------------
 tokens = json.loads((ROOT / "tokens" / "tokens.json").read_text(encoding="utf-8"))
+if "color" in tokens["desktop"]:
+    fail("Profil desktop darf keine Farben überschreiben, die Kontraste gelten für beide Profile")
 
 
 def tok(path):
@@ -98,6 +105,44 @@ for fg, bg, need in pairs:
     if got < need:
         fail(f"Kontrast {fg} auf {bg}: {got:.2f} < {need}")
 
+
+# Glas: Text muss auch über der hellsten Stelle der Lichtfelder lesbar sein.
+def rgb(hexv):
+    h = hexv.lstrip("#")
+    return [int(h[i:i + 2], 16) for i in (0, 2, 4)], int(h[6:8], 16) / 255 if len(h) == 8 else 1.0
+
+
+def over(top, bottom):
+    (t, a), (b, _) = rgb(top), rgb(bottom)
+    return "#" + "".join(f"{round(x * a + y * (1 - a)):02X}" for x, y in zip(t, b))
+
+
+def saturate(hexv, s):
+    c, _ = rgb(hexv)
+    grey = 0.213 * c[0] + 0.715 * c[1] + 0.072 * c[2]
+    return "#" + "".join(f"{round(min(255, max(0, grey + (x - grey) * s))):02X}" for x in c)
+
+
+# Die drei Lichtfelder liegen in verschiedenen Ecken, deshalb zählt das hellste einzelne.
+canvas = tok("color.bg.canvas")
+bright = max((over(tok("color.light." + n), canvas) for n in ("accent", "secondary", "base")), key=lum)
+panel = over(tok("color.glass.panel"), bright)
+backdrops = {
+    "Glas": panel,
+    "Glas, Feld": over(tok("color.glass.field"), panel),
+    "Glas, Button": over(tok("color.glass.control"), panel),
+    "Glas, aktiv": over(tok("color.glass.active"), panel),
+    "Glas, schwebend über Cyan": over(tok("color.glass.float"), saturate(tok("color.accent.default"), tokens["glass"]["saturate"]["$value"])),
+}
+glass = [(fg, name) for name in backdrops for fg in ("text.primary", "text.secondary", "accent.text")]
+glass += [(fg, name) for name in ("Glas", "Glas, Feld")
+          for fg in ("text.muted", "status.success", "status.warning", "status.danger")]
+for fg, name in glass:
+    got = ratio(tok("color." + fg), backdrops[name])
+    if got < TEXT:
+        fail(f"Kontrast {fg} auf {name}: {got:.2f} < {TEXT}")
+pairs += glass
+
 # 4. Sprachregeln --------------------------------------------------------------
 FORBIDDEN = {
     "–": "Halbgeviertstrich",
@@ -136,7 +181,7 @@ EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 PHONE = re.compile(r"(?<![\w#.])\+?\d[\d /-]{8,}\d(?![\w])")
 ALLOWED_EMAIL = {"noreply@anthropic.com"}
 for p in ROOT.rglob("*"):
-    if not p.is_file() or ".git" in p.parts or p.suffix not in (".md", ".html", ".json", ".css", ".ps1", ".py", ".yml"):
+    if not p.is_file() or ".git" in p.parts or p.suffix not in (".md", ".html", ".json", ".css", ".ps1", ".cs", ".py", ".yml"):
         continue
     text = p.read_text(encoding="utf-8")
     for m in EMAIL.findall(text):
@@ -164,6 +209,112 @@ try:
                 fail(f"Wallpaper hat falsche Größe: {f.name}")
 except ImportError:
     print("Pillow fehlt, Prüfung von ICO und Wallpapern übersprungen.")
+
+# 8. Links ---------------------------------------------------------------------
+md = {p: p.read_text(encoding="utf-8") for p in ROOT.rglob("*.md") if ".git" not in p.parts}
+for p, text in md.items():
+    for link in re.findall(r"\]\(([^)#]+)(?:#[^)]*)?\)", re.sub(r"```.*?```", "", text, flags=re.S)):
+        if not link.startswith(("http", "mailto")) and not (p.parent / link).exists():
+            fail(f"{p.relative_to(ROOT)}: Link ins Leere, {link}")
+    # Pfade in Backticks, zum Beispiel ui/c3-ui.css
+    for ref in re.findall(r"`((?:ui|tokens|scripts|examples|components|guidelines|assets)/[\w./-]*\w\.\w+)`", text):
+        if not (ROOT / ref).exists():
+            fail(f"{p.relative_to(ROOT)}: Datei gibt es nicht, {ref}")
+
+# 9. Referenz und Code ---------------------------------------------------------
+cs = (ROOT / "ui" / "c3-winforms.cs").read_text(encoding="utf-8")
+css = (ROOT / "ui" / "c3-ui.css").read_text(encoding="utf-8")
+js = (ROOT / "ui" / "c3-ui.js").read_text(encoding="utf-8")
+winref, webref = md[ROOT / "ui" / "winforms.md"], md[ROOT / "ui" / "web.md"]
+adopt = md[ROOT / "guidelines" / "adoption.md"]
+
+# Alle öffentlichen Bausteine stehen in der Referenz, Hilfsklassen ausgenommen
+helper = {"C3Interactive", "C3Veil", "C3Float", "C3Kind", "C3TabStyle", "C3Theme"}
+classes = set(re.findall(r"^    public (?:static |sealed |abstract )*(?:class|enum) (C3\w+)", cs, re.M))
+for c in sorted(classes - helper):
+    if not re.search(rf"\b{c}\b", winref):
+        fail(f"ui/winforms.md: {c} fehlt")
+for name, text in (("ui/winforms.md", winref), ("guidelines/adoption.md", adopt)):
+    for c in sorted(set(re.findall(r"(?<![\w-])C3[A-Z]\w+", text)) - classes - helper - {"C3Ui"}):
+        fail(f"{name}: {c} gibt es nicht")
+
+
+def body(cls):
+    start = re.search(rf"^    public [\w ]*class {cls}\b", cs, re.M).start()
+    nxt = re.search(r"^    \}", cs[start:], re.M)
+    return cs[start:start + nxt.end()]
+
+
+def members(cls):
+    text, base = body(cls), re.search(rf"class {cls} : (C3\w+)", cs)
+    return text + (members(base.group(1)) if base else "")
+
+
+loader = (ROOT / "ui" / "c3-winforms.ps1").read_text(encoding="utf-8-sig")
+functions = set(re.findall(r"^function ([\w-]+)", loader, re.M))
+for name, text in (("ui/winforms.md", winref), ("guidelines/adoption.md", adopt)):
+    for f in sorted(set(re.findall(r"\b(?:Add|New|Set|Get|Connect)-C3\w*", text)) - functions):
+        fail(f"{name}: Funktion {f} gibt es nicht")
+for f in sorted(functions):
+    if f not in winref:
+        fail(f"ui/winforms.md: Funktion {f} fehlt")
+
+# Jede Zeile der Bausteintabelle nennt nur Eigenschaften, die es an der Klasse gibt
+known = {"Text", "Font", "Click", "Visible", "Form", "TextBox", "Box", "TextChanged"}
+for row in re.findall(r"^\| (`C3\w+`(?:, `C3\w+`)*) \|(.*)\|$", winref, re.M):
+    code = "".join(members(c) for c in re.findall(r"C3\w+", row[0]))
+    for word in re.findall(r"`([A-Z]\w+)", row[1]):
+        if word not in known and word not in classes and not re.search(rf"\b{word}\b", code + cs[cs.index("enum C3Kind"):][:80] + cs[cs.index("enum C3TabStyle"):][:80]):
+            fail(f"ui/winforms.md: {word} gibt es an {row[0]} nicht")
+
+web_classes = set(re.findall(r"\.(c3-[\w-]+)", css))
+used = set(c for m in re.findall(r'class="([^"]*)"', webref) for c in m.split()) | set(re.findall(r"`(c3-[a-z][\w-]*)`", webref))
+for c in sorted(used - web_classes - {"c3-winforms"}):
+    if c.startswith("c3-") and c not in ("c3-hold", "c3-hold-tap", "c3-open", "c3-close"):
+        fail(f"ui/web.md: Klasse {c} gibt es nicht")
+exports = set(re.findall(r"\w+", re.search(r"return \{ (init.*?) \};", js).group(1)))
+for name, text in (("ui/web.md", webref), ("guidelines/adoption.md", adopt)):
+    for f in sorted(set(re.findall(r"\bC3\.([a-z]\w+)", text)) - exports):
+        fail(f"{name}: C3.{f} gibt es nicht")
+
+web_icons = set(re.findall(r"^    '([a-z-]+)': '<", js, re.M))
+win_icons = set(re.findall(r'^            \{ "([a-z-]+)", "', cs, re.M))
+if web_icons != win_icons:
+    fail(f"Symbole unterscheiden sich: {sorted(web_icons ^ win_icons)}")
+for name, text in (("ui/winforms.md", winref), ("ui/web.md", webref)):
+    listed = set(re.findall(r"`([a-z-]+)`", re.search(r"^Symbole.*$", text, re.M).group(0)))
+    if not web_icons <= listed:
+        fail(f"{name}: Symbole fehlen, {sorted(web_icons - listed)}")
+for p in (ROOT / "examples").rglob("*.html"):
+    text = p.read_text(encoding="utf-8")
+    for n in sorted(set(re.findall(r"href=\"#i-([a-z-]+)", text)) - web_icons):
+        fail(f"{p.relative_to(ROOT)}: Symbol {n} gibt es nicht")
+
+# 10. Tokennamen in der Dokumentation -------------------------------------------
+GROUPS = tuple(k for k in tokens["color"] if not k.startswith("$"))
+for p, text in md.items():
+    for name in set(re.findall(r"`((?:color|motion|font|space|size|radius|shadow|" + "|".join(GROUPS) + r")(?:\.\w+)+)`", text)):
+        node = tokens
+        for path in ([name, "color." + name] if name.split(".")[0] in GROUPS else [name]):
+            node = tokens
+            for part in path.split("."):
+                node = node.get(part) if isinstance(node, dict) else None
+            if node is not None:
+                break
+        if node is None and not (name.startswith("glass.") and name.split(".")[1] in tokens["glass"]) and name.split(".")[0] != "scale":
+            fail(f"{p.relative_to(ROOT)}: Token gibt es nicht, {name}")
+
+# 11. Übernahme ----------------------------------------------------------------
+with tempfile.TemporaryDirectory() as tmp:
+    for kind in ("powershell", "csharp", "web"):
+        base = [sys.executable, str(ROOT / "scripts" / "install.py"), str(Path(tmp) / kind / "c3")]
+        for extra in (["--fuer", kind, "--start"], ["--pruefen"]):
+            r = subprocess.run(base + extra, capture_output=True, text=True, encoding="utf-8")
+            if r.returncode != 0:
+                fail(f"install.py {kind} {' '.join(extra)}: {(r.stderr or r.stdout).strip()}")
+for p in ROOT.rglob("*.ps1"):
+    if ".git" not in p.parts and not p.read_bytes().startswith(b"\xef\xbb\xbf"):
+        fail(f"{p.relative_to(ROOT)}: ohne BOM, Windows PowerShell liest Umlaute falsch")
 
 if errors:
     print("Fehler:")

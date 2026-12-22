@@ -4,13 +4,13 @@
 
 | Eigenschaft | Wert |
 | --- | --- |
-| Kopfzeile | 36 px, `caption` in Semibold, `text.muted`, Linie darunter `border.default` |
-| Zeile | 40 px, kompakt 32 px |
-| Zeilenlinie | 1 px `border.subtle` |
+| Kopfzeile | Web 36 px, Desktop 28 px, `caption` in Semibold, `text.muted`, Linie darunter `glass.line` |
+| Zeile | Web 44 px, kompakt 36 px. Desktop 32 px, kompakt 28 px |
+| Zeilenlinie | 1 px `glass.line` |
 | Text | `body`. Erste Spalte `text.primary`, weitere `text.secondary` |
 | Zellabstand | 12 px seitlich, erste und letzte Spalte 16 px |
-| Hover | Fläche `surface.input` mit 70 Prozent Deckkraft, `fast` |
-| Ausgewählt | Fläche `accent.subtle`, erste Spalte in `accent.text` |
+| Hover | Fläche `glass.edgeLow`, `fast` |
+| Ausgewählt | Fläche `glass.active` mit Radius `sm`, 8 px Abstand zum Kartenrand, erste Spalte in `accent.text` |
 
 Regeln:
 
@@ -18,21 +18,24 @@ Regeln:
 - Text linksbündig, Zahlen rechtsbündig mit gleich breiten Ziffern.
 - Status als Badge in einer eigenen Spalte.
 - Zeilenaktionen rechts: höchstens eine sichtbare Aktion als kleiner Button, der Rest im Aktionsmenü. Die Aktionsspalte hat eine feste Breite, damit nichts springt.
+- Jede Spalte ist mindestens so breit wie ihr längster Inhalt. Der übrige Platz verteilt sich nach festen Anteilen. Reicht er nicht, geben nur die breitesten Spalten nach und ihre langen Texte brechen in zwei Zeilen `caption` um.
 - Spaltenköpfe sind kurz und vollständig. Lange Werte in Zellen dürfen umbrechen oder die Tabelle scrollt waagerecht. Beschriftungen werden nicht abgeschnitten.
-- Über der Tabelle eine Werkzeugleiste: Suche links (240 px), Filter daneben, seltene Aktionen rechts.
+- Über der Tabelle eine Werkzeugleiste: Suche links, Filter daneben, seltene Aktionen rechts.
+- Am Desktop scrollt die Tabelle in ihrer Karte, die Kopfzeile bleibt stehen. Die Bildlaufleiste ist 4 px breit und wird unter dem Mauszeiger breiter.
 - Unter der Tabelle die Anzahl der Einträge in `caption`.
-- Neue Einträge erscheinen oben, blenden ein und behalten für einen Moment den Hintergrund `accent.subtle`, der dann ausklingt.
+- Ein Klick auf den Spaltenkopf darf sortieren: aufsteigend, absteigend, ursprünglich. Ein kleiner Chevron zeigt die Richtung.
+- Ist die Tabelle nach Zeit geordnet, erscheinen neue Einträge oben. Sonst dort, wo sie hingehören. Sie blenden ein und leuchten in `glass.active` auf, das über `loop` ausklingt.
 - Leere Tabelle zeigt den leeren Zustand aus [feedback.md](feedback.md), keine leere Kopfzeile.
 
 ## Liste
 
 Für einfache Abfolgen wie Aktivität, Benachrichtigungen oder Dateien.
 
-- Eintrag mindestens 48 px, Trennlinie `border.subtle`, letzter Eintrag ohne Linie.
-- Links ein 28 px Symbol in `surface.control` (bei Status in der passenden Statusfläche), dann Text in `small`, rechts Zeit oder Wert in `caption`.
+- Eintrag im Web mindestens 48 px, am Desktop 40 px, Trennlinie `glass.line`, letzter Eintrag ohne Linie.
+- Links ein Symbol in `text.muted`, bei Status in der Statusfarbe, ohne Fläche dahinter, dann Text in `small`, rechts Zeit oder Wert in `caption`.
 - Wichtige Begriffe im Text dürfen in Semibold und `text.primary` stehen.
 - Klickbare Einträge bekommen Hover wie Tabellenzeilen und einen Radius `sm`.
 
 ## Kennzahlen
 
-Kennzahlen stehen in Karten nebeneinander: Beschriftung `small` in `text.muted`, Wert `display`, darunter eine Zeile Kontext in `caption`. Positive Entwicklung darf in `status.success` stehen, sonst bleibt alles neutral. Keine Diagramme ohne Achsen und Beschriftung.
+Kennzahlen stehen nebeneinander in einer gemeinsamen Karte, getrennt durch Linien in `glass.line`: Beschriftung `small` in `text.muted`, Wert im Web `title`, am Desktop `heading`, darunter eine Zeile Kontext in `caption`. Positive Entwicklung darf in `status.success` stehen, sonst bleibt alles neutral. Keine Diagramme ohne Achsen und Beschriftung.
