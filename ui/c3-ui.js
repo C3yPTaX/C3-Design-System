@@ -648,9 +648,63 @@ const C3 = (() => {
     draw();
   }
 
+  /* Lichtfelder ---------------------------------------------------------------
+     Alle drei Felder werden zusammen berechnet, erst danach kommt feines Rauschen dazu und dann wird gerundet.
+     So gibt es weder Ringe noch Kanten. Die Kurve (1 - r²) hoch 3,5 läuft innen und außen ohne Knick aus. */
+  const LIGHTS = [['base', 1, .6, .6, 1.24], ['secondary', .8, .7, 1.08, .18], ['accent', .9, .7, .08, -.16]];   // Größe x, y, Lage x, y
+  const GRAIN = 2.5;   // Farbstufen. Unter Glas bleibt davon nur ein Drittel übrig, das muss zum Glätten noch reichen
+  function lights(box) {
+    const cv = document.createElement('canvas'), ctx = cv.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return;
+    const color = name => {
+      ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = '#000';
+      ctx.fillStyle = getComputedStyle(box).getPropertyValue(name).trim();
+      const s = ctx.fillStyle;   // der Browser liefert #rrggbb oder rgba(r, g, b, a)
+      if (s[0] === '#') return [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)).concat(1);
+      return s.match(/[\d.]+/g).map(Number);
+    };
+    const grain = new Float32Array(65536).map(() => (Math.random() - Math.random()) * GRAIN);
+    let lastW = 0, lastH = 0, lastScale = 0;
+    function draw() {
+      const w = box.clientWidth, h = box.clientHeight;
+      if (!w || !h) return;
+      let scale = devicePixelRatio || 1;
+      while (w * h * scale * scale > 4e6) scale /= 2;   // 4K und Handys mit feinem Bildschirm: halbe Auflösung reicht
+      // Wird das Fenster nur etwas niedriger, etwa durch die Leisten am Handy, bleibt das Bild stehen
+      if (w === lastW && scale === lastScale && h <= lastH && h > lastH * .8) return;
+      lastW = w; lastH = h; lastScale = scale;
+      const W = Math.round(w * scale), H = Math.round(h * scale);
+      const max = Math.max(W, H), [cr, cg, cb] = color('--c3-color-bg-canvas'), img = new ImageData(W, H), px = img.data;
+      const L = LIGHTS.map(([n, rx, ry, x, y]) => { const c = color('--c3-color-light-' + n); return { r: c[0], g: c[1], b: c[2], a: c[3], sx: 1 / (rx * max), sy: 1 / (ry * max), x: x * W, y: y * H }; });
+      for (let y = 0, k = 0; y < H; y++) {
+        let n = Math.random() * 65536 | 0;
+        const dy = L.map(l => ((y + .5 - l.y) * l.sy) ** 2);
+        for (let x = 0; x < W; x++, k += 4) {
+          let r = cr, g = cg, b = cb;
+          for (let i = 0; i < 3; i++) {
+            const l = L[i], dx = (x + .5 - l.x) * l.sx, u = 1 - dx * dx - dy[i];
+            if (u <= 0) continue;
+            const a = l.a * u * u * u * Math.sqrt(u);
+            r += (l.r - r) * a; g += (l.g - g) * a; b += (l.b - b) * a;
+          }
+          px[k] = r + grain[n++ & 65535]; px[k + 1] = g + grain[n++ & 65535]; px[k + 2] = b + grain[n++ & 65535]; px[k + 3] = 255;
+        }
+      }
+      cv.width = W; cv.height = H;
+      cv.style.width = W / scale + 'px'; cv.style.height = H / scale + 'px';
+      ctx.putImageData(img, 0, 0);
+    }
+    draw();
+    box.append(cv);
+    let timer = 0;
+    // Beim ersten Erscheinen sofort, danach erst, wenn die Größe steht
+    new ResizeObserver(() => { if (!lastW) return draw(); clearTimeout(timer); timer = setTimeout(draw, 120); }).observe(box);
+  }
+
   /* Verdrahten ---------------------------------------------------------------- */
   function init(root = document) {
     translate(root);
+    all('.c3-lights', root).filter(once).forEach(lights);
     all('.c3-nav, .c3-tabs, .c3-segmented', root).filter(once).forEach(box => {
       glide(box, true);
       resized.observe(box);

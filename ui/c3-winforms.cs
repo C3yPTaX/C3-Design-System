@@ -795,7 +795,6 @@ namespace C3Ui
     // Fenster mit drei ruhenden Lichtfeldern. Lage und Auslauf wie c3-lights in c3-ui.css.
     public class C3Window : Form
     {
-        static readonly double[] Falloff = { 1, .93, .77, .57, .38, .22, .10, .03, 0 };
         Layer lights;
         Color caption;
 
@@ -841,12 +840,16 @@ namespace C3Ui
             if (Opacity < 1) Motion.Run("Fenster" + Handle, Theme.Slow, Theme.EaseEnter, t => { if (!IsDisposed) Opacity = t; });
         }
 
+        // Die Kurve (1 - r²) hoch 3,5 läuft innen und außen ohne Knick aus. Dieselbe wie in c3-ui.js.
         static double Strength(double x, double y, double cx, double cy, double rx, double ry)
         {
-            double dx = (x - cx) / rx, dy = (y - cy) / ry, d = Math.Sqrt(dx * dx + dy * dy) / .12;
-            int i = (int)d;
-            return i >= 8 ? 0 : Falloff[i] + (Falloff[i + 1] - Falloff[i]) * (d - i);
+            double dx = (x - cx) / rx, dy = (y - cy) / ry, u = 1 - dx * dx - dy * dy;
+            return u <= 0 ? 0 : u * u * u * Math.Sqrt(u);
         }
+
+        const double Grain = 2.5;   // Farbstufen. Unter Glas bleibt davon nur ein Drittel übrig, das muss zum Glätten noch reichen
+        static double Next(ref uint s) { s ^= s << 13; s ^= s >> 17; s ^= s << 5; return s / 4294967296.0; }
+        static int Dither(double v, ref uint s) { return Math.Max(0, Math.Min(255, (int)Math.Round(v + (Next(ref s) - Next(ref s)) * Grain))); }
 
         static Layer Render(int w, int h)
         {
@@ -863,9 +866,8 @@ namespace C3Ui
                     Blend(ref r, ref g, ref b, Theme.LightBase, Strength(x, y, .60 * w, 1.24 * h, m, .6 * m));
                     Blend(ref r, ref g, ref b, Theme.LightSecondary, Strength(x, y, 1.08 * w, .18 * h, .8 * m, .7 * m));
                     Blend(ref r, ref g, ref b, Theme.LightAccent, Strength(x, y, .08 * w, -.16 * h, .9 * m, .7 * m));
-                    seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5;
-                    double n = seed / 4294967296.0;   // feines Rauschen statt Rundung, sonst entstehen Streifen
-                    row[x] = (int)(r + n) << 16 | (int)(g + n) << 8 | (int)(b + n);
+                    // Feines Rauschen je Farbe vor dem Runden, sonst entstehen Ringe
+                    row[x] = Dither(r, ref seed) << 16 | Dither(g, ref seed) << 8 | Dither(b, ref seed);
                 }
                 layer.WriteRow(y, row);
             });
