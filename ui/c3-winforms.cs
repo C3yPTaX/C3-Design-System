@@ -1536,6 +1536,9 @@ namespace C3Ui
         }
 
         protected virtual void StateChanged() { Invalidate(); }
+        // Gesperrt und eingeschaltet: gedämpfte Akzentfläche, damit der Zustand lesbar bleibt
+        protected static Color LockedFill(double on) { return Motion.Lerp(Theme.Disabled, Theme.Accent, .35 * on); }
+        protected static Color LockedMark(double on) { return Motion.Lerp(Theme.TextDisabled, Theme.TextSecondary, on); }
         protected bool ByMouse(EventArgs e) { return e is MouseEventArgs; }
 
         protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); Hovered = true; StateChanged(); }
@@ -1937,13 +1940,13 @@ namespace C3Ui
             var g = e.Graphics;
             Draw.Smooth(g);
             var f = Face;
-            Draw.Fill(g, f, f.Height, Enabled ? Motion.Lerp(Theme.Track, Theme.Accent, tint) : Theme.Disabled);
+            Draw.Fill(g, f, f.Height, Enabled ? Motion.Lerp(Theme.Track, Theme.Accent, tint) : LockedFill(tint));
             Draw.Stroke(g, f, f.Height, Motion.Fade(Theme.Line, 1 - tint), Theme.S(1));
             float gap = Theme.S(3), d = f.Height - 2 * gap, travel = f.Width - 2 * gap - d, wide = Theme.S(3) * (float)press;
             float x0 = f.X + gap + travel * left - wide * (float)tint, x1 = f.X + gap + d + travel * right + wide * (float)(1 - tint);
             float h = d * (float)(1 - (1 - Theme.Squash) * squash * (Motion.Moves ? 1 : 0));
             Draw.Fill(g, new RectangleF(x0, f.Y + f.Height / 2 - h / 2, Math.Max(d * .6f, x1 - x0), h), d,
-                Enabled ? Motion.Lerp(Theme.TextSecondary, Theme.OnAccent, tint) : Theme.TextDisabled);
+                Enabled ? Motion.Lerp(Theme.TextSecondary, Theme.OnAccent, tint) : LockedMark(tint));
             PaintRing(g, f, f.Height);
         }
     }
@@ -2006,9 +2009,9 @@ namespace C3Ui
             Draw.Smooth(g);
             var b = Box;
             var full = Motion.Lerp(Theme.Accent, Theme.AccentHover, heat);
-            Draw.Fill(g, b, Corner, Enabled ? Motion.Lerp(Theme.Field, full, amount) : Theme.Disabled);
-            Draw.Stroke(g, b, Corner, !Enabled ? Theme.BorderSubtle : Motion.Lerp(Motion.Lerp(Theme.BorderControl, Theme.TextMuted, heat), full, amount), Theme.S(1));
-            Mark(g, b, Enabled ? Theme.OnAccent : Theme.TextDisabled);
+            Draw.Fill(g, b, Corner, Enabled ? Motion.Lerp(Theme.Field, full, amount) : LockedFill(amount));
+            Draw.Stroke(g, b, Corner, !Enabled ? Motion.Lerp(Theme.BorderSubtle, LockedFill(1), amount) : Motion.Lerp(Motion.Lerp(Theme.BorderControl, Theme.TextMuted, heat), full, amount), Theme.S(1));
+            Mark(g, b, Enabled ? Theme.OnAccent : LockedMark(amount));
             PaintRing(g, b, Corner);
             Draw.Middle(g, Text, Theme.Body, new Rectangle((int)b.Right + Theme.S(8), 0, Width, Height), Enabled ? Theme.Text : Theme.TextDisabled, TextFormatFlags.Left);
         }
@@ -2059,7 +2062,7 @@ namespace C3Ui
     // Navigation mit gleitender Markierung. Pfeiltasten wechseln den Eintrag.
     public class C3Nav : C3Interactive
     {
-        class Item { public string Text, Icon, Count = ""; public double Heat; }
+        class Item { public string Text, Icon, Count = "", Tip = ""; public bool Off; public double Heat; }
         readonly List<Item> items = new List<Item>();
         int selected, hover = -1;
         float top, bottom;
@@ -2075,8 +2078,25 @@ namespace C3Ui
         public void Add(string text, string icon) { items.Add(new Item { Text = text, Icon = icon }); if (items.Count == 1) { top = 0; bottom = ItemH; } Invalidate(); }
         public void SetCount(int index, string count) { if (items[index].Count == count) return; items[index].Count = count; Invalidate(); }
         public void SetText(int index, string text) { if (items[index].Text == text) return; items[index].Text = text; Invalidate(); }
+        // Gesperrte Einträge überspringen Maus und Tastatur, Select im Programm erreicht sie weiterhin
+        public void SetEnabled(int index, bool enabled)
+        {
+            var item = items[index];
+            if (item.Off == !enabled) return;
+            item.Off = !enabled; Warm(index, enabled && index == hover ? 1 : 0); Invalidate();
+        }
+        public bool IsEnabled(int index) { return !items[index].Off; }
+        // Tooltip eines Eintrags, zum Beispiel der Grund der Sperre. Ein leerer Text schaltet ihn ab.
+        public void SetTip(int index, string text)
+        {
+            text = text ?? "";
+            if (items[index].Tip == text) return;
+            items[index].Tip = text;
+            if (index == hover) ShowTip();
+        }
+        void ShowTip() { C3Tip.Point(this, hover < 0 ? "" : items[hover].Tip, hover < 0 ? Rectangle.Empty : new Rectangle(Ring, Ring + hover * Step, Width - 2 * Ring, ItemH)); }
         // Leeren, um andere Einträge einzusetzen. Danach ist wieder der erste gewählt.
-        public void Clear() { foreach (var i in items) Motion.Stop(i); Motion.Stop(this); items.Clear(); selected = 0; hover = -1; top = bottom = 0; Invalidate(); }
+        public void Clear() { SetHover(-1); foreach (var i in items) Motion.Stop(i); Motion.Stop(this); items.Clear(); selected = 0; top = bottom = 0; Invalidate(); }
 
         protected override string ExtraValue { get { return items.Count == 0 ? "" : items[selected].Text; } }
 
@@ -2099,7 +2119,7 @@ namespace C3Ui
         {
             base.OnMouseMove(e);
             int h = Hit(e.Location);
-            Cursor = h < 0 ? Cursors.Default : Cursors.Hand;
+            Cursor = h < 0 || items[h].Off ? Cursors.Default : Cursors.Hand;
             SetHover(h);
         }
         protected override void OnMouseLeave(EventArgs e) { SetHover(-1); base.OnMouseLeave(e); }
@@ -2107,8 +2127,10 @@ namespace C3Ui
         void SetHover(int index)
         {
             if (index == hover) return;
-            Warm(hover, 0); Warm(index, 1);
+            bool tip = hover >= 0 && items[hover].Tip != "" || index >= 0 && items[index].Tip != "";
+            Warm(hover, 0); if (index >= 0 && !items[index].Off) Warm(index, 1);
             hover = index;
+            if (tip) ShowTip();
         }
 
         void Warm(int index, double to)
@@ -2118,13 +2140,15 @@ namespace C3Ui
             double from = item.Heat;
             Motion.Run(this, item, Theme.Fast, Theme.Standard, t => { item.Heat = Motion.Mix(from, to, t); Invalidate(); });
         }
-        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); if (e.Button == MouseButtons.Left) Select(Hit(e.Location)); }
+        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); int h = Hit(e.Location); if (e.Button == MouseButtons.Left && h >= 0 && !items[h].Off) Select(h); }
+        protected override void OnEnabledChanged(EventArgs e) { SetHover(-1); base.OnEnabledChanged(e); }
+        void Walk(int by) { for (int i = selected + by; i >= 0 && i < items.Count; i += by) if (!items[i].Off) { Select(i); return; } }
         protected override bool IsInputKey(Keys k) { return k == Keys.Up || k == Keys.Down || base.IsInputKey(k); }
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);
-            if (e.KeyCode == Keys.Up) Select(selected - 1);
-            if (e.KeyCode == Keys.Down) Select(selected + 1);
+            if (e.KeyCode == Keys.Up) Walk(-1);
+            if (e.KeyCode == Keys.Down) Walk(1);
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -2132,23 +2156,24 @@ namespace C3Ui
             var g = e.Graphics;
             Draw.Smooth(g);
             float w = Width - 2 * Ring;
-            Draw.Marker(g, new RectangleF(Ring, Ring + top, w, bottom - top), Theme.RadiusItem, Theme.Active);
+            Draw.Marker(g, new RectangleF(Ring, Ring + top, w, bottom - top), Theme.RadiusItem, Enabled ? Theme.Active : Theme.Track);
             for (int i = 0; i < items.Count; i++)
             {
                 if (i * Step > e.ClipRectangle.Bottom || Ring + i * Step + ItemH < e.ClipRectangle.Top) continue;
                 var r = new Rectangle(Ring, Ring + i * Step, (int)w, ItemH);
                 var item = items[i];
+                bool dim = !Enabled || item.Off;
                 // Anteil der Markierung über diesem Eintrag, so wechselt die Farbe mit der gleitenden Fläche
                 double on = Math.Max(0, Math.Min(bottom, i * Step + ItemH) - Math.Max(top, i * Step)) / ItemH;
-                Draw.Fill(g, r, Theme.RadiusItem, Motion.Fade(Theme.Line, item.Heat * (1 - on)));
-                Icons.Paint(g, item.Icon, r.X + Theme.S(12), r.Y + (ItemH - Theme.S(16)) / 2, Motion.Lerp(Theme.TextMuted, Theme.AccentText, on));
+                Draw.Fill(g, r, Theme.RadiusItem, Motion.Fade(Theme.Line, dim ? 0 : item.Heat * (1 - on)));
+                Icons.Paint(g, item.Icon, r.X + Theme.S(12), r.Y + (ItemH - Theme.S(16)) / 2, dim ? Theme.TextDisabled : Motion.Lerp(Theme.TextMuted, Theme.AccentText, on));
                 Draw.Middle(g, item.Text, Theme.Body, new Rectangle(r.X + Theme.S(40), r.Y, r.Width - Theme.S(40), r.Height),
-                    Motion.Lerp(Theme.TextSecondary, Theme.Text, Math.Max(on, item.Heat)), TextFormatFlags.Left);
+                    dim ? Theme.TextDisabled : Motion.Lerp(Theme.TextSecondary, Theme.Text, Math.Max(on, item.Heat)), TextFormatFlags.Left);
                 if (item.Count == "") continue;
                 int h = Theme.S(18), cw = Math.Max(Theme.S(20), Draw.Measure(item.Count, Theme.Caption) + Theme.S(12));
                 var c = new Rectangle(r.Right - Theme.S(12) - cw, r.Y + (ItemH - h) / 2, cw, h);
                 Draw.Fill(g, c, c.Height, Theme.Line);
-                Draw.Middle(g, item.Count, Theme.Caption, c, Theme.TextSecondary, TextFormatFlags.HorizontalCenter, Theme.Body);
+                Draw.Middle(g, item.Count, Theme.Caption, c, dim ? Theme.TextDisabled : Theme.TextSecondary, TextFormatFlags.HorizontalCenter, Theme.Body);
             }
             PaintRing(g, new RectangleF(Ring, Ring + selected * Step, w, ItemH), Theme.RadiusItem);
         }
@@ -2162,6 +2187,7 @@ namespace C3Ui
         readonly List<string> items = new List<string>();
         readonly List<object> keys = new List<object>();
         readonly List<double> heat = new List<double>();
+        readonly List<bool> off = new List<bool>();
         int selected, hover = -1;
         float x0 = -1, x1;
         public C3TabStyle Style = C3TabStyle.Track;
@@ -2171,10 +2197,17 @@ namespace C3Ui
         int Inset { get { return Style == C3TabStyle.Line ? 0 : Theme.S(3); } }
         int Pad { get { return Theme.S(Style == C3TabStyle.Segment ? 12 : 16); } }
         public int Selected { get { return selected; } }
-        public void Add(string text) { items.Add(text); keys.Add(new object()); heat.Add(0); x0 = -1; Invalidate(); }
+        public void Add(string text) { items.Add(text); keys.Add(new object()); heat.Add(0); off.Add(false); x0 = -1; Invalidate(); }
         public void SetText(int index, string text) { if (items[index] == text) return; Motion.Stop(this); items[index] = text; x0 = -1; Invalidate(); }
+        // Gesperrte Tabs überspringen Maus und Tastatur, Select im Programm erreicht sie weiterhin
+        public void SetEnabled(int index, bool enabled)
+        {
+            if (off[index] == !enabled) return;
+            off[index] = !enabled; Warm(index, enabled && index == hover ? 1 : 0); Invalidate();
+        }
+        public bool IsEnabled(int index) { return !off[index]; }
         // Leeren, um andere Tabs einzusetzen. Danach ist wieder der erste gewählt.
-        public void Clear() { foreach (var k in keys) Motion.Stop(k); Motion.Stop(this); items.Clear(); keys.Clear(); heat.Clear(); selected = 0; hover = -1; x0 = -1; Invalidate(); }
+        public void Clear() { foreach (var k in keys) Motion.Stop(k); Motion.Stop(this); items.Clear(); keys.Clear(); heat.Clear(); off.Clear(); selected = 0; hover = -1; x0 = -1; Invalidate(); }
         protected override string ExtraValue { get { return items.Count == 0 ? "" : items[selected]; } }
         public int FitWidth() { int w = 2 * Inset; foreach (var t in items) w += Draw.Measure(t, Theme.Label) + 2 * Pad; return w; }
 
@@ -2203,16 +2236,18 @@ namespace C3Ui
             double from = heat[i];
             Motion.Run(this, keys[i], Theme.Fast, Theme.Standard, t => { heat[i] = Motion.Mix(from, to, t); Invalidate(); });
         }
-        void SetHover(int i) { if (i == hover) return; Warm(hover, 0); Warm(i, 1); hover = i; }
-        protected override void OnMouseMove(MouseEventArgs e) { base.OnMouseMove(e); int h = Hit(e.Location); Cursor = h < 0 ? Cursors.Default : Cursors.Hand; SetHover(h); }
+        void SetHover(int i) { if (i == hover) return; Warm(hover, 0); if (i >= 0 && !off[i]) Warm(i, 1); hover = i; }
+        protected override void OnMouseMove(MouseEventArgs e) { base.OnMouseMove(e); int h = Hit(e.Location); Cursor = h < 0 || off[h] ? Cursors.Default : Cursors.Hand; SetHover(h); }
         protected override void OnMouseLeave(EventArgs e) { SetHover(-1); base.OnMouseLeave(e); }
-        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); if (e.Button == MouseButtons.Left) Select(Hit(e.Location)); }
+        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); int h = Hit(e.Location); if (e.Button == MouseButtons.Left && h >= 0 && !off[h]) Select(h); }
+        protected override void OnEnabledChanged(EventArgs e) { SetHover(-1); base.OnEnabledChanged(e); }
+        void Walk(int by) { int n = items.Count; for (int k = 1; k < n; k++) { int i = (selected + by * k + n * k) % n; if (!off[i]) { Select(i); return; } } }
         protected override bool IsInputKey(Keys k) { return k == Keys.Left || k == Keys.Right || base.IsInputKey(k); }
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);
-            if (e.KeyCode == Keys.Left) Select((selected - 1 + items.Count) % items.Count);
-            if (e.KeyCode == Keys.Right) Select((selected + 1) % items.Count);
+            if (e.KeyCode == Keys.Left) Walk(-1);
+            if (e.KeyCode == Keys.Right) Walk(1);
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -2226,19 +2261,19 @@ namespace C3Ui
             {
                 // Grundlinie über die ganze Breite des Controls, darauf die gleitende Linie
                 Draw.Rule(g, (int)f.X, (int)f.Bottom - Theme.S(1), (int)f.Width);
-                Draw.Fill(g, new RectangleF(x0, f.Bottom - Theme.S(2), x1 - x0, Theme.S(2)), 0, Theme.Accent);
+                Draw.Fill(g, new RectangleF(x0, f.Bottom - Theme.S(2), x1 - x0, Theme.S(2)), 0, Enabled ? Theme.Accent : Theme.TextDisabled);
             }
             else
             {
-                Draw.Fill(g, f, f.Height, Theme.Field);
-                Draw.Marker(g, new RectangleF(x0, f.Y + Inset, x1 - x0, f.Height - 2 * Inset), f.Height, Style == C3TabStyle.Track ? Theme.Active : Theme.Track);
+                Draw.Fill(g, f, f.Height, Enabled ? Theme.Field : Theme.Disabled);
+                Draw.Marker(g, new RectangleF(x0, f.Y + Inset, x1 - x0, f.Height - 2 * Inset), f.Height, Style == C3TabStyle.Track && Enabled ? Theme.Active : Theme.Track);
             }
             for (int i = 0; i < items.Count; i++)
             {
                 var r = Tab(i);
                 double on = Math.Max(0, Math.Min(x1, r.Right) - Math.Max(x0, r.X)) / r.Width;
                 var ink = Motion.Lerp(Theme.TextSecondary, Theme.Text, heat[i]);
-                Draw.Middle(g, items[i], Theme.Label, Rectangle.Round(r), Motion.Lerp(ink, Style == C3TabStyle.Line ? Theme.AccentText : Theme.Text, Math.Min(1, on)), TextFormatFlags.HorizontalCenter);
+                Draw.Middle(g, items[i], Theme.Label, Rectangle.Round(r), !Enabled || off[i] ? Theme.TextDisabled : Motion.Lerp(ink, Style == C3TabStyle.Line ? Theme.AccentText : Theme.Text, Math.Min(1, on)), TextFormatFlags.HorizontalCenter);
             }
             PaintRing(g, Style == C3TabStyle.Line ? Tab(selected) : f, Style == C3TabStyle.Line ? Theme.RadiusCheck : f.Height);
         }
@@ -2890,7 +2925,7 @@ namespace C3Ui
     }
 
     // Menü für Dropdowns, Aktionen und Rechtsklick. Tastatur: Pfeile, Enter, Escape.
-    // Passt es weder unter noch über den Auslöser, nimmt es die größere Seite und scrollt.
+    // Höchstens 480 px hoch, darüber scrollt es. Passt es weder unter noch über den Auslöser, nimmt es die größere Seite.
     public class C3Menu : IMessageFilter
     {
         class Entry { public string Text, Icon, Keys; public bool Danger, Rule, Chosen; public Action Run; public double Heat; public int Y, H; }
@@ -2933,15 +2968,15 @@ namespace C3Ui
             if (minimum == 0) w = Math.Max(w, text + 2 * pad + Theme.S(24) + (icons ? Theme.S(24) : 0) + (keys > 0 ? keys + Theme.S(24) : 0));
             else w = Math.Max(w, text + 2 * pad + Theme.S(24 + 24));
             var screen = Screen.FromRectangle(near).WorkingArea;
-            int full = y + pad, tall = full, top = near.Bottom + Theme.S(4);
+            int full = y + pad, tall = Math.Min(full, Theme.S(480)), top = near.Bottom + Theme.S(4);
             int below = screen.Bottom - top, above = near.Top - Theme.S(4) - screen.Top;
-            bool up = full > below && above >= full;
-            if (full > below && full > above)
+            bool up = tall > below && above >= tall;
+            if (tall > below && tall > above)
             {
                 up = above > below;
-                tall = Math.Min(full, Math.Max(Theme.RowCompact * 3, Math.Max(above, below) - Theme.S(8)));
-                if (minimum == 0) w += Theme.S(8);      // Platz für den Balken
+                tall = Math.Min(tall, Math.Max(Theme.RowCompact * 3, Math.Max(above, below) - Theme.S(8)));
             }
+            if (tall < full && minimum == 0) w += Theme.S(8);      // Platz für den Balken
             window = new Window(this, host, new Size(w, tall), full, icons);
             int x = right ? near.Right - w : near.Left;
             if (up) top = near.Top - Theme.S(4) - tall;
@@ -3241,6 +3276,7 @@ namespace C3Ui
         class Hint
         {
             public string Text;
+            public Rectangle Part;         // Teil des Bausteins, leer für den ganzen
             readonly Control c;
             System.Windows.Forms.Timer wait; Bubble open;
             public Hint(Control owner)
@@ -3261,7 +3297,7 @@ namespace C3Ui
                 c.Disposed += delegate { Hide(); };
             }
             public void Hide() { if (wait != null) { wait.Dispose(); wait = null; } if (open != null) { open.Away(); open = null; } }
-            void Show()
+            public void Show()
             {
                 Hide();
                 if (Text == "") return;
@@ -3270,11 +3306,20 @@ namespace C3Ui
                     wait = null;
                     if (Text == "" || c.IsDisposed || !c.Visible || c.FindForm() != Form.ActiveForm) return;
                     var i = c as C3Interactive;
-                    open = new Bubble(c.FindForm(), Text, i != null ? i.ScreenFace : c.RectangleToScreen(c.ClientRectangle));
+                    open = new Bubble(c.FindForm(), Text, !Part.IsEmpty ? c.RectangleToScreen(Part) : i != null ? i.ScreenFace : c.RectangleToScreen(c.ClientRectangle));
                 });
             }
         }
         static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Control, Hint> hints = new System.Runtime.CompilerServices.ConditionalWeakTable<Control, Hint>();
+
+        // Für Bausteine mit mehreren Einträgen: Tooltip des Eintrags unter dem Zeiger
+        internal static void Point(Control c, string text, Rectangle part)
+        {
+            Hint h;
+            if (!hints.TryGetValue(c, out h)) { if (text == "") return; hints.Add(c, h = new Hint(c)); }
+            h.Text = text; h.Part = part;
+            h.Show();
+        }
 
         // Erneut aufrufen ändert den Text, ein leerer Text schaltet den Tooltip ab
         public static void Set(Control c, string text)

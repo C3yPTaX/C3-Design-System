@@ -79,8 +79,8 @@ Symbole für `Icon`, dieselben Namen wie im Web: `grid`, `layers`, `window`, `de
 | `C3Choice` | Auswahlkarte: `Text` ist der Titel, `Sub`, `Status`, `Tone`, `Badge`, `Icon` oder `Image` mit `ImageSize`, `Checked`, `Locked` mit dem Grund der Sperre, `Loading`, `FitHeight(breite)`. Karten im selben Behälter gehören zusammen | `CheckedChanged`, `Click` auch bei der schon gewählten Karte |
 | `C3Slider` | `Minimum`, `Maximum`, `Step`, `Value` | `ValueChanged` |
 | `C3Select` | `Add(text)`, `SelectedIndex`, `Selected` ist der Text. Eine lange Liste scrollt wie `C3Menu` und öffnet beim gewählten Eintrag | `SelectedChanged` |
-| `C3Tabs` | `Add(text)`, `Style` (`Track`, `Segment`, `Line`), `Selected`, `Select(index)`, `FitWidth()` | `SelectedChanged` |
-| `C3Nav` | `Add(text, symbol)`, `SetCount(index, text)`, `Selected`, `Select(index)`, `FitHeight` | `SelectedChanged` |
+| `C3Tabs` | `Add(text)`, `Style` (`Track`, `Segment`, `Line`), `Selected`, `Select(index)`, `FitWidth()`, `SetEnabled(index, bool)` und `IsEnabled(index)` für einzelne Tabs | `SelectedChanged` |
+| `C3Nav` | `Add(text, symbol)`, `SetCount(index, text)`, `Selected`, `Select(index)`, `FitHeight`, `SetEnabled(index, bool)`, `IsEnabled(index)`, `SetTip(index, text)` für den Tooltip eines Eintrags, etwa den Grund der Sperre | `SelectedChanged` |
 | `C3Steps` | `Add(text)`, `Active` (davor erledigt, danach offen, `Count` heißt alles erledigt, `-1` keiner aktiv), `SetState(index, zustand)` mit `active`, `done`, `error` oder leer, `GetState(index)`, `SetText(index, text)`, `Vertical`, `FitHeight(breite)`, `Clear()` | |
 | `C3Hint` | `Show(text, ton)` unter einem Feld | |
 | `C3Status` | `Text`, `Tone` für den Punkt, `Info` rechts, `Ink`, `FitWidth()` | |
@@ -96,6 +96,8 @@ Symbole für `Icon`, dieselben Namen wie im Web: `grid`, `layers`, `window`, `de
 | `C3Accordion` | `Add(titel, text)`, `Toggle(index)` | |
 
 Alles Bedienbare hat außerdem `Enabled`, `PerformClick()` und `Click`.
+
+Gesperrte Einträge in `C3Tabs` und `C3Nav` überspringen Maus und Pfeiltasten. `Select` im Programm erreicht sie weiterhin, und ein schon gewählter Eintrag bleibt beim Sperren gewählt. Gesperrte Schalter, Checkboxen und Radios zeigen eingeschaltet eine gedämpfte Akzentfläche.
 
 **Tabelle im Einzelnen**
 
@@ -133,7 +135,7 @@ Ohne Platz im Fenster:
 | `C3Dialog.Countdown(fenster, titel, text, aktion, sekunden, gefährlich, darüber)` | Rückfrage mit Ablaufzeit, `{0}` im Text ist die Restzeit. Standby zählt nicht mit. Liefert `C3Answer`: `Confirmed`, `Canceled` oder `Elapsed`. `darüber` ist optional: `true` legt sie über alle Fenster |
 | `C3Toast.Show(fenster, ton, titel, text)` | Kurze Rückmeldung. Erfolgsmeldungen immer hierüber, nie als Dialog |
 | `C3Tip.Set(baustein, text)` | Tooltip, erneut aufrufen ändert den Text, leer schaltet ihn ab. Bei Symbol-Buttons ist er auch der Name für Bildschirmleser, sonst eine Ergänzung |
-| `C3Menu` | `Add(text, symbol, kürzel, aktion)`, `AddDanger(text, symbol, aktion)`, `AddRule()`, `Clear()`, `Toggle(button)`, `ShowAt(baustein, punkt)`, `Close()`, `IsOpen`. Passt es nicht auf den Bildschirm, scrollt es mit Rad, Balken, Pfeiltasten, Bild auf und ab, Pos1 und Ende |
+| `C3Menu` | `Add(text, symbol, kürzel, aktion)`, `AddDanger(text, symbol, aktion)`, `AddRule()`, `Clear()`, `Toggle(button)`, `ShowAt(baustein, punkt)`, `Close()`, `IsOpen`. Ab 480 px Höhe oder wenn der Platz am Bildschirm nicht reicht, scrollt es mit Rad, Balken, Pfeiltasten, Bild auf und ab, Pos1 und Ende |
 | `C3Fade.Run(alt, neu)` | Weicher Wechsel zweier Bereiche an derselben Stelle. In PowerShell besser `Connect-C3Pages` |
 
 **Dialoge erscheinen immer.** Normalerweise liegen sie im Fenster. Fehlt es (`$null`), ist es noch nicht gezeigt, versteckt, minimiert, gesperrt oder kleiner als der Dialog, bekommt der Dialog ein eigenes Fenster in der Mitte des Bildschirms. Das Hauptfenster ist so lange gesperrt. Aufrufe vor dem ersten `Show`, in `FormClosing` und mit `ShowDialog` gehen damit wie bei `MessageBox`.
