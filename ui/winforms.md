@@ -134,7 +134,7 @@ Ohne Platz im Fenster:
 | `C3Dialog.Choose(fenster, titel, text, knöpfe)` | Bis zu drei Buttons: Hauptaktion, sichere Antwort, dritte Möglichkeit. Die dritte steht als Ghost-Button links. Liefert den Index, bei Escape `-1`. Ein fünfter Wert `true` macht die Hauptaktion rot. Langer Text scrollt, auch bei `Ask` und `Tell` |
 | `C3Dialog.Countdown(fenster, titel, text, aktion, sekunden, gefährlich, darüber)` | Rückfrage mit Ablaufzeit, `{0}` im Text ist die Restzeit. Standby zählt nicht mit. Liefert `C3Answer`: `Confirmed`, `Canceled` oder `Elapsed`. `darüber` ist optional: `true` legt sie über alle Fenster |
 | `C3Toast.Show(fenster, ton, titel, text)` | Kurze Rückmeldung. Erfolgsmeldungen immer hierüber, nie als Dialog |
-| `C3Tip.Set(baustein, text)` | Tooltip, erneut aufrufen ändert den Text, leer schaltet ihn ab. Bei Symbol-Buttons ist er auch der Name für Bildschirmleser, sonst eine Ergänzung |
+| `C3Tip.Set(baustein, text)` | Tooltip unter der Maus oder beim Durchgehen mit der Tastatur, erneut aufrufen ändert den Text, leer schaltet ihn ab. Bei Symbol-Buttons ist er auch der Name für Bildschirmleser, sonst eine Ergänzung |
 | `C3Menu` | `Add(text, symbol, kürzel, aktion)`, `AddDanger(text, symbol, aktion)`, `AddRule()`, `Clear()`, `Toggle(button)`, `ShowAt(baustein, punkt)`, `Close()`, `IsOpen`. Ab 480 px Höhe oder wenn der Platz am Bildschirm nicht reicht, scrollt es mit Rad, Balken, Pfeiltasten, Bild auf und ab, Pos1 und Ende |
 | `C3Fade.Run(alt, neu)` | Weicher Wechsel zweier Bereiche an derselben Stelle. In PowerShell besser `Connect-C3Pages` |
 

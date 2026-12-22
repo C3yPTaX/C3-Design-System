@@ -289,6 +289,9 @@ namespace C3Ui
         internal struct Blend { public byte Op, Flags, Alpha, Format; }
 
         [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+        [DllImport("user32.dll")] static extern short GetKeyState(int key);
+        // Geht der Nutzer gerade mit Tab oder den Pfeiltasten durch das Fenster?
+        internal static bool Walking() { foreach (int k in new[] { 9, 37, 38, 39, 40 }) if (GetKeyState(k) < 0) return true; return false; }
         [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
         [DllImport("user32.dll")] static extern IntPtr GetTopWindow(IntPtr h);
         [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, int which);
@@ -3262,8 +3265,10 @@ namespace C3Ui
         {
             readonly string text;
             readonly bool wrap;
+            readonly Form host;
             public Bubble(Form owner, string text, Rectangle near) : base(owner)
             {
+                host = owner; host.Move += Gone; host.Deactivate += Gone;
                 this.text = text; Radius = Theme.RadiusCheck;
                 int most = Theme.S(320), w = Draw.Measure(text, Theme.Caption);
                 wrap = w > most || text.IndexOf('\n') >= 0;
@@ -3276,6 +3281,9 @@ namespace C3Ui
                 FadeIn(Theme.S(2), Theme.Fast, Theme.Standard);
             }
             public void Away() { FadeOut(0); }
+            // Bewegt sich das Fenster oder verliert es den Fokus, bliebe der Tooltip an der alten Stelle stehen
+            void Gone(object s, EventArgs e) { Away(); }
+            protected override void Dispose(bool disposing) { if (disposing) { host.Move -= Gone; host.Deactivate -= Gone; } base.Dispose(disposing); }
             protected override void PaintBody(Graphics g, Rectangle r)
             {
                 Draw.Stroke(g, r, Radius, Theme.BorderStrong, Theme.S(1));
@@ -3300,7 +3308,7 @@ namespace C3Ui
                 {
                     p.MouseEnter += delegate { Show(); };
                     p.MouseLeave += delegate { Hide(); };
-                    p.GotFocus += delegate { if (Control.MouseButtons == MouseButtons.None) Show(); };   // nicht beim Klick
+                    p.GotFocus += delegate { if (Native.Walking()) Show(); };   // nur mit Tab oder Pfeiltaste, nicht wenn ein Fenster beim Öffnen den Fokus setzt
                     p.LostFocus += delegate { Hide(); };
                     p.KeyDown += delegate { Hide(); };
                     p.MouseDown += delegate { Hide(); };
