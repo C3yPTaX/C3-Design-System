@@ -1,6 +1,6 @@
 # C3yPTaX Designsprache
 
-Dunkel, modern, technisch, minimalistisch, professionell.
+Dunkel, ruhig, präzise. Glas über weichem Licht, mit Cyan als einzigem Akzent.
 
 Dieses Dokument beschreibt die verbindlichen Regeln. Die konkreten Werte stehen ausschließlich in [`tokens/tokens.json`](tokens/tokens.json). Wenn hier ein Wert genannt wird, dient er der Orientierung. Bei Abweichungen gilt die Token-Datei.
 
@@ -8,15 +8,15 @@ Dieses Dokument beschreibt die verbindlichen Regeln. Die konkreten Werte stehen 
 
 **Das Logo darf auffallen. Die Oberfläche hält sich zurück.**
 
-Die Markengrafiken von C3yPTaX sind bewusst futuristisch: Chip-Rahmen, Leuchtkonturen, Schaltkreislinien. Die Benutzeroberflächen übernehmen davon nur die Farbwelt und die Präzision, nicht die Effekte. Vorbild sind ruhige, hochwertige Desktop-Anwendungen.
+Die Markengrafiken von C3yPTaX sind bewusst futuristisch: Chip-Rahmen, Leuchtkonturen, Schaltkreislinien. Die Benutzeroberflächen übernehmen davon nur die Farbwelt und die Präzision, nicht die Effekte. Vorbild sind die aktuellen Oberflächen von Apple: durchscheinende Flächen, runde Formen, fließende Bewegung.
 
 | Wir wollen | Wir vermeiden |
 | --- | --- |
-| Nahezu schwarze Hintergründe, anthrazitfarbene Flächen | Neonflächen, Verläufe hinter Inhalten |
+| Nahezu schwarzer Hintergrund mit ruhenden Lichtfeldern, darüber Glas | Neonflächen, Verläufe auf Karten und Buttons |
 | Cyan gezielt für Hauptaktion, Fokus und Auswahl | Dauerhaftes Leuchten, Glow um Karten |
 | Klare Raster und großzügige Abstände | HUD-Elemente, Fadenkreuze, Scanlinien in Formularen |
-| Dezente Rahmen, abgerundete Ecken | Harte Kontraste zwischen allen Flächen |
-| Kurze, weiche Übergänge | Bounce, große Zooms, Endlosanimationen ohne Grund |
+| Feine Lichtkanten, große Radien, runde Buttons | Harte Kontraste zwischen allen Flächen |
+| Fließende Formwechsel, die weich auslaufen | Bounce, große Zooms, Endlosanimationen ohne Grund |
 | Kurze, vollständige Texte | Abgeschnittene Beschriftungen, Floskeln |
 
 Ein guter Test: Ein Screenshot der Anwendung sollte auch ohne Logo seriös wirken und mit Logo sofort als C3yPTaX erkennbar sein.
@@ -49,9 +49,12 @@ Die neutralen Grautöne sind leicht in Richtung des kühlen Blauschwarz der Mark
 | --- | --- | --- | --- |
 | Haupthintergrund | `color.bg.canvas` | `#0A0D10` | Fensterhintergrund |
 | Nebenhintergrund | `color.bg.subtle` | `#0E1215` | Seitenleiste, Titel- und Statusleiste |
-| Karte | `color.surface.card` | `#14181D` | Karten, Panels, Dialoge |
-| Eingabe | `color.surface.input` | `#1A1F25` | Eingabefelder, Dropdowns |
-| Popover | `color.surface.popover` | `#1C2127` | Menüs, Toasts, Tooltips |
+| Karte, deckend | `color.surface.card` | `#14181D` | Ersatz für `glass.panel` |
+| Eingabe, deckend | `color.surface.input` | `#1A1F25` | Ersatz für `glass.field` |
+| Popover, deckend | `color.surface.popover` | `#1C2127` | Tooltips, Ersatz für `glass.float` |
+| Glasfläche | `color.glass.panel` | `#14181DA3` | Karten, Seitenleiste |
+| Glas schwebend | `color.glass.float` | `#1C2127DB` | Menüs, Toasts, Dialoge, untere Leiste |
+| Glas vertieft | `color.glass.field` | `#0A0D108C` | Eingabefelder, Spur von Tabs |
 | Bedienelement | `color.surface.control` | `#20262D` | Sekundäre Buttons |
 | Trennlinie | `color.border.subtle` | `#232A31` | Tabellenzeilen, Trenner |
 | Rahmen | `color.border.default` | `#2E363F` | Karten, Dialoge |
@@ -62,7 +65,8 @@ Die neutralen Grautöne sind leicht in Richtung des kühlen Blauschwarz der Mark
 | Deaktiviert | `color.text.disabled` | `#5E6670` | Deaktivierte Elemente |
 | Akzent | `color.accent.default` | `#19D4DC` | Hauptaktion, Fokus, aktive Auswahl |
 | Akzent Hover | `color.accent.hover` | `#4DE2E8` | Hover, Fokusring, Links |
-| Akzent Hintergrund | `color.accent.subtle` | `#0E2A2E` | Ausgewählte Zeile, aktive Navigation |
+| Akzent auf Glas | `color.glass.active` | `#19D4DC29` | Aktive Navigation, aktiver Tab, ausgewählte Zeile |
+| Akzent Hintergrund | `color.accent.subtle` | `#0E2A2E` | Info-Hinweise. Ohne Glas auch die aktive Auswahl |
 | Erfolg | `color.status.success` | `#3FD97A` | Verbunden, gespeichert |
 | Warnung | `color.status.warning` | `#F5A524` | Achtung, Update nötig |
 | Fehler | `color.status.danger` | `#FF6B70` | Fehlertext und Symbole |
@@ -74,10 +78,25 @@ Die Farben unter `color.brand` sind **nur für Logo, Splash und Marketing**. Sie
 
 1. **Sparsam.** Pro Ansicht gibt es höchstens eine gefüllte Cyan-Fläche: die Hauptaktion. Alles andere nutzt Cyan nur als Linie, Text oder Symbol.
 2. **Grün ist Status.** Grün bedeutet Erfolg oder Verbindung und wird nie als Dekoration oder zweiter Akzent verwendet.
-3. **Flächen staffeln sich nach Höhe.** Je weiter vorne eine Fläche liegt, desto heller ist sie: canvas, card, input, popover.
+3. **Flächen staffeln sich nach Höhe.** Je weiter vorne eine Fläche liegt, desto heller und dichter ist sie: Hintergrund, Karte, Menü. Eingabefelder sind vertieft und dunkler als ihre Karte.
 4. **Status nie nur über Farbe.** Immer Text oder Symbol dazu.
-5. **Kontraste:** Text mindestens 4,5:1, Bedienelemente und Fokusring mindestens 3:1. `scripts/check.py` prüft das für alle festgelegten Kombinationen.
+5. **Kontraste:** Text mindestens 4,5:1, Bedienelemente und Fokusring mindestens 3:1. `scripts/check.py` prüft das für alle festgelegten Kombinationen, auch für Text auf Glas über der hellsten Stelle der Lichtfelder.
 6. **Keine Farbwerte im Code.** Projekte lesen Farben aus den Token-Dateien.
+
+### Glas
+
+Eine Glasfläche besteht aus vier Teilen, alle aus den Tokens:
+
+1. **Fläche** in `glass.panel` oder `glass.float`.
+2. **Unschärfe** dahinter mit `glass.blur` und `glass.saturate`.
+3. **Lichtkante** von 1 px, oben links in `glass.edge`, sonst `glass.edgeLow`. Sie ersetzt den Rahmen.
+4. **Lichtpunkt** in `glass.sheen`, der dem Mauszeiger folgt. Nur auf Karten.
+
+Regeln:
+
+- Hinter dem Glas liegen genau einmal pro Fenster drei ruhende Lichtfelder (`color.light`). Sie bewegen sich nicht und liegen nie auf Karten.
+- Glas liegt nicht auf Glas. In einer Karte gliedern Linien in `glass.line` und vertiefte Flächen in `glass.field`. Nur Schwebendes wie Menüs und Dialoge darf darüber.
+- Ohne Transparenz (WinForms, Systemeinstellung, alte Browser) treten die deckenden Farben aus `surface` an die Stelle. `c3.css` erledigt das selbst.
 
 ## 4. Typografie
 
@@ -85,8 +104,8 @@ Systemschriften statt Webfonts: Segoe UI unter Windows, SF Pro unter macOS. Für
 
 | Stil | Größe | Gewicht | Verwendung |
 | --- | --- | --- | --- |
-| `display` | 28 px | Semibold | Selten: Kennzahlen, leere Startseiten |
-| `title` | 20 px | Semibold | Seitentitel, einmal pro Ansicht |
+| `display` | 28 px | Semibold | Seitentitel, einmal pro Ansicht. Kennzahlen |
+| `title` | 20 px | Semibold | Anmeldung, Titel in kleinen Fenstern |
 | `heading` | 16 px | Semibold | Karten- und Dialogtitel |
 | `label` | 13 px | Semibold | Feldbeschriftungen, Buttons, Tabs |
 | `body` | 14 px | Regular | Fließtext, Tabellen, Eingaben |
@@ -111,19 +130,19 @@ Alle Abstände folgen einem 4-Pixel-Raster (`space.1` = 4 px bis `space.12` = 48
 | Symbol zu Text, Elemente in einem Button | 8 px |
 | Beschriftung zu Feld | 6 px |
 | Felder untereinander | 16 px |
-| Innenabstand von Karten | 20 px |
+| Innenabstand von Karten | 24 px, auf dem Handy 20 px |
 | Innenabstand von Dialogen | 24 px seitlich |
 | Karten untereinander | 16 px |
-| Seitenrand | 32 px, auf kleinen Bildschirmen 16 px |
+| Seitenrand | 24 px, auf dem Handy 16 px |
 | Abschnitte | 32 px |
 
 | Element | Höhe |
 | --- | --- |
-| Button und Eingabefeld, Standard | 32 px |
-| Kompakt | 28 px |
-| Groß, nur für einzelne Hauptaktionen | 40 px |
-| Tabellenzeile | 40 px, kompakt 32 px |
-| Navigationseintrag | 36 px |
+| Button und Eingabefeld, Standard | 40 px |
+| Kompakt | 32 px |
+| Groß, für einzelne Hauptaktionen und Touch | 44 px |
+| Tabellenzeile | 44 px, kompakt 36 px |
+| Navigationseintrag | 40 px, untere Leiste 52 px |
 | Titelleiste | 44 px |
 | Seitenleiste | 232 px breit |
 
@@ -133,12 +152,14 @@ Ausrichtung: Beschriftungen stehen über den Feldern und sind linksbündig. Akti
 
 | Radius | Wert | Für |
 | --- | --- | --- |
-| `xs` | 4 px | Checkbox, Badge, Tooltip |
-| `sm` | 6 px | Buttons, Eingabefelder, Menüeinträge |
-| `md` | 8 px | Menüs, Toasts, Hinweisboxen |
-| `lg` | 10 px | Karten, Panels |
-| `xl` | 14 px | Dialoge |
-| `full` | rund | Schalter, Statuspunkte |
+| `xs` | 6 px | Checkbox, Tooltip |
+| `sm` | 12 px | Eingabefelder, Navigations- und Menüeinträge, ausgewählte Zeilen |
+| `md` | 16 px | Menüs, Toasts, Hinweisboxen |
+| `lg` | 24 px | Karten, Seitenleiste |
+| `xl` | 28 px | Dialoge |
+| `full` | rund | Buttons, Tabs, Badges, Suche, Schalter |
+
+Radien sind konzentrisch: Der innere Radius ist der äußere minus Abstand. Ein Menü mit 16 px und 4 px Innenabstand hat Einträge mit 12 px.
 
 Rahmen sind 1 px breit. Schatten gibt es nur für schwebende Elemente (Menüs, Toasts, Dialoge) und als Hover-Rückmeldung bei Karten. Ruhende Flächen haben keinen Schatten.
 
@@ -152,8 +173,9 @@ Bewegung erklärt, was passiert: Etwas erscheint, wechselt oder reagiert. Sie so
 | `fast` | 120 ms | Hover, Fokus, Checkbox, Schließen |
 | `normal` | 180 ms | Tabs, Dropdowns, Statuswechsel |
 | `slow` | 250 ms | Dialoge, aufklappende Bereiche, Toasts |
+| `glide` | 320 ms | Fließende Formwechsel: gleitende Markierungen, Suche, Button zu Fortschritt |
 
-Bewegungswege sind klein: 2 px Anheben, 4 px Verschieben, höchstens 8 px. Elemente erscheinen mit `enter` (schneller Start, weiches Abbremsen) und verschwinden schneller mit `exit`. Reduzierte Bewegung entfernt Wege und Skalierung, Farbwechsel bleiben.
+Bewegungswege sind klein: 2 px Anheben, 4 px Verschieben, höchstens 8 px. Was seine Form ändert, fließt mit `liquid`: Die vordere Kante geht vor, die hintere zieht nach. Nichts schwingt über. Elemente erscheinen mit `enter` (schneller Start, weiches Abbremsen) und verschwinden schneller mit `exit`. Reduzierte Bewegung entfernt Wege und Skalierung, Farbwechsel bleiben.
 
 Alle Details, erlaubte Animationen pro Komponente und die Umsetzung in WinForms: [guidelines/motion.md](guidelines/motion.md).
 
@@ -165,9 +187,9 @@ Jedes interaktive Element hat diese Zustände, in dieser Reihenfolge der Wichtig
 | --- | --- |
 | Normal | Ruhig, ohne Akzent |
 | Hover | Fläche eine Stufe heller oder Rahmen kräftiger, 120 ms |
-| Gedrückt | Fläche dunkler, Button minimal kleiner (0,98), 80 ms |
+| Gedrückt | Fläche dunkler, Button minimal kleiner (0,97), 80 ms |
 | Fokus (Tastatur) | 2 px Ring in `accent.hover` mit 2 px Abstand. Nie entfernen |
-| Ausgewählt | Hintergrund `accent.subtle`, Text oder Symbol in `accent.text` |
+| Ausgewählt | Hintergrund `glass.active`, Text oder Symbol in `accent.text` |
 | Deaktiviert | Fläche `surface.disabled`, Text `text.disabled`, keine Hover-Reaktion |
 | Fehler | Rahmen und Meldung in `status.danger`, Meldung direkt unter dem Feld |
 | Laden | Spinner im Element, Text bleibt erhalten oder wird ersetzt, Element gesperrt |
@@ -181,9 +203,10 @@ Texte sind Teil des Designs. Kurz, natürlich, vollständig lesbar. Keine Gedank
 - Kontraste wie unter Farbe beschrieben, automatisch geprüft.
 - Alles ist per Tastatur bedienbar, die Reihenfolge folgt dem Layout.
 - Fokus ist immer sichtbar.
-- Klickflächen mindestens 28 px hoch, in Touch-Oberflächen 40 px.
+- Klickflächen mindestens 32 px hoch, in Touch-Oberflächen 44 px.
 - Symbole ohne Text haben einen Tooltip und eine zugängliche Bezeichnung.
-- Systemeinstellung für reduzierte Bewegung wird respektiert.
+- Systemeinstellungen für reduzierte Bewegung und reduzierte Transparenz werden respektiert.
+- Was Halten verlangt, geht auch mit einem Klick und einer Rückfrage.
 - Skalierung bis 150 Prozent ohne abgeschnittene Texte.
 
 ## 11. Komponenten
@@ -191,7 +214,7 @@ Texte sind Teil des Designs. Kurz, natürlich, vollständig lesbar. Keine Gedank
 Technologieunabhängige Spezifikationen stehen in [`components/`](components/):
 
 - [Buttons](components/buttons.md)
-- [Formulare](components/forms.md): Eingabefelder, Dropdowns, Checkboxen, Schalter
+- [Formulare](components/forms.md): Eingabefelder, Suche, Dropdowns, Checkboxen, Schalter
 - [Container](components/containers.md): Karten, Panels, Dialoge
 - [Navigation](components/navigation.md): Seitenleiste, Tabs, Menüs
 - [Rückmeldung](components/feedback.md): Status, Hinweise, Toasts, Laden, Fehler

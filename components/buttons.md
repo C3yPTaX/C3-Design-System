@@ -5,31 +5,46 @@
 | Variante | Fläche | Text | Einsatz |
 | --- | --- | --- | --- |
 | Primär | `accent.default` | `text.onAccent` | Die eine Hauptaktion eines Bereichs: Speichern, Anlegen, Starten |
-| Sekundär | `surface.control` | `text.primary` | Alle anderen Aktionen: Abbrechen, Exportieren |
+| Sekundär | `glass.control`, Rahmen `glass.line` | `text.primary` | Alle anderen Aktionen: Abbrechen, Exportieren |
 | Ghost | transparent | `text.secondary` | Werkzeugleisten, Tabellenzeilen, Schließen-Symbol |
 | Destruktiv | `status.dangerSolid` | Weiß | Endgültiges Löschen, meist im Bestätigungsdialog |
+| Halten | `status.dangerSubtle`, Füllung `status.dangerSolid` | `status.danger`, auf der Füllung Weiß | Löschen ohne Dialog |
 
 ## Maße
 
 | Größe | Höhe | Innenabstand seitlich | Einsatz |
 | --- | --- | --- | --- |
-| Klein | 28 px | 12 px | Tabellenzeilen, Werkzeugleisten, Karten |
-| Standard | 32 px | 16 px | Überall sonst |
-| Groß | 40 px | 20 px | Einzelne Hauptaktion auf leeren Seiten oder im Startbildschirm |
+| Klein | 32 px | 12 px | Tabellenzeilen, Werkzeugleisten, Karten |
+| Standard | 40 px | 16 px | Überall sonst |
+| Groß | 44 px | 20 px | Einzelne Hauptaktion auf leeren Seiten, Touch |
 
-Symbol-Buttons sind quadratisch (28 oder 32 px) mit 16 px Symbol. Radius `sm`, Schrift `label`, Abstand Symbol zu Text 8 px.
+Symbol-Buttons sind rund (32 oder 40 px) mit 16 px Symbol. Radius `full`, Schrift `label`, Abstand Symbol zu Text 8 px.
 
 ## Zustände
 
 | Zustand | Primär | Sekundär | Ghost |
 | --- | --- | --- | --- |
-| Hover | `accent.hover` plus 4 px Ring mit 14 Prozent Cyan | `surface.controlHover` | Fläche `surface.control`, Text `text.primary` |
-| Gedrückt | `accent.pressed`, Skalierung 0,98 | `surface.controlPressed`, 0,98 | wie Hover, 0,98 |
+| Hover | `accent.hover` plus 4 px Ring mit 14 Prozent Cyan | `surface.controlHover` | Fläche `glass.line`, Text `text.primary` |
+| Gedrückt | `accent.pressed`, Skalierung 0,97 | `surface.controlPressed`, 0,97 | wie Hover, 0,97 |
 | Fokus | 2 px Ring `border.focus`, 2 px Abstand | gleich | gleich |
 | Deaktiviert | `surface.disabled`, Text `text.disabled` | gleich | gleich |
 | Laden | Spinner links, Text wird zur Verlaufsform (`Wird gespeichert`), gesperrt | gleich | gleich |
 
 Der destruktive Button wird beim Hover dunkler statt heller, damit der weiße Text lesbar bleibt.
+
+## Halten zum Bestätigen
+
+- Beschriftung nennt die Geste: `Zum Löschen halten`.
+- Funktioniert mit Maus, Finger, Enter und Leertaste. Loslassen vor dem Ende bricht ab.
+- Ein kurzer Klick öffnet den Bestätigungsdialog. So bleibt die Aktion erreichbar, wenn jemand nicht halten kann.
+- Danach zeigt ein Toast das Ergebnis.
+
+## Button wird Fortschritt
+
+- Nur bei bekannter Dauer über 1 Sekunde. Sonst der Spinner aus der Tabelle oben.
+- Die Breite bleibt stehen. Aus der Fläche wird ein 8 px hoher Balken, darüber steht der Prozentwert.
+- Fertig: Haken und Ergebnis (`Installiert`), nach etwa 2 Sekunden wieder die Beschriftung.
+- Fehler: Fläche in `status.dangerSolid` mit `Erneut versuchen`. Die Ursache steht daneben oder in einem Toast.
 
 ## Regeln
 

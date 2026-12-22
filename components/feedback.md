@@ -14,7 +14,7 @@ Status wird immer mit Text oder Symbol gezeigt, nie nur über Farbe.
 
 ## Badge
 
-22 px hoch, Radius `xs`, `caption` in Semibold, 6 px Statuspunkt vor dem Text. Für Zustände in Tabellen und Karten: `Verbunden`, `Entwurf`, `Update verfügbar`. Beim Statuswechsel gehen die Farben in `normal` über, dazu ein kurzer Einblendimpuls in `slow`.
+22 px hoch, Radius `full`, `caption` in Semibold, 6 px Statuspunkt vor dem Text. Für Zustände in Tabellen und Karten: `Verbunden`, `Entwurf`, `Update verfügbar`. Beim Statuswechsel gehen die Farben in `normal` über, dazu ein kurzer Einblendimpuls in `slow`.
 
 ## Hinweisbox
 
@@ -28,9 +28,9 @@ Für kurze Rückmeldungen auf eine Aktion, die nicht im Blickfeld liegt.
 
 | Eigenschaft | Wert |
 | --- | --- |
-| Position | Unten rechts, 20 px Abstand zum Fensterrand |
+| Position | Unten rechts, 20 px Abstand zum Fensterrand. Auf dem Handy über der unteren Leiste |
 | Breite | 360 px |
-| Fläche | `surface.popover`, Rahmen `border.strong`, Radius `md`, Schatten `md` |
+| Fläche | `glass.float` mit Lichtkante, Radius `md`, Schatten `md` |
 | Inhalt | Statussymbol, Titel `label`, ein Satz `small`, Schließen-Symbol |
 | Dauer | 5 Sekunden, Fehler bleiben bis zum Schließen |
 | Anzahl | Höchstens drei gleichzeitig, der älteste geht zuerst |
@@ -46,12 +46,13 @@ Keine Toasts für Fehler, die eine Entscheidung brauchen. Dafür ist ein Dialog 
 | Unter 300 ms | Nichts anzeigen |
 | Aktion auf einem Button | Spinner im Button, Text in Verlaufsform, Button gesperrt |
 | Bereich lädt Inhalt | Skeleton in der Form des späteren Inhalts |
-| Dauer bekannt | Fortschrittsbalken 4 px mit Prozentangabe |
+| Dauer einer Aktion bekannt | [Button wird Fortschritt](buttons.md) |
+| Dauer eines Vorgangs bekannt | Fortschrittsbalken 4 px mit Prozentangabe |
 | Dauer unbekannt | Unbestimmter Balken oder Spinner mit kurzem Text (`Geräte werden gesucht`) |
 
 - Spinner 16 px, 2 px Linie, eine Umdrehung in `spin`, linear.
 - Fortschrittsbalken: Spur `surface.controlHover`, Balken `accent.default`, rund.
-- Skeleton: Flächen in `surface.input`, sanftes Schimmern über `loop`. Inhalt blendet danach in `normal` ein.
+- Skeleton: Flächen in `surface.control`, sanftes Schimmern über `loop`. Zeilen, Symbole und Abstände haben die Maße des Inhalts, damit bei der Übergabe nichts springt. Übergeben wird Zeile für Zeile, siehe [motion.md](../guidelines/motion.md).
 - Bei reduzierter Bewegung schimmert nichts und der unbestimmte Balken steht still.
 
 ## Leerer Zustand

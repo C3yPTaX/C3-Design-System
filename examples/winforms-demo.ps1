@@ -45,7 +45,7 @@ namespace C3Demo
 
         public static GraphicsPath Rounded(Rectangle r, int radius)
         {
-            int d = radius * 2;
+            int d = Math.Max(1, Math.Min(radius * 2, Math.Min(r.Width, r.Height)));   // Radius.Full wird zur halben Höhe
             var p = new GraphicsPath();
             p.AddArc(r.X, r.Y, d, d, 180, 90);
             p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
@@ -71,7 +71,7 @@ namespace C3Demo
     public class C3Button : Control
     {
         public Color Fill, FillHover, FillPressed, FillDisabled, TextColor, TextDisabled, FocusColor;
-        public int Radius = 6;
+        public int Radius = 9999;
         public int HoverMs = 120;
         public int PressMs = 80;
 
@@ -143,13 +143,13 @@ namespace C3Demo
     public class C3Card : Panel
     {
         public Color Fill, Border;
-        public int Radius = 10;
+        public int Radius = 24;
 
         public C3Card()
         {
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
                      ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
-            Padding = new Padding(20);
+            Padding = new Padding(24);
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -171,7 +171,7 @@ namespace C3Demo
 [System.Windows.Forms.Application]::EnableVisualStyles()
 
 function New-C3Font([string]$style) {
-    $semibold = @{ Title = 'Xl'; Heading = 'Lg'; Label = 'Sm' }
+    $semibold = @{ Display = '3xl'; Title = 'Xl'; Heading = 'Lg'; Label = 'Sm' }
     $regular  = @{ Body = 'Md'; Small = 'Sm'; Caption = 'Xs' }
     if ($semibold.ContainsKey($style)) { return New-Object System.Drawing.Font('Segoe UI Semibold', $C3.Font.SizePt[$semibold[$style]]) }
     return New-Object System.Drawing.Font($C3.Font.Family.Ui, $C3.Font.SizePt[$regular[$style]])
@@ -189,7 +189,7 @@ function New-C3Button([string]$text, [string]$variant, [int]$x, [int]$y, [int]$w
     $b.Text = $text; $b.Font = New-C3Font 'Label'
     $b.Size = New-Object System.Drawing.Size($w, $C3.Size.Control.Md)
     $b.Location = New-Object System.Drawing.Point($x, $y)
-    $b.Radius = $C3.Radius.Sm
+    $b.Radius = $C3.Radius.Full
     $b.HoverMs = $C3.Motion.DurationMs.Fast
     $b.PressMs = $C3.Motion.DurationMs.Instant
     $b.FillDisabled = $C3.Color.Surface.Disabled
@@ -226,61 +226,56 @@ $side.Add_Paint({ param($s, $e)
     $p = New-Object System.Drawing.Pen($C3.Color.Border.Subtle)
     $e.Graphics.DrawLine($p, $s.Width - 1, 0, $s.Width - 1, $s.Height); $p.Dispose() })
 $side.Controls.Add((New-C3Label 'Anwendung' 'Caption' $C3.Color.Text.Muted 24 20))
-$navActive = New-Object System.Windows.Forms.Panel
-$navActive.Location = New-Object System.Drawing.Point(12, 44); $navActive.Size = New-Object System.Drawing.Size(208, 36)
+$navActive = New-Object C3Demo.C3Card
+$navActive.Location = New-Object System.Drawing.Point(12, 44); $navActive.Size = New-Object System.Drawing.Size(208, $C3.Size.Control.Md)
+$navActive.Fill = $C3.Color.Accent.Subtle; $navActive.Border = $C3.Color.Accent.Subtle; $navActive.Radius = $C3.Radius.Sm
 $navActive.BackColor = $C3.Color.Accent.Subtle
-$navBar = New-Object System.Windows.Forms.Panel
-$navBar.Location = New-Object System.Drawing.Point(0, 9); $navBar.Size = New-Object System.Drawing.Size(3, 18); $navBar.BackColor = $C3.Color.Accent.Default
-$navActive.Controls.Add($navBar)
-$navActive.Controls.Add((New-C3Label 'Übersicht' 'Body' $C3.Color.Text.Primary 14 8))
+$navActive.Controls.Add((New-C3Label 'Übersicht' 'Body' $C3.Color.Text.Primary 14 10))
 $side.Controls.Add($navActive)
-$side.Controls.Add((New-C3Label 'Geräte' 'Body' $C3.Color.Text.Secondary 26 92))
-$side.Controls.Add((New-C3Label 'Einstellungen' 'Body' $C3.Color.Text.Secondary 26 128))
+$side.Controls.Add((New-C3Label 'Geräte' 'Body' $C3.Color.Text.Secondary 26 98))
+$side.Controls.Add((New-C3Label 'Einstellungen' 'Body' $C3.Color.Text.Secondary 26 140))
 
 # Inhalt
 $content = New-Object System.Windows.Forms.Panel
 $content.Dock = 'Fill'; $content.BackColor = $C3.Color.Bg.Canvas
-$content.Controls.Add((New-C3Label 'Übersicht' 'Title' $C3.Color.Text.Primary 32 28))
-$content.Controls.Add((New-C3Label 'Profile, Geräte und letzte Aktivitäten' 'Body' $C3.Color.Text.Muted 33 62))
+$content.Controls.Add((New-C3Label 'Übersicht' 'Display' $C3.Color.Text.Primary 28 22))
+$content.Controls.Add((New-C3Label 'Profile, Geräte und letzte Aktivitäten' 'Body' $C3.Color.Text.Secondary 32 66))
 
 $card = New-Object C3Demo.C3Card
 $card.Fill = $C3.Color.Surface.Card; $card.Border = $C3.Color.Border.Subtle; $card.Radius = $C3.Radius.Lg
-$card.Location = New-Object System.Drawing.Point(32, 104); $card.Size = New-Object System.Drawing.Size(520, 240)
+$card.Location = New-Object System.Drawing.Point(32, 104); $card.Size = New-Object System.Drawing.Size(520, 256)
 $card.BackColor = $C3.Color.Surface.Card   # Ecken werden in der Farbe des Elternelements gezeichnet
-$card.Controls.Add((New-C3Label 'Neues Profil' 'Heading' $C3.Color.Text.Primary 20 18))
-$card.Controls.Add((New-C3Label 'Profilname' 'Label' $C3.Color.Text.Secondary 20 62))
+$card.Controls.Add((New-C3Label 'Neues Profil' 'Heading' $C3.Color.Text.Primary 24 22))
+$card.Controls.Add((New-C3Label 'Profilname' 'Label' $C3.Color.Text.Secondary 24 66))
 
 # Eingabefeld: native TextBox in einem Rahmen-Panel
-$inputFrame = New-Object System.Windows.Forms.Panel
-$inputFrame.Location = New-Object System.Drawing.Point(20, 84); $inputFrame.Size = New-Object System.Drawing.Size(480, $C3.Size.Control.Md)
+$inputFrame = New-Object C3Demo.C3Card
+$inputFrame.Location = New-Object System.Drawing.Point(24, 90); $inputFrame.Size = New-Object System.Drawing.Size(472, $C3.Size.Control.Md)
 $inputFrame.BackColor = $C3.Color.Surface.Input
-$inputFrame.Padding = New-Object System.Windows.Forms.Padding(12, 7, 12, 0)
-$script:inputBorder = $C3.Color.Border.Control
-$inputFrame.Add_Paint({ param($s, $e)
-    $p = New-Object System.Drawing.Pen($script:inputBorder)
-    $e.Graphics.DrawRectangle($p, 0, 0, $s.Width - 1, $s.Height - 1); $p.Dispose() })
+$inputFrame.Padding = New-Object System.Windows.Forms.Padding(12, 11, 12, 0)
+$inputFrame.Fill = $C3.Color.Surface.Input; $inputFrame.Border = $C3.Color.Border.Control; $inputFrame.Radius = $C3.Radius.Sm
 $tb = New-Object System.Windows.Forms.TextBox
 $tb.BorderStyle = 'None'; $tb.Dock = 'Fill'; $tb.BackColor = $C3.Color.Surface.Input; $tb.ForeColor = $C3.Color.Text.Primary
 $tb.Font = New-C3Font 'Body'
-$tb.Add_GotFocus({ $script:inputBorder = $C3.Color.Accent.Default; $inputFrame.Invalidate() })
-$tb.Add_LostFocus({ $script:inputBorder = $C3.Color.Border.Control; $inputFrame.Invalidate() })
+$tb.Add_GotFocus({ $inputFrame.Border = $C3.Color.Accent.Default; $inputFrame.Invalidate() })
+$tb.Add_LostFocus({ $inputFrame.Border = $C3.Color.Border.Control; $inputFrame.Invalidate() })
 $inputFrame.Controls.Add($tb)
 $card.Controls.Add($inputFrame)
 
-$hint = New-C3Label 'Das Profil kann später jederzeit geändert werden.' 'Caption' $C3.Color.Text.Muted 20 124
+$hint = New-C3Label 'Das Profil kann später jederzeit geändert werden.' 'Caption' $C3.Color.Text.Muted 24 138
 $card.Controls.Add($hint)
 
-$btnCancel = New-C3Button 'Abbrechen' 'Secondary' 288 184 100
-$btnSave = New-C3Button 'Profil anlegen' 'Primary' 396 184 104
+$btnCancel = New-C3Button 'Abbrechen' 'Secondary' 260 192 108
+$btnSave = New-C3Button 'Profil anlegen' 'Primary' 376 192 120
 $card.Controls.AddRange(@($btnCancel, $btnSave))
 
 $btnSave.Add_Click({
     if ([string]::IsNullOrWhiteSpace($tb.Text)) {
-        $script:inputBorder = $C3.Color.Status.Danger; $inputFrame.Invalidate()
+        $inputFrame.Border = $C3.Color.Status.Danger; $inputFrame.Invalidate()
         $hint.Text = 'Bitte einen Namen eingeben.'; $hint.ForeColor = $C3.Color.Status.Danger
         return
     }
-    $script:inputBorder = $C3.Color.Border.Control; $inputFrame.Invalidate()
+    $inputFrame.Border = $C3.Color.Border.Control; $inputFrame.Invalidate()
     $hint.Text = "$($tb.Text.Trim()) wurde angelegt."; $hint.ForeColor = $C3.Color.Status.Success
     $tb.Clear()
 })

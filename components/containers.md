@@ -4,36 +4,36 @@
 
 | Eigenschaft | Wert |
 | --- | --- |
-| Fläche | `surface.card` |
-| Rahmen | 1 px `border.subtle` |
+| Fläche | `glass.panel` mit `glass.blur`, ohne Glas `surface.card` |
+| Rahmen | Lichtkante 1 px, `glass.edge` nach `glass.edgeLow`, ohne Glas `border.subtle` |
 | Radius | `lg` |
-| Innenabstand | 20 px |
+| Innenabstand | 24 px, auf dem Handy 20 px |
 | Abstand zwischen Karten | 16 px |
 | Schatten | keiner |
 
 Kopfzeile: Titel `heading` links, optionale Aktion (Ghost-Button klein) rechts, 16 px Abstand zum Inhalt. Untertitel in `small` und `text.muted` direkt unter dem Titel.
 
-**Interaktive Karte** (die ganze Karte ist klickbar): Beim Hover hebt sie sich um 2 px, der Rahmen wird `border.strong`, Schatten `sm`. Dauer `normal` mit `enter`. Nicht klickbare Karten reagieren nicht auf Hover.
+**Interaktive Karte** (die ganze Karte ist klickbar): Beim Hover hebt sie sich um 2 px, Schatten `md`. Dauer `normal` mit `enter`. Nicht klickbare Karten zeigen beim Hover nur den Lichtpunkt.
 
-Karten werden nicht verschachtelt. Innerhalb einer Karte gliedern Trennlinien (`border.subtle`) oder Abstände.
+Karten werden nicht verschachtelt. Innerhalb einer Karte gliedern Trennlinien (`glass.line`), Abstände oder vertiefte Flächen in `glass.field` mit Radius `sm`.
 
 ## Panel
 
-Ein Panel ist ein fester Bereich des Fensters wie Seitenleiste, Eigenschaftenleiste oder Statusleiste. Fläche `bg.subtle`, abgegrenzt durch eine 1 px Linie in `border.subtle`, ohne Radius.
+Ein Panel ist ein fester Bereich des Fensters wie Seitenleiste, Eigenschaftenleiste oder Statusleiste. Mit Glas schwebt es mit 24 px Abstand zum Rand und sieht aus wie eine Karte. Ohne Glas liegt es fest am Rand: Fläche `bg.subtle`, 1 px Linie in `border.subtle`, ohne Radius.
 
 ## Dialog
 
 | Eigenschaft | Wert |
 | --- | --- |
 | Breite | 400 bis 560 px, Standard 460 px |
-| Fläche | `surface.card` |
-| Rahmen | 1 px `border.default` |
+| Fläche | `glass.float`, ohne Glas `surface.card` |
+| Rahmen | Lichtkante, ohne Glas 1 px `border.default` |
 | Radius | `xl` |
 | Schatten | `lg` |
 | Abdunklung | `bg.overlay` |
 | Kopf | Titel `heading`, optional Untertitel `small`. Schließen-Symbol rechts oben |
 | Inhalt | 20 px oben und unten, 24 px seitlich, Felder mit 16 px Abstand |
-| Fuß | Trennlinie oben, Buttons rechtsbündig mit 8 px Abstand, Hauptaktion ganz rechts |
+| Fuß | Buttons rechtsbündig mit 8 px Abstand, Hauptaktion ganz rechts |
 
 Verhalten:
 

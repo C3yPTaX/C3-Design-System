@@ -4,7 +4,7 @@
 
 ```
 Beschriftung            label, text.secondary
-[ Eingabefeld        ]  32 px hoch
+[ Eingabefeld        ]  40 px hoch
 Hilfetext oder Fehler   caption
 ```
 
@@ -17,17 +17,17 @@ Hilfetext oder Fehler   caption
 
 | Eigenschaft | Wert |
 | --- | --- |
-| Höhe | 32 px (`size.control.md`) |
-| Fläche | `surface.input` |
+| Höhe | 40 px (`size.control.md`) |
+| Fläche | `glass.field`, ohne Glas `surface.input` |
 | Rahmen | 1 px `border.control` |
 | Radius | `sm` |
-| Text | `body`, `text.primary` |
+| Text | `body`, `text.primary`. Auf Touch-Geräten 16 px, sonst vergrößert iOS die Seite |
 | Platzhalter | `text.muted` |
 | Innenabstand | 12 px, mit Symbol links 34 px |
 
 | Zustand | Darstellung |
 | --- | --- |
-| Hover | Rahmen `text.disabled` |
+| Hover | Rahmen `text.muted` |
 | Fokus | Rahmen `accent.default` plus 1 px innerer Ring in derselben Farbe |
 | Fehler | Rahmen `status.danger`, Meldung mit Fehlersymbol darunter |
 | Deaktiviert | Fläche `surface.disabled`, Rahmen `border.subtle`, Text `text.disabled` |
@@ -35,20 +35,27 @@ Hilfetext oder Fehler   caption
 
 Validierung erst beim Verlassen des Feldes oder beim Absenden, nicht bei jedem Tastendruck. Sobald der Fehler behoben ist, verschwindet die Meldung sofort.
 
+## Suche
+
+- In Werkzeugleisten ein runder Symbol-Button (40 px), der beim Fokus auf 240 px aufgeht. Mit Inhalt bleibt sie offen, leer geht sie beim Verlassen zu.
+- Es ist immer ein echtes Eingabefeld mit Bezeichnung, auch geschlossen. Tab öffnet es.
+- Escape leert zuerst, dann schließt es.
+- Ist die Suche der Hauptzweck der Seite, steht sie offen als normales Eingabefeld.
+
 ## Dropdown
 
 - Gleiche Maße wie das Eingabefeld, rechts ein Chevron in `text.muted`.
-- Die Liste ist ein Popover: Fläche `surface.popover`, Rahmen `border.strong`, Radius `md`, Schatten `md`, 4 px Innenabstand, 4 px unter dem Feld.
-- Einträge 32 px hoch, Radius `xs`, Hover `surface.controlHover`, gewählter Eintrag in `accent.text`.
+- Die Liste ist ein Popover: Fläche `glass.float` mit Lichtkante, Radius `md`, Schatten `md`, 4 px Innenabstand, 4 px unter dem Feld.
+- Einträge 36 px hoch, Radius `sm`, Hover `glass.line`, gewählter Eintrag in `accent.text`.
 - Tastatur: Pfeiltasten wechseln, Enter wählt, Escape schließt und gibt den Fokus zurück.
-- Bewegung: Öffnen `normal` mit `enter`, 4 px Weg und Skalierung von 0,98. Schließen `fast` mit `exit`. Chevron dreht 180 Grad.
+- Bewegung: wächst aus dem Feld, `slow` mit `liquid`. Schließen `fast` mit `exit`. Chevron dreht 180 Grad.
 - Ab etwa zehn Einträgen bekommt die Liste ein Suchfeld.
 
 ## Checkbox und Radio
 
 | Eigenschaft | Wert |
 | --- | --- |
-| Größe | 16 x 16 px |
+| Größe | 20 x 20 px |
 | Radius | `xs`, Radio rund |
 | Rahmen | `border.control` |
 | Aktiv | Fläche `accent.default`, Haken in `text.onAccent` |
@@ -58,11 +65,11 @@ Die Beschriftung ist klickbar. Der Haken zeichnet sich in `fast` mit `enter`. Ch
 
 ## Schalter
 
-- 34 x 20 px, rund. Spur `surface.controlHover`, aktiv `accent.default`. Knopf 14 px, aktiv in `text.onAccent`.
+- 44 x 26 px, rund. Spur `surface.controlHover`, aktiv `accent.default`. Knopf 20 px, aktiv in `text.onAccent`.
 - Für Einstellungen, die sofort wirken. Wenn erst gespeichert werden muss, ist eine Checkbox richtig.
 - Beschriftung rechts vom Schalter beschreibt den eingeschalteten Zustand.
-- Bewegung: Knopf gleitet in `normal` mit `standard`.
+- Bewegung: Der Knopf streckt sich unterwegs und wird flacher, siehe [motion.md](../guidelines/motion.md).
 
 ## Segmentierte Auswahl
 
-Für zwei bis vier gleichwertige Ansichten oder Zeiträume. Fläche `surface.input`, aktives Segment `surface.controlHover`, die Markierung gleitet in `normal`.
+Für zwei bis vier gleichwertige Ansichten oder Zeiträume. Fläche `glass.field`, Radius `full`, aktives Segment `surface.controlHover`. Die Markierung gleitet wie bei Tabs. Tabs sind in Cyan getönt, weil sie navigieren, Segmente bleiben neutral.

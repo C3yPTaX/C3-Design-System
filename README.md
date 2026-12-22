@@ -6,7 +6,7 @@
 
 Die gemeinsame Designgrundlage aller C3yPTaX-Projekte: Farben, Schrift, Abstände, Bewegung, Komponentenregeln und Branding. Technologieunabhängig, damit PowerShell- und WinForms-Anwendungen genauso aussehen wie Weboberflächen.
 
-**Dunkel, modern, technisch, minimalistisch, professionell.** Das Logo darf auffallen, die Oberfläche hält sich zurück.
+**Glas über weichem Licht, fließende Bewegung, Cyan als einziger Akzent.** Das Logo darf auffallen, die Oberfläche hält sich zurück.
 
 ## Vorschau
 
@@ -29,7 +29,7 @@ tokens/
   c3-theme.ps1   Generiert: PowerShell-Hashtable für WinForms
 guidelines/      Branding, Sprache, Bewegung, Umsetzung pro Plattform
 components/      Spezifikationen der Bedienelemente
-examples/        Designvorschau, CSS-Referenzkomponenten, WinForms-Beispiel
+examples/        Designvorschau, Referenzkomponenten (CSS und JS), WinForms-Beispiel
 scripts/         Erzeugen von Tokens und Assets, Qualitätsprüfung
 DESIGN.md        Designsprache und verbindliche Regeln
 AGENTS.md        Anweisungen für Claude und andere KI-Werkzeuge
@@ -39,13 +39,18 @@ AGENTS.md        Anweisungen für Claude und andere KI-Werkzeuge
 
 ### In einem HTML-Projekt
 
-`tokens/c3.css` ins Projekt kopieren und einbinden. Optional `examples/c3-ui.css` als Startpunkt für Komponenten.
+`tokens/c3.css` ins Projekt kopieren und einbinden. Für fertige Komponenten samt Animationen zusätzlich `examples/c3-ui.css` und `examples/c3-ui.js`.
 
 ```html
 <link rel="stylesheet" href="c3.css">
+<link rel="stylesheet" href="c3-ui.css">
 <style>
-  .panel { background: var(--c3-color-surface-card); border-radius: var(--c3-radius-lg); }
+  .panel { padding: var(--c3-space-6); color: var(--c3-color-text-secondary); }
 </style>
+
+<div class="c3-lights" aria-hidden="true"></div>
+<div class="c3-card panel">Glasfläche</div>
+<script src="c3-ui.js"></script>
 ```
 
 ### In PowerShell und WinForms
@@ -88,7 +93,7 @@ Die Prüfung läuft auch automatisch bei jedem Push über GitHub Actions.
 
 ## Dokumentation
 
-- [DESIGN.md](DESIGN.md): Haltung, Farbe, Typografie, Raster, Form, Zustände
+- [DESIGN.md](DESIGN.md): Haltung, Farbe, Glas, Typografie, Raster, Form, Zustände
 - [guidelines/branding.md](guidelines/branding.md): Logos, Icons, Wallpaper
 - [guidelines/writing.md](guidelines/writing.md): Sprache und Texte
 - [guidelines/motion.md](guidelines/motion.md): Bewegung und Animation

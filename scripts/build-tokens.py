@@ -26,6 +26,11 @@ HEADER = "Generiert aus tokens/tokens.json mit scripts/build-tokens.py. Nicht vo
 WINFORMS_FONTS = {"ui": "Segoe UI", "mono": "Consolas"}
 
 
+# Deckender Ersatz für Glas, wenn Transparenz abgeschaltet oder nicht verfügbar ist
+GLASS_SOLID = {"panel": "surface.card", "float": "surface.popover", "field": "surface.input",
+               "control": "surface.control", "active": "accent.subtle"}
+
+
 def flatten(node, path=(), inherited_type=None, out=None):
     """Liefert {('color','accent','default'): (type, value)}."""
     if out is None:
@@ -108,7 +113,17 @@ def build_css(tokens):
             lines.append(f"    {css_name(path)}: 0px;")
         if path[:2] == ("motion", "scale"):
             lines.append(f"    {css_name(path)}: 1;")
-    lines += ["  }", "}", ""]
+        if path == ("motion", "duration", "glide"):
+            lines.append(f"    {css_name(path)}: 1ms;")
+    lines += ["  }", "}"]
+    solid = [f"    {css_name(('color', 'glass', k))}: var({css_name(('color',) + tuple(v.split('.')))});"
+             for k, v in GLASS_SOLID.items()]
+    solid += [f"    {css_name(('glass', 'blur'))}: 0px;"]
+    lines += ["", "/* Ohne Transparenz: Glas wird zur deckenden Fläche. */"]
+    for cond in ("@media (prefers-reduced-transparency: reduce)",
+                 "@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))"):
+        lines += [cond + " {", "  :root {", *solid, "  }", "}"]
+    lines.append("")
     return "\n".join(lines)
 
 
@@ -139,6 +154,8 @@ def build_ps1(tokens):
     for path, (t, _) in tokens.items():
         v = resolve(tokens[path][1], tokens)
         top = path[0]
+        if path[:2] in (("color", "glass"), ("color", "light")):
+            continue  # WinForms kennt kein Glas, dort gelten die deckenden surface-Farben
         if top == "color":
             put(("Color",) + path[1:], ps_color(v))
         elif top == "font" and path[1] == "family":
@@ -157,7 +174,7 @@ def build_ps1(tokens):
             put(("Motion", "DistancePx", path[2]), ps_number(px(v)))
         elif top == "motion" and path[1] == "scale":
             put(("Motion", "Scale", path[2]), ps_number(v))
-        # typography und shadow: in WinForms über Font-Objekte bzw. nicht abbildbar
+        # typography, shadow, glass: in WinForms über Font-Objekte bzw. nicht abbildbar
 
     def emit(node, indent):
         pad = "    " * indent

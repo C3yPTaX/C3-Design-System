@@ -17,8 +17,11 @@ Die Dateien werden in das jeweilige Projekt kopiert, nicht verlinkt. So bleibt j
 <link rel="stylesheet" href="c3-ui.css"> <!-- optional: Referenzkomponenten -->
 ```
 
-- `c3.css` enthält nur Variablen und die Regel für reduzierte Bewegung.
-- [`examples/c3-ui.css`](../examples/c3-ui.css) ist eine fertige Umsetzung aller Komponenten mit dem Präfix `c3-`. Sie darf übernommen, gekürzt oder an ein Framework angepasst werden.
+- `c3.css` enthält nur Variablen und die Regeln für reduzierte Bewegung und fehlende Transparenz.
+- [`examples/c3-ui.css`](../examples/c3-ui.css) ist eine fertige Umsetzung aller Komponenten mit dem Präfix `c3-`, [`examples/c3-ui.js`](../examples/c3-ui.js) das Verhalten dazu ohne Abhängigkeiten. Beides darf übernommen, gekürzt oder an ein Framework angepasst werden.
+- Als erstes Element in `body` steht `<div class="c3-lights" aria-hidden="true"></div>`. Ohne die Lichtfelder wirkt das Glas grau.
+- Menüs nutzen das `popover`-Attribut. Ein Element mit `backdrop-filter` bildet eine eigene Ebene, ein normal positioniertes Menü würde unter der nächsten Karte verschwinden.
+- Dialoge blenden über die Hintergrundfarbe der Abdunklung ein, nicht über deren Deckkraft. Sonst fehlt dem Glas während der Animation die Unschärfe.
 - In Frameworks wie React oder Vue werden die Variablen genauso verwendet. Für Tailwind lassen sich die Variablen in der Theme-Konfiguration referenzieren.
 - Keine Webfonts laden. Der Font-Stack in `--c3-font-family-ui` nutzt die Systemschrift.
 
@@ -41,6 +44,7 @@ WinForms rechnet in Punkt. `$C3.Font.SizePt` enthält die umgerechneten Werte (P
 
 | Stil | Punkt | Font |
 | --- | --- | --- |
+| display | 21 | Segoe UI Semibold |
 | title | 15 | Segoe UI Semibold |
 | heading | 12 | Segoe UI Semibold |
 | label | 9,75 | Segoe UI Semibold |
@@ -51,10 +55,14 @@ WinForms rechnet in Punkt. `$C3.Font.SizePt` enthält die umgerechneten Werte (P
 
 Für sehr dichte Werkzeugoberflächen ist `body` mit 9,75 pt erlaubt. Kleiner als 9 pt wird nichts.
 
+### Glas in WinForms
+
+WinForms kann keine durchscheinenden Flächen. Dort gelten die deckenden Farben: `Surface.Card` statt Glas, `Surface.Input` für Felder, `Accent.Subtle` für die aktive Auswahl, dazu `Border.Subtle` als Rahmen. Radien, Größen und Abstände sind gleich. Keine Lichtfelder und keine nachgebaute Unschärfe.
+
 ### Controls
 
 - Standard-Controls von Windows sehen im dunklen Thema uneinheitlich aus. Buttons, Schalter, Checkboxen und Eingaberahmen werden deshalb selbst gezeichnet (`UserControl` oder abgeleitete Klasse mit `OnPaint`).
-- Abgerundete Ecken über `GraphicsPath` mit `SmoothingMode.AntiAlias`. Radius aus `$C3.Radius`.
+- Abgerundete Ecken über `GraphicsPath` mit `SmoothingMode.AntiAlias`. Radius aus `$C3.Radius`, höchstens die halbe Höhe. `Radius.Full` heißt halbe Höhe.
 - Text mit `TextRenderer.DrawText` zeichnen, nicht mit `Graphics.DrawString`, damit er dem System entspricht. **Kein** `TextFormatFlags.EndEllipsis` für Beschriftungen: Texte werden passend gemacht, nicht abgeschnitten.
 - `DoubleBuffered = $true` und `ControlStyles.OptimizedDoubleBuffer` gegen Flackern.
 - `TextBox` und `ComboBox` behalten ihr natives Verhalten. Sie bekommen `BackColor = $C3.Color.Surface.Input`, `BorderStyle = None` und einen gezeichneten Rahmen im umgebenden Panel.
@@ -83,7 +91,9 @@ Nur Animationen, die zuverlässig und ohne spürbare Last laufen:
 | Erlaubt | Umsetzung |
 | --- | --- |
 | Farbübergang bei Hover und Fokus | Farbe zwischen zwei Werten interpolieren, `Invalidate()` |
-| Schalterknopf, Navigationsmarkierung, Tab-Unterstrich | Position innerhalb eines eigengezeichneten Controls interpolieren |
+| Schalterknopf, Navigations- und Tab-Markierung | Beide Kanten in einem eigengezeichneten Control getrennt interpolieren: vordere `normal`, hintere `glide`, Kurve `liquid` |
+| Halten zum Bestätigen | Breite der Füllung über `hold` linear zeichnen |
+| Button wird Fortschritt | Rechteck der Fläche im Button interpolieren |
 | Fortschrittsbalken | Breite des gezeichneten Balkens interpolieren |
 | Dialog ein- und ausblenden | `Form.Opacity` von 0 auf 1, `slow` beim Öffnen, `fast` beim Schließen |
 | Ladekreis | Winkel pro Tick erhöhen |
@@ -92,6 +102,7 @@ Nur Animationen, die zuverlässig und ohne spürbare Last laufen:
 | --- | --- |
 | Controls verschieben oder skalieren (`Location`, `Size`) | Layout-Neuberechnung, Flackern |
 | Panels einblenden über Deckkraft von Child-Controls | WinForms kennt keine echte Transparenz für Controls |
+| Menüs skalieren, Suche aufklappen, Skeleton unscharf überblenden | Nur im Web. In WinForms erscheint der Endzustand direkt |
 | Mehrere Timer pro Fenster | Unnötige Last. Ein gemeinsamer Timer reicht |
 
 Muster: ein einziger `System.Windows.Forms.Timer` mit 15 ms Intervall pro Fenster, der alle laufenden Animationen fortschreibt und sich selbst stoppt, wenn nichts mehr läuft. Fortschritt `t` von 0 bis 1 aus der verstrichenen Zeit, dann Kurve anwenden:

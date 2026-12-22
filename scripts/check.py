@@ -98,6 +98,45 @@ for fg, bg, need in pairs:
     if got < need:
         fail(f"Kontrast {fg} auf {bg}: {got:.2f} < {need}")
 
+
+# Glas: Text muss auch über der hellsten Stelle der Lichtfelder lesbar sein.
+def rgb(hexv):
+    h = hexv.lstrip("#")
+    return [int(h[i:i + 2], 16) for i in (0, 2, 4)], int(h[6:8], 16) / 255 if len(h) == 8 else 1.0
+
+
+def over(top, bottom):
+    (t, a), (b, _) = rgb(top), rgb(bottom)
+    return "#" + "".join(f"{round(x * a + y * (1 - a)):02X}" for x, y in zip(t, b))
+
+
+def saturate(hexv, s):
+    c, _ = rgb(hexv)
+    grey = 0.213 * c[0] + 0.715 * c[1] + 0.072 * c[2]
+    return "#" + "".join(f"{round(min(255, max(0, grey + (x - grey) * s))):02X}" for x in c)
+
+
+# Die drei Lichtfelder liegen in verschiedenen Ecken, deshalb zählt das hellste einzelne.
+canvas = tok("color.bg.canvas")
+bright = max((over(tok("color.light." + n), canvas) for n in ("accent", "secondary", "base")), key=lum)
+bright = saturate(bright, tokens["glass"]["saturate"]["$value"])
+panel = over(tok("color.glass.panel"), bright)
+backdrops = {
+    "Glas": panel,
+    "Glas, Feld": over(tok("color.glass.field"), panel),
+    "Glas, Button": over(tok("color.glass.control"), panel),
+    "Glas, aktiv": over(tok("color.glass.active"), panel),
+    "Glas, schwebend über Cyan": over(tok("color.glass.float"), tok("color.accent.default")),
+}
+glass = [(fg, name) for name in backdrops for fg in ("text.primary", "text.secondary", "accent.text")]
+glass += [(fg, name) for name in ("Glas", "Glas, Feld")
+          for fg in ("text.muted", "status.success", "status.warning", "status.danger")]
+for fg, name in glass:
+    got = ratio(tok("color." + fg), backdrops[name])
+    if got < TEXT:
+        fail(f"Kontrast {fg} auf {name}: {got:.2f} < {TEXT}")
+pairs += glass
+
 # 4. Sprachregeln --------------------------------------------------------------
 FORBIDDEN = {
     "–": "Halbgeviertstrich",

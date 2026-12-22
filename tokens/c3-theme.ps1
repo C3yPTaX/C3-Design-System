@@ -108,26 +108,26 @@ $C3 = @{
         '12' = 48
     }
     'Radius' = @{
-        'Xs' = 4
-        'Sm' = 6
-        'Md' = 8
-        'Lg' = 10
-        'Xl' = 14
+        'Xs' = 6
+        'Sm' = 12
+        'Md' = 16
+        'Lg' = 24
+        'Xl' = 28
         'Full' = 9999
     }
     'Size' = @{
         'Control' = @{
-            'Sm' = 28
-            'Md' = 32
-            'Lg' = 40
+            'Sm' = 32
+            'Md' = 40
+            'Lg' = 44
         }
         'Icon' = @{
             'Sm' = 16
             'Md' = 20
         }
         'Row' = @{
-            'Compact' = 32
-            'Default' = 40
+            'Compact' = 36
+            'Default' = 44
         }
         'Sidebar' = 232
         'Titlebar' = 44
@@ -139,6 +139,9 @@ $C3 = @{
             'Fast' = 120
             'Normal' = 180
             'Slow' = 250
+            'Glide' = 320
+            'Stagger' = 40
+            'Hold' = 1200
             'Loop' = 1400
             'Spin' = 900
         }
@@ -146,6 +149,7 @@ $C3 = @{
             'Standard' = @(0.2, 0, 0, 1)
             'Enter' = @(0.16, 1, 0.3, 1)
             'Exit' = @(0.4, 0, 1, 1)
+            'Liquid' = @(0.32, 0.72, 0, 1)
             'Linear' = @(0, 0, 1, 1)
         }
         'DistancePx' = @{
@@ -154,8 +158,10 @@ $C3 = @{
             'Enter' = 8
         }
         'Scale' = @{
-            'Press' = 0.98
+            'Press' = 0.97
             'Enter' = 0.97
+            'Menu' = 0.9
+            'Squash' = 0.8
         }
     }
 }

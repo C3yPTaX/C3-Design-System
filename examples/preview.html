@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>C3yPTaX Designvorschau</title>
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/icon/c3yptax-icon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="../assets/icon/c3yptax-icon-64.png">
@@ -10,87 +10,49 @@
 <link rel="stylesheet" href="c3-ui.css">
 <style>
   /* Seitenlayout der Vorschau. Komponenten stehen in c3-ui.css. */
-  html, body { height: 100%; }
-  body { overflow: hidden; }
-
-  .app { display: grid; grid-template-rows: var(--c3-size-titlebar) 1fr; height: 100vh; }
-
-  .titlebar {
-    display: flex; align-items: center; gap: var(--c3-space-3);
-    padding-left: var(--c3-space-4);
-    background: var(--c3-color-bg-subtle);
-    border-bottom: 1px solid var(--c3-color-border-subtle);
-    user-select: none;
-  }
-  .titlebar img { width: 20px; height: 20px; }
-  .titlebar__name { font: var(--c3-typography-label); color: var(--c3-color-text-primary); }
-  .titlebar__sep { width: 1px; height: 16px; background: var(--c3-color-border-default); }
-  .titlebar__doc { font: var(--c3-typography-small); color: var(--c3-color-text-muted); }
-  .titlebar__controls { margin-left: auto; display: flex; height: 100%; }
-  .winbtn {
-    width: 46px; height: 100%; border: 0; background: transparent; color: var(--c3-color-text-secondary);
-    display: grid; place-items: center; cursor: default;
-    transition: background-color var(--c3-motion-duration-fast) var(--c3-motion-easing-standard), color var(--c3-motion-duration-fast) var(--c3-motion-easing-standard);
-  }
-  .winbtn:hover { background: var(--c3-color-surface-control); color: var(--c3-color-text-primary); }
-  .winbtn--close:hover { background: var(--c3-color-status-danger-solid); color: #FFFFFF; }
-  .winbtn svg { width: 10px; height: 10px; stroke: currentColor; stroke-width: 1; fill: none; }
-
-  .body { display: grid; grid-template-columns: var(--c3-size-sidebar) 1fr; min-height: 0; }
-
-  .sidebar {
-    display: flex; flex-direction: column;
-    padding: var(--c3-space-3);
-    background: var(--c3-color-bg-subtle);
-    border-right: 1px solid var(--c3-color-border-subtle);
-    overflow-y: auto;
-  }
-  .sidebar__footer {
-    margin-top: auto; padding: var(--c3-space-3);
-    display: flex; align-items: center; gap: var(--c3-space-2);
-    font: var(--c3-typography-caption); color: var(--c3-color-text-muted);
-  }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c3-color-status-success); flex: none; }
+  .page__header { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--c3-space-4); margin-bottom: var(--c3-space-8); flex-wrap: wrap; }
+  .page__header p { color: var(--c3-color-text-secondary); margin-top: var(--c3-space-2); }
+  .page__actions { display: flex; gap: var(--c3-space-2); flex-wrap: wrap; }
 
-  .main { overflow-y: auto; min-width: 0; }
-  .page { max-width: 1180px; margin: 0 auto; padding: var(--c3-space-8) var(--c3-space-8) var(--c3-space-12); }
-  .page__header { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--c3-space-4); margin-bottom: var(--c3-space-6); flex-wrap: wrap; }
-  .page__header p { color: var(--c3-color-text-muted); margin-top: var(--c3-space-1); }
-  .page__actions { display: flex; gap: var(--c3-space-2); }
-
-  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--c3-space-4); margin-bottom: var(--c3-space-6); }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--c3-space-4); margin-bottom: var(--c3-space-4); }
   .stat__label { font: var(--c3-typography-small); color: var(--c3-color-text-muted); }
   .stat__value { font: var(--c3-typography-display); margin-top: var(--c3-space-2); font-variant-numeric: tabular-nums; }
   .stat__meta { margin-top: var(--c3-space-1); font: var(--c3-typography-caption); color: var(--c3-color-text-muted); }
   .stat__meta--ok { color: var(--c3-color-status-success); }
 
-  .split { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--c3-space-4); align-items: start; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) 288px; gap: var(--c3-space-4); align-items: start; }
 
-  .toolbar { display: flex; gap: var(--c3-space-2); padding: var(--c3-space-4); align-items: center; flex-wrap: wrap; }
-  .toolbar .c3-input-group { width: 240px; }
+  .toolbar { display: flex; gap: var(--c3-space-2); padding: var(--c3-space-4) var(--c3-space-5); align-items: center; flex-wrap: wrap; }
   .toolbar .c3-select { width: 170px; }
   .toolbar__end { margin-left: auto; }
-  .table-card { padding: 0; overflow: visible; }
-  .table-card .c3-tabs { padding: 0 var(--c3-space-4); }
-  .table-wrap { overflow-x: auto; }
-  .table-foot { display: flex; justify-content: space-between; align-items: center; padding: var(--c3-space-3) var(--c3-space-4); font: var(--c3-typography-caption); color: var(--c3-color-text-muted); }
+  .table-card { padding: 0; }
+  .table-card__head { padding: var(--c3-space-5) var(--c3-space-5) 0; }
+  .table-wrap { position: relative; overflow-x: auto; padding: 0 var(--c3-space-2); }
+  .table-foot { display: flex; justify-content: space-between; align-items: center; padding: var(--c3-space-3) var(--c3-space-6) var(--c3-space-5); font: var(--c3-typography-caption); color: var(--c3-color-text-muted); }
   .cell-device { display: flex; align-items: center; gap: var(--c3-space-2); }
   .cell-actions { display: flex; justify-content: flex-end; gap: var(--c3-space-1); }
-  .c3-table th:last-child { width: 150px; }
-  #ctxMenu { position: fixed; top: 0; left: 0; right: auto; }
+  .c3-table th:last-child { width: 132px; }
 
-  .devices { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--c3-space-3); padding: var(--c3-space-4); }
+  .devices { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--c3-space-3); padding: var(--c3-space-4) var(--c3-space-5) var(--c3-space-5); }
+  .device { padding: var(--c3-space-4); border-radius: var(--c3-radius-sm); background: var(--c3-color-glass-field); }
   .device__top { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--c3-space-3); }
   .device__name { font: var(--c3-typography-label); color: var(--c3-color-text-primary); }
 
   .activity__time { margin-left: auto; font: var(--c3-typography-caption); color: var(--c3-color-text-muted); white-space: nowrap; }
-  .activity__icon { width: 28px; height: 28px; border-radius: var(--c3-radius-sm); display: grid; place-items: center; background: var(--c3-color-surface-control); color: var(--c3-color-text-muted); flex: none; }
+  .activity__icon { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--c3-color-glass-line); color: var(--c3-color-text-secondary); flex: none; }
   .activity__icon--ok { background: var(--c3-color-status-success-subtle); color: var(--c3-color-status-success); }
   .activity__icon--warn { background: var(--c3-color-status-warning-subtle); color: var(--c3-color-status-warning); }
   .activity__text { font: var(--c3-typography-small); color: var(--c3-color-text-secondary); }
   .activity__text strong { color: var(--c3-color-text-primary); font-weight: var(--c3-font-weight-semibold); }
-  .skeleton-row { display: flex; gap: var(--c3-space-3); align-items: center; padding: var(--c3-space-3) 0; }
-  .fade-in { animation: c3-panel-in var(--c3-motion-duration-normal) var(--c3-motion-easing-enter); }
+  .skeleton-circle { width: 28px; height: 28px; border-radius: 50%; flex: none; }
+  .skeleton-lines { flex: 1; display: grid; gap: 6px; }
+
+  .demos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--c3-space-4); }
+  .demo { grid-column: span 2; display: flex; flex-direction: column; gap: var(--c3-space-5); min-height: 208px; }
+  .demo--wide { grid-column: span 3; }
+  .demo__stage { margin: auto 0; min-height: 44px; }
+  .demo__ends { display: flex; justify-content: space-between; gap: var(--c3-space-2); }
 
   .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--c3-space-4); }
   .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--c3-space-4); }
@@ -102,23 +64,23 @@
   .card-sub { font: var(--c3-typography-small); color: var(--c3-color-text-muted); margin-top: 2px; }
 
   .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--c3-space-3); }
-  .swatch { border: 1px solid var(--c3-color-border-subtle); border-radius: var(--c3-radius-md); overflow: hidden; background: var(--c3-color-surface-card); }
-  .swatch__color { height: 56px; border-bottom: 1px solid var(--c3-color-border-subtle); }
+  .swatch { border: 1px solid var(--c3-color-glass-line); border-radius: var(--c3-radius-md); overflow: hidden; background: var(--c3-color-surface-card); }
+  .swatch__color { height: 56px; border-bottom: 1px solid var(--c3-color-glass-line); }
   .swatch__meta { padding: var(--c3-space-2) var(--c3-space-3); }
   .swatch__name { font: var(--c3-typography-caption); color: var(--c3-color-text-primary); }
   .swatch__hex { font: var(--c3-typography-code); font-size: var(--c3-font-size-xs); color: var(--c3-color-text-muted); }
 
-  .type-row { display: grid; grid-template-columns: 140px 1fr; gap: var(--c3-space-4); align-items: baseline; padding: var(--c3-space-3) 0; border-bottom: 1px solid var(--c3-color-border-subtle); }
+  .type-row { display: grid; grid-template-columns: 140px 1fr; gap: var(--c3-space-4); align-items: baseline; padding: var(--c3-space-3) 0; border-bottom: 1px solid var(--c3-color-glass-line); }
   .type-row:last-child { border-bottom: 0; }
   .space-row { display: flex; align-items: center; gap: var(--c3-space-3); font: var(--c3-typography-caption); color: var(--c3-color-text-muted); }
   .space-row span:first-child { width: 72px; }
   .space-bar { height: 8px; border-radius: 2px; background: var(--c3-color-accent-border); }
-  .radius-box { width: 64px; height: 48px; background: var(--c3-color-surface-control); border: 1px solid var(--c3-color-border-strong); }
+  .radius-box { width: 72px; height: 64px; background: var(--c3-color-surface-control); border: 1px solid var(--c3-color-border-strong); }
 
   .demo-label { font: var(--c3-typography-caption); color: var(--c3-color-text-muted); margin-bottom: var(--c3-space-2); }
 
   .motion-row .c3-code { white-space: nowrap; }
-  .motion-row { display: grid; grid-template-columns: 150px 130px 1fr; gap: var(--c3-space-4); align-items: center; padding: var(--c3-space-3) 0; border-bottom: 1px solid var(--c3-color-border-subtle); }
+  .motion-row { display: grid; grid-template-columns: 150px 130px 1fr; gap: var(--c3-space-4); align-items: center; padding: var(--c3-space-3) 0; border-bottom: 1px solid var(--c3-color-glass-line); }
   .motion-row:last-child { border-bottom: 0; }
   .hover-chip {
     height: 32px; border-radius: var(--c3-radius-sm); background: var(--c3-color-surface-control);
@@ -126,7 +88,7 @@
     transition-property: background-color, color, transform; transition-timing-function: var(--c3-motion-easing-standard);
   }
   .hover-chip:hover { background: var(--c3-color-accent-subtle); color: var(--c3-color-accent-text); transform: translateY(calc(var(--c3-motion-distance-lift) * -1)); }
-  .track { position: relative; height: 28px; border-radius: var(--c3-radius-full); background: var(--c3-color-surface-input); }
+  .track { position: relative; height: 28px; border-radius: var(--c3-radius-full); background: var(--c3-color-glass-field); }
   .track__dot {
     position: absolute; top: 6px; left: 6px; width: 16px; height: 16px; border-radius: 50%;
     background: var(--c3-color-accent-default);
@@ -147,19 +109,15 @@
   @media (max-width: 1100px) {
     .split { grid-template-columns: minmax(0, 1fr); }
     .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .demo { grid-column: span 3; }
+    .demo--wide { grid-column: 1 / -1; }
   }
-  @media (max-width: 820px) {
-    .body { grid-template-columns: 1fr; }
-    .sidebar { display: none; }
-    .page { padding: var(--c3-space-5) var(--c3-space-4) var(--c3-space-10); }
-    .grid-2, .grid-3 { grid-template-columns: 1fr; }
-    .titlebar__doc, .titlebar__sep { display: none; }
-    .motion-row { grid-template-columns: 1fr; gap: var(--c3-space-2); }
-    .type-row { grid-template-columns: 1fr; gap: var(--c3-space-1); }
-  }
-  @media (max-width: 520px) {
-    .stats { grid-template-columns: 1fr; }
-    .toolbar .c3-input-group, .toolbar .c3-select { width: 100%; }
+  @media (max-width: 760px) {
+    .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
+    .demo, .demo--wide { grid-column: 1 / -1; min-height: 176px; }
+    .stats { gap: var(--c3-space-3); }
+    .motion-row { grid-template-columns: minmax(0, 1fr); gap: var(--c3-space-2); }
+    .type-row { grid-template-columns: minmax(0, 1fr); gap: var(--c3-space-1); }
   }
 </style>
 </head>
@@ -197,41 +155,31 @@
   </defs>
 </svg>
 
-<div class="app">
-  <header class="titlebar">
-    <img src="../assets/icon/c3yptax-icon-32.png" alt="">
-    <span class="titlebar__name">C3 Manager</span>
-    <span class="titlebar__sep"></span>
-    <span class="titlebar__doc">Designvorschau</span>
-    <div class="titlebar__controls" aria-hidden="true">
-      <button class="winbtn" tabindex="-1"><svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg></button>
-      <button class="winbtn" tabindex="-1"><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9"/></svg></button>
-      <button class="winbtn winbtn--close" tabindex="-1"><svg viewBox="0 0 10 10"><path d="m0 0 10 10M10 0 0 10"/></svg></button>
-    </div>
-  </header>
+<div class="c3-lights" aria-hidden="true"></div>
 
-  <div class="body">
-    <aside class="sidebar">
+<div class="c3-shell">
+    <aside class="c3-sidebar c3-glass">
+      <div class="c3-sidebar__brand"><img src="../assets/icon/c3yptax-icon-64.png" alt="">C3 Manager</div>
       <nav class="c3-nav" id="nav" aria-label="Hauptnavigation">
-        <span class="c3-nav__highlight" aria-hidden="true"></span>
+        <span class="c3-glide" aria-hidden="true"></span>
         <div class="c3-nav__section">Anwendung</div>
         <button class="c3-nav__item" data-page="overview" aria-current="page"><svg class="c3-icon"><use href="#i-grid"/></svg>Übersicht<span class="c3-count" id="navCount">4</span></button>
         <div class="c3-nav__section">Design-System</div>
         <button class="c3-nav__item" data-page="foundations"><svg class="c3-icon"><use href="#i-palette"/></svg>Grundlagen</button>
-        <button class="c3-nav__item" data-page="components"><svg class="c3-icon"><use href="#i-blocks"/></svg>Komponenten</button>
+        <button class="c3-nav__item" data-page="components"><svg class="c3-icon"><use href="#i-blocks"/></svg>Bausteine</button>
         <button class="c3-nav__item" data-page="motion"><svg class="c3-icon"><use href="#i-motion"/></svg>Bewegung</button>
         <button class="c3-nav__item" data-page="brand"><svg class="c3-icon"><use href="#i-image"/></svg>Marke</button>
       </nav>
-      <div class="sidebar__footer"><span class="dot"></span>Verbunden<span style="margin-left:auto">Version 1.0</span></div>
+      <div class="c3-sidebar__footer"><span class="dot"></span>Verbunden<span style="margin-left:auto">Version 2.0</span></div>
     </aside>
 
-    <main class="main" id="main">
+    <main id="main">
 
       <!-- Übersicht ============================================================ -->
-      <section class="page c3-tabpanel" data-page-panel="overview">
+      <section class="page" data-page-panel="overview">
         <div class="page__header">
           <div>
-            <h1 class="c3-title">Übersicht</h1>
+            <h1 class="c3-display">Übersicht</h1>
             <p>Profile, Geräte und letzte Aktivitäten</p>
           </div>
           <div class="page__actions">
@@ -249,20 +197,17 @@
 
         <div class="split">
           <div class="c3-card table-card">
-            <div class="c3-tabs" data-tabs role="tablist" aria-label="Ansicht">
+            <div class="table-card__head"><div class="c3-tabs" role="tablist" aria-label="Ansicht">
+              <span class="c3-glide" aria-hidden="true"></span>
               <button class="c3-tab" role="tab" aria-selected="true" aria-controls="tp-profiles">Profile</button>
               <button class="c3-tab" role="tab" aria-selected="false" aria-controls="tp-devices">Geräte</button>
               <button class="c3-tab" role="tab" aria-selected="false" aria-controls="tp-history">Verlauf</button>
-              <span class="c3-tabs__indicator"></span>
-            </div>
+            </div></div>
 
             <div id="tp-profiles" class="c3-tabpanel" role="tabpanel">
               <div class="toolbar">
-                <label class="c3-input-group">
-                  <svg class="c3-icon"><use href="#i-search"/></svg>
-                  <input class="c3-input" type="search" placeholder="Profile durchsuchen" aria-label="Profile durchsuchen" id="search">
-                </label>
-                <div class="c3-select" data-select>
+                <label class="c3-search"><svg class="c3-icon"><use href="#i-search"/></svg><input type="search" placeholder="Profile durchsuchen" aria-label="Profile durchsuchen" id="search"></label>
+                <div class="c3-select">
                   <button class="c3-select__button" aria-haspopup="listbox" aria-expanded="false"><span>Alle Status</span><svg class="c3-icon"><use href="#i-chevron"/></svg></button>
                   <div class="c3-menu" role="listbox">
                     <button class="c3-menu__item" role="option" aria-selected="true">Alle Status</button>
@@ -271,16 +216,16 @@
                     <button class="c3-menu__item" role="option">Entwurf</button>
                   </div>
                 </div>
-                <button class="c3-btn c3-btn--ghost c3-btn--sm toolbar__end" data-toast="success" data-title="Aktualisiert" data-text="Alle Profile sind auf dem neuesten Stand."><svg class="c3-icon"><use href="#i-refresh"/></svg>Aktualisieren</button>
+                <span class="c3-tooltip toolbar__end"><button class="c3-btn c3-btn--ghost c3-btn--icon" aria-label="Aktualisieren" data-toast="success" data-title="Aktualisiert" data-text="Alle Profile sind auf dem neuesten Stand."><svg class="c3-icon"><use href="#i-refresh"/></svg></button><span class="c3-tooltip__bubble">Aktualisieren</span></span>
               </div>
               <div class="table-wrap">
                 <table class="c3-table" id="profiles">
                   <thead><tr><th>Name</th><th>Gerät</th><th>Status</th><th>Geändert</th><th><span class="c3-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Aktionen</span></th></tr></thead>
                   <tbody>
-                    <tr aria-selected="true"><td class="is-primary">Standardprofil</td><td><span class="cell-device"><svg class="c3-icon"><use href="#i-cpu"/></svg>Controller A</span></td><td><span class="c3-badge c3-badge--success">Verbunden</span></td><td>Heute, 09:42</td><td><div class="cell-actions"><button class="c3-btn c3-btn--ghost c3-btn--icon c3-btn--sm" data-menu aria-label="Weitere Aktionen"><svg class="c3-icon"><use href="#i-more"/></svg></button></div></td></tr>
-                    <tr><td class="is-primary">Präzision</td><td><span class="cell-device"><svg class="c3-icon"><use href="#i-cpu"/></svg>Controller B</span></td><td><span class="c3-badge" data-status>Getrennt</span></td><td>Gestern, 18:10</td><td><div class="cell-actions"><button class="c3-btn c3-btn--sm" data-check>Verbinden</button><button class="c3-btn c3-btn--ghost c3-btn--icon c3-btn--sm" data-menu aria-label="Weitere Aktionen"><svg class="c3-icon"><use href="#i-more"/></svg></button></div></td></tr>
-                    <tr><td class="is-primary">Streaming</td><td><span class="cell-device"><svg class="c3-icon"><use href="#i-cpu"/></svg>Controller C</span></td><td><span class="c3-badge c3-badge--warning">Firmware veraltet</span></td><td>12. Nov.</td><td><div class="cell-actions"><button class="c3-btn c3-btn--ghost c3-btn--icon c3-btn--sm" data-menu aria-label="Weitere Aktionen"><svg class="c3-icon"><use href="#i-more"/></svg></button></div></td></tr>
-                    <tr><td class="is-primary">Testlauf</td><td><span class="c3-small">Kein Gerät</span></td><td><span class="c3-badge">Entwurf</span></td><td>8. Nov.</td><td><div class="cell-actions"><button class="c3-btn c3-btn--ghost c3-btn--icon c3-btn--sm" data-menu aria-label="Weitere Aktionen"><svg class="c3-icon"><use href="#i-more"/></svg></button></div></td></tr>
+                    <tr aria-selected="true"><td class="is-primary">Standardprofil</td><td><span class="cell-device"><svg class="c3-icon"><use href="#i-cpu"/></svg>Controller A</span></td><td><span class="c3-badge c3-badge--success">Verbunden</span></td><td>Heute, 09:42</td><td><div class="cell-actions"><button class="c3-btn c3-btn--ghost c3-btn--icon c3-btn--sm" data-menu="ctxMenu" aria-label="Weitere Aktionen"><svg class="c3-icon"><use href="#i-more"/></svg></button></div></td></tr>
+                    <tr><td class="is-primary">Präzision</td><td><span class="cell-device"><svg class="c3-icon"><use href="#i-cpu"/></svg>Controller B</span></td><td><span class="c3-badge" data-status>Getrennt</span></td><td>Gestern, 18:10</td><td><div class="cell-actions"><button class="c3-btn c3-btn--sm" data-check>Verbinden</button><button class="c3-btn c3-btn--ghost c3-btn--icon c3-btn--sm" data-menu="ctxMenu" aria-label="Weitere Aktionen"><svg class="c3-icon"><use href="#i-more"/></svg></button></div></td></tr>
+                    <tr><td class="is-primary">Streaming</td><td><span class="cell-device"><svg class="c3-icon"><use href="#i-cpu"/></svg>Controller C</span></td><td><span class="c3-badge c3-badge--warning">Firmware veraltet</span></td><td>12. Nov.</td><td><div class="cell-actions"><button class="c3-btn c3-btn--ghost c3-btn--icon c3-btn--sm" data-menu="ctxMenu" aria-label="Weitere Aktionen"><svg class="c3-icon"><use href="#i-more"/></svg></button></div></td></tr>
+                    <tr><td class="is-primary">Testlauf</td><td><span class="c3-small">Kein Gerät</span></td><td><span class="c3-badge">Entwurf</span></td><td>8. Nov.</td><td><div class="cell-actions"><button class="c3-btn c3-btn--ghost c3-btn--icon c3-btn--sm" data-menu="ctxMenu" aria-label="Weitere Aktionen"><svg class="c3-icon"><use href="#i-more"/></svg></button></div></td></tr>
                   </tbody>
                 </table>
               </div>
@@ -289,9 +234,9 @@
 
             <div id="tp-devices" class="c3-tabpanel" role="tabpanel" hidden>
               <div class="devices">
-                <div class="c3-card c3-card--interactive"><div class="device__top"><span class="device__name">Controller A</span><span class="c3-badge c3-badge--success">Verbunden</span></div><div class="c3-small">Firmware 2.4.1</div><div class="c3-code" style="margin-top:4px">COM4</div></div>
-                <div class="c3-card c3-card--interactive"><div class="device__top"><span class="device__name">Controller B</span><span class="c3-badge">Getrennt</span></div><div class="c3-small">Firmware 2.4.1</div><div class="c3-code" style="margin-top:4px">Nicht erkannt</div></div>
-                <div class="c3-card c3-card--interactive"><div class="device__top"><span class="device__name">Controller C</span><span class="c3-badge c3-badge--warning">Update</span></div><div class="c3-small">Firmware 2.2.0</div><div class="c3-code" style="margin-top:4px">COM7</div></div>
+                <div class="device"><div class="device__top"><span class="device__name">Controller A</span><span class="c3-badge c3-badge--success">Verbunden</span></div><div class="c3-small">Firmware 2.4.1</div><div class="c3-code" style="margin-top:4px">COM4</div></div>
+                <div class="device"><div class="device__top"><span class="device__name">Controller B</span><span class="c3-badge">Getrennt</span></div><div class="c3-small">Firmware 2.4.1</div><div class="c3-code" style="margin-top:4px">Nicht erkannt</div></div>
+                <div class="device"><div class="device__top"><span class="device__name">Controller C</span><span class="c3-badge c3-badge--warning">Update</span></div><div class="c3-small">Firmware 2.2.0</div><div class="c3-code" style="margin-top:4px">COM7</div></div>
               </div>
             </div>
 
@@ -306,17 +251,19 @@
 
           <div class="c3-card">
             <div class="c3-card__header"><div class="card-title">Aktivität</div><button class="c3-btn c3-btn--ghost c3-btn--sm" id="reloadActivity">Neu laden</button></div>
-            <div id="activity" aria-live="polite"></div>
+            <div id="activity"></div>
           </div>
         </div>
       </section>
 
       <!-- Grundlagen =========================================================== -->
-      <section class="page c3-tabpanel" data-page-panel="foundations" hidden>
-        <div class="page__header"><div><h1 class="c3-title">Grundlagen</h1><p>Farben, Schrift, Abstände und Radien. Alle Werte stammen aus tokens/tokens.json.</p></div></div>
+      <section class="page" data-page-panel="foundations" hidden>
+        <div class="page__header"><div><h1 class="c3-display">Grundlagen</h1><p>Farben, Glas, Schrift, Abstände und Radien. Alle Werte stammen aus tokens/tokens.json.</p></div></div>
 
         <h2 class="section-title">Flächen und Rahmen</h2>
         <div class="swatches" data-swatches="bg-canvas bg-subtle surface-card surface-input surface-popover surface-control surface-control-hover border-subtle border-default border-strong border-control"></div>
+        <h2 class="section-title">Glas und Licht</h2>
+        <div class="swatches" data-swatches="glass-panel glass-float glass-field glass-control glass-active glass-line glass-edge light-accent light-secondary light-base"></div>
         <h2 class="section-title">Text</h2>
         <div class="swatches" data-swatches="text-primary text-secondary text-muted text-disabled text-on-accent"></div>
         <h2 class="section-title">Akzent</h2>
@@ -346,19 +293,19 @@
           <div>
             <h2 class="section-title" style="margin-top:0">Radien</h2>
             <div class="c3-card row" style="gap:var(--c3-space-5)">
-              <div><div class="radius-box" style="border-radius:var(--c3-radius-xs)"></div><div class="c3-caption" style="margin-top:6px">xs 4</div></div>
-              <div><div class="radius-box" style="border-radius:var(--c3-radius-sm)"></div><div class="c3-caption" style="margin-top:6px">sm 6</div></div>
-              <div><div class="radius-box" style="border-radius:var(--c3-radius-md)"></div><div class="c3-caption" style="margin-top:6px">md 8</div></div>
-              <div><div class="radius-box" style="border-radius:var(--c3-radius-lg)"></div><div class="c3-caption" style="margin-top:6px">lg 10</div></div>
-              <div><div class="radius-box" style="border-radius:var(--c3-radius-xl)"></div><div class="c3-caption" style="margin-top:6px">xl 14</div></div>
+              <div><div class="radius-box" style="border-radius:var(--c3-radius-xs)"></div><div class="c3-caption" style="margin-top:6px">xs 6</div></div>
+              <div><div class="radius-box" style="border-radius:var(--c3-radius-sm)"></div><div class="c3-caption" style="margin-top:6px">sm 12</div></div>
+              <div><div class="radius-box" style="border-radius:var(--c3-radius-md)"></div><div class="c3-caption" style="margin-top:6px">md 16</div></div>
+              <div><div class="radius-box" style="border-radius:var(--c3-radius-lg)"></div><div class="c3-caption" style="margin-top:6px">lg 24</div></div>
+              <div><div class="radius-box" style="border-radius:var(--c3-radius-xl)"></div><div class="c3-caption" style="margin-top:6px">xl 28</div></div>
             </div>
           </div>
         </div>
       </section>
 
       <!-- Komponenten ========================================================== -->
-      <section class="page c3-tabpanel" data-page-panel="components" hidden>
-        <div class="page__header"><div><h1 class="c3-title">Komponenten</h1><p>Alle Elemente sind bedienbar. Tastatur und Fokus funktionieren wie in der fertigen Anwendung.</p></div></div>
+      <section class="page" data-page-panel="components" hidden>
+        <div class="page__header"><div><h1 class="c3-display">Bausteine</h1><p>Alle Elemente sind bedienbar. Tastatur und Fokus funktionieren wie in der fertigen Anwendung.</p></div></div>
 
         <div class="grid-2">
           <div class="c3-card stack">
@@ -372,13 +319,14 @@
             <div class="row">
               <button class="c3-btn c3-btn--primary" id="busyBtn">Synchronisieren</button>
               <button class="c3-btn" disabled>Deaktiviert</button>
+              <button class="c3-btn c3-btn--hold" data-hold-demo><svg class="c3-icon"><use href="#i-trash"/></svg>Zum Löschen halten</button>
               <span class="c3-tooltip"><button class="c3-btn c3-btn--icon" aria-label="Kopieren"><svg class="c3-icon"><use href="#i-copy"/></svg></button><span class="c3-tooltip__bubble">Kopieren</span></span>
               <span class="c3-tooltip"><button class="c3-btn c3-btn--icon c3-btn--ghost" aria-label="Bearbeiten"><svg class="c3-icon"><use href="#i-edit"/></svg></button><span class="c3-tooltip__bubble">Bearbeiten</span></span>
             </div>
             <div class="row">
-              <button class="c3-btn c3-btn--primary c3-btn--sm">Klein 28</button>
-              <button class="c3-btn c3-btn--primary">Standard 32</button>
-              <button class="c3-btn c3-btn--primary c3-btn--lg">Groß 40</button>
+              <button class="c3-btn c3-btn--primary c3-btn--sm">Klein 32</button>
+              <button class="c3-btn c3-btn--primary">Standard 40</button>
+              <button class="c3-btn c3-btn--primary c3-btn--lg">Groß 44</button>
             </div>
           </div>
 
@@ -394,7 +342,7 @@
             <div><div class="card-title">Auswahl</div><div class="card-sub">Dropdown, Checkbox, Radio, Schalter</div></div>
             <div class="c3-field">
               <span class="c3-label" id="lblLang">Sprache</span>
-              <div class="c3-select" data-select>
+              <div class="c3-select">
                 <button class="c3-select__button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="lblLang"><span>Deutsch</span><svg class="c3-icon"><use href="#i-chevron"/></svg></button>
                 <div class="c3-menu" role="listbox">
                   <button class="c3-menu__item" role="option" aria-selected="true">Deutsch</button>
@@ -414,8 +362,8 @@
             </div>
             <div class="row" style="justify-content:space-between">
               <label class="c3-switch"><input type="checkbox" checked><span class="c3-switch__track"></span>Benachrichtigungen</label>
-              <div class="c3-segmented" data-segmented>
-                <span class="c3-segmented__thumb"></span>
+              <div class="c3-segmented">
+                <span class="c3-glide" aria-hidden="true"></span>
                 <button aria-pressed="true">Tag</button><button aria-pressed="false">Woche</button><button aria-pressed="false">Monat</button>
               </div>
             </div>
@@ -469,7 +417,7 @@
               <button class="c3-btn c3-btn--primary" data-open="dlgNew">Dialog öffnen</button>
               <button class="c3-btn c3-btn--danger" data-open="dlgDelete">Löschen bestätigen</button>
               <div style="position:relative">
-                <button class="c3-btn" data-menu>Menü<svg class="c3-icon"><use href="#i-chevron"/></svg></button>
+                <button class="c3-btn" data-menu="ctxMenu">Menü<svg class="c3-icon"><use href="#i-chevron"/></svg></button>
               </div>
             </div>
           </div>
@@ -502,9 +450,62 @@
       </section>
 
       <!-- Bewegung ============================================================= -->
-      <section class="page c3-tabpanel" data-page-panel="motion" hidden>
-        <div class="page__header"><div><h1 class="c3-title">Bewegung</h1><p>Kurz, weich und nur dort, wo sie etwas erklärt.</p></div>
+      <section class="page" data-page-panel="motion" hidden>
+        <div class="page__header"><div><h1 class="c3-display">Bewegung</h1><p>Kurz, weich und nur dort, wo sie etwas erklärt.</p></div>
           <label class="c3-switch"><input type="checkbox" id="reduceMotion"><span class="c3-switch__track"></span>Reduzierte Bewegung simulieren</label>
+        </div>
+
+        <div class="demos">
+          <div class="c3-card demo">
+            <div><div class="card-title">Schalter</div><div class="card-sub">Der Knopf streckt sich unterwegs</div></div>
+            <div class="demo__stage stack">
+              <label class="c3-switch"><input type="checkbox" checked><span class="c3-switch__track"></span>Benachrichtigungen</label>
+              <label class="c3-switch"><input type="checkbox"><span class="c3-switch__track"></span>Beim Start laden</label>
+            </div>
+          </div>
+          <div class="c3-card demo">
+            <div><div class="card-title">Halten zum Bestätigen</div><div class="card-sub">Ein kurzer Klick fragt stattdessen nach</div></div>
+            <div class="demo__stage"><button class="c3-btn c3-btn--hold" data-hold-demo><svg class="c3-icon"><use href="#i-trash"/></svg>Zum Löschen halten</button></div>
+          </div>
+          <div class="c3-card demo">
+            <div><div class="card-title">Suche</div><div class="card-sub">Öffnet sich beim Fokus</div></div>
+            <div class="demo__stage"><label class="c3-search"><svg class="c3-icon"><use href="#i-search"/></svg><input type="search" placeholder="Geräte suchen" aria-label="Geräte suchen"></label></div>
+          </div>
+          <div class="c3-card demo demo--wide">
+            <div><div class="card-title">Tabs</div><div class="card-sub">Die vordere Kante geht vor, die hintere zieht nach</div></div>
+            <div class="demo__stage stack">
+              <div class="c3-tabs" role="tablist" aria-label="Beispiel" style="justify-self:start">
+                <span class="c3-glide" aria-hidden="true"></span>
+                <button class="c3-tab" role="tab" aria-selected="true" aria-controls="dm-1">Allgemein</button>
+                <button class="c3-tab" role="tab" aria-selected="false" aria-controls="dm-2">Tasten</button>
+                <button class="c3-tab" role="tab" aria-selected="false" aria-controls="dm-3">Verlauf</button>
+              </div>
+              <div class="c3-small">
+                <div class="c3-tabpanel" role="tabpanel" id="dm-1">Name, Sprache und Startverhalten</div>
+                <div class="c3-tabpanel" role="tabpanel" id="dm-2" hidden>Belegung und Empfindlichkeit</div>
+                <div class="c3-tabpanel" role="tabpanel" id="dm-3" hidden>Sitzungen der letzten sieben Tage</div>
+              </div>
+            </div>
+          </div>
+          <div class="c3-card demo demo--wide">
+            <div><div class="card-title">Menü</div><div class="card-sub">Wächst immer aus dem Button, der es geöffnet hat</div></div>
+            <div class="demo__stage demo__ends">
+              <button class="c3-btn" data-menu="ctxMenu">Links<svg class="c3-icon"><use href="#i-chevron"/></svg></button>
+              <button class="c3-btn" data-menu="ctxMenu">Mitte<svg class="c3-icon"><use href="#i-chevron"/></svg></button>
+              <button class="c3-btn" data-menu="ctxMenu">Rechts<svg class="c3-icon"><use href="#i-chevron"/></svg></button>
+            </div>
+          </div>
+          <div class="c3-card demo demo--wide">
+            <div class="c3-card__header" style="margin:0"><div><div class="card-title">Skeleton</div><div class="card-sub">Übergibt Zeile für Zeile an den Inhalt</div></div><button class="c3-btn c3-btn--sm" id="playHandoff">Neu laden</button></div>
+            <div class="demo__stage" id="handoffDemo"></div>
+          </div>
+          <div class="c3-card demo demo--wide">
+            <div><div class="card-title">Button wird Fortschritt</div><div class="card-sub">Der zweite zeigt, was bei einem Fehler passiert</div></div>
+            <div class="demo__stage row">
+              <button class="c3-btn c3-btn--primary" data-progress data-done="Installiert" style="min-width:160px">Update installieren</button>
+              <button class="c3-btn" data-progress data-fail="Erneut versuchen" style="min-width:160px">Datei übertragen</button>
+            </div>
+          </div>
         </div>
 
         <h2 class="section-title">Dauer</h2>
@@ -513,6 +514,7 @@
           <div class="motion-row"><span class="c3-label">Schnell</span><span class="c3-code">120 ms</span><div class="hover-chip" style="transition-duration:var(--c3-motion-duration-fast)">Hover, Fokus, Checkbox</div></div>
           <div class="motion-row"><span class="c3-label">Normal</span><span class="c3-code">180 ms</span><div class="hover-chip" style="transition-duration:var(--c3-motion-duration-normal)">Tabs, Dropdowns, Status</div></div>
           <div class="motion-row"><span class="c3-label">Langsam</span><span class="c3-code">250 ms</span><div class="hover-chip" style="transition-duration:var(--c3-motion-duration-slow)">Dialoge, Toasts, Bereiche</div></div>
+          <div class="motion-row"><span class="c3-label">Fließend</span><span class="c3-code">320 ms</span><div class="hover-chip" style="transition-duration:var(--c3-motion-duration-glide)">Markierungen, Suche, Button zu Fortschritt</div></div>
         </div>
 
         <h2 class="section-title">Verlauf der Beschleunigung</h2>
@@ -520,11 +522,12 @@
           <div class="motion-row"><span class="c3-label">Standard</span><span class="c3-code">0.2, 0, 0, 1</span><div class="track" data-ease="standard"><span class="track__dot"></span></div></div>
           <div class="motion-row"><span class="c3-label">Erscheinen</span><span class="c3-code">0.16, 1, 0.3, 1</span><div class="track" data-ease="enter"><span class="track__dot"></span></div></div>
           <div class="motion-row"><span class="c3-label">Verschwinden</span><span class="c3-code">0.4, 0, 1, 1</span><div class="track" data-ease="exit"><span class="track__dot"></span></div></div>
+          <div class="motion-row"><span class="c3-label">Fließend</span><span class="c3-code">0.32, 0.72, 0, 1</span><div class="track" data-ease="liquid"><span class="track__dot"></span></div></div>
           <div class="motion-row"><span class="c3-label">Linear</span><span class="c3-code">nur Fortschritt</span><div class="track" data-ease="linear"><span class="track__dot"></span></div></div>
           <div class="row" style="margin-top:var(--c3-space-4)"><button class="c3-btn c3-btn--sm" id="playEase">Abspielen</button><span class="c3-caption">Alle Punkte laufen 250 ms. Der Weg ist hier absichtlich lang, damit der Verlauf sichtbar wird.</span></div>
         </div>
 
-        <h2 class="section-title">Zum Ausprobieren</h2>
+        <h2 class="section-title">Weitere Übergänge</h2>
         <div class="grid-3">
           <div class="c3-card c3-card--interactive"><div class="card-title">Karte</div><div class="card-sub">Hebt sich 2 px an</div></div>
           <div class="c3-card stack"><div class="card-title">Dialog</div><button class="c3-btn c3-btn--primary c3-btn--sm" data-open="dlgNew" style="justify-self:start">Öffnen</button></div>
@@ -533,8 +536,8 @@
       </section>
 
       <!-- Marke ================================================================ -->
-      <section class="page c3-tabpanel" data-page-panel="brand" hidden>
-        <div class="page__header"><div><h1 class="c3-title">Marke</h1><p>Das Logo darf auffallen. Die Oberfläche hält sich zurück.</p></div></div>
+      <section class="page" data-page-panel="brand" hidden>
+        <div class="page__header"><div><h1 class="c3-display">Marke</h1><p>Das Logo darf auffallen. Die Oberfläche hält sich zurück.</p></div></div>
 
         <div class="grid-2">
           <div class="c3-card stack">
@@ -578,7 +581,6 @@
       </section>
 
     </main>
-  </div>
 </div>
 
 <!-- Dialoge -->
@@ -593,7 +595,7 @@
         <label class="c3-field"><span class="c3-label">Name</span><input class="c3-input" id="newName" placeholder="Zum Beispiel Turnier" autocomplete="off"><span class="c3-field__error" id="newNameError" hidden><svg class="c3-icon"><use href="#i-error"/></svg>Bitte einen Namen eingeben.</span></label>
         <div class="c3-field">
           <span class="c3-label" id="lblDevice">Gerät</span>
-          <div class="c3-select" data-select id="newDevice">
+          <div class="c3-select" id="newDevice">
             <button type="button" class="c3-select__button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="lblDevice"><span>Controller A</span><svg class="c3-icon"><use href="#i-chevron"/></svg></button>
             <div class="c3-menu" role="listbox">
               <button type="button" class="c3-menu__item" role="option" aria-selected="true">Controller A</button>
@@ -623,8 +625,8 @@
   </div>
 </div>
 
-<!-- Kontextmenü, wird an den auslösenden Button gehängt -->
-<div class="c3-menu c3-menu--end" id="ctxMenu" role="menu" style="min-width:200px">
+<!-- Kontextmenü, mehrere Auslöser teilen es sich über data-menu -->
+<div class="c3-menu" id="ctxMenu" role="menu" style="min-width:220px">
   <button class="c3-menu__item" role="menuitem"><svg class="c3-icon"><use href="#i-edit"/></svg>Bearbeiten<kbd>F2</kbd></button>
   <button class="c3-menu__item" role="menuitem"><svg class="c3-icon"><use href="#i-copy"/></svg>Duplizieren<kbd>Strg+D</kbd></button>
   <button class="c3-menu__item" role="menuitem"><svg class="c3-icon"><use href="#i-folder"/></svg>Im Ordner anzeigen</button>
@@ -634,137 +636,29 @@
 
 <div class="c3-toasts" id="toasts" aria-live="polite"></div>
 
+<script src="c3-ui.js"></script>
 <script>
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const icon = id => `<svg class="c3-icon"><use href="#${id}"/></svg>`;
 
-  function enter(panel) {
-    panel.hidden = false;
-    panel.classList.remove('is-entering');
-    void panel.offsetWidth;
-    panel.classList.add('is-entering');
-  }
-
-  /* Seitenleiste */
-  const nav = $('#nav'), hl = $('.c3-nav__highlight', nav);
-  function placeHighlight(btn, instant) {
-    if (instant) hl.style.transition = 'none';
-    hl.style.transform = `translateY(${btn.offsetTop}px)`;
-    if (instant) { void hl.offsetWidth; hl.style.transition = ''; }
-  }
+  /* Seiten */
+  const nav = $('#nav');
   $$('.c3-nav__item', nav).forEach(btn => btn.addEventListener('click', () => {
-    $$('.c3-nav__item', nav).forEach(b => b.removeAttribute('aria-current'));
-    btn.setAttribute('aria-current', 'page');
-    placeHighlight(btn);
-    $$('[data-page-panel]').forEach(p => { p.hidden = true; });
-    enter($(`[data-page-panel="${btn.dataset.page}"]`));
-    $('#main').scrollTop = 0;
-    layoutIndicators();
+    $$('.c3-nav__item', nav).forEach(b => b === btn ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+    $$('[data-page-panel]').forEach(p => { p.hidden = p.dataset.pagePanel !== btn.dataset.page; });
+    $$('.page__header, .section-title, .c3-card', $(`[data-page-panel="${btn.dataset.page}"]`)).forEach((el, i) => {
+      el.classList.remove('c3-enter'); void el.offsetWidth;
+      el.style.setProperty('--i', Math.min(i, 6)); el.classList.add('c3-enter');
+    });
+    scrollTo(0, 0);
   }));
-  placeHighlight($('[aria-current="page"]', nav), true);
-
-  /* Tabs */
-  function moveIndicator(tabs) {
-    const sel = $('[aria-selected="true"]', tabs), ind = $('.c3-tabs__indicator', tabs);
-    if (!sel || !sel.offsetWidth) return;
-    ind.style.width = sel.offsetWidth + 'px';
-    ind.style.transform = `translateX(${sel.offsetLeft}px)`;
-  }
-  $$('[data-tabs]').forEach(tabs => {
-    const list = $$('[role="tab"]', tabs);
-    list.forEach((tab, i) => {
-      tab.addEventListener('click', () => {
-        list.forEach(t => { t.setAttribute('aria-selected', 'false'); t.tabIndex = -1; $('#' + t.getAttribute('aria-controls')).hidden = true; });
-        tab.setAttribute('aria-selected', 'true'); tab.tabIndex = 0;
-        enter($('#' + tab.getAttribute('aria-controls')));
-        moveIndicator(tabs);
-      });
-      tab.addEventListener('keydown', e => {
-        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-        if (d) { const n = list[(i + d + list.length) % list.length]; n.focus(); n.click(); }
-      });
-      tab.tabIndex = tab.getAttribute('aria-selected') === 'true' ? 0 : -1;
-    });
-  });
-
-  /* Segmentierte Auswahl */
-  function moveThumb(seg) {
-    const on = $('[aria-pressed="true"]', seg), th = $('.c3-segmented__thumb', seg);
-    if (!on || !on.offsetWidth) return;
-    th.style.width = on.offsetWidth + 'px';
-    th.style.transform = `translateX(${on.offsetLeft}px)`;
-  }
-  $$('[data-segmented]').forEach(seg => $$('button', seg).forEach(b => b.addEventListener('click', () => {
-    $$('button', seg).forEach(x => x.setAttribute('aria-pressed', 'false'));
-    b.setAttribute('aria-pressed', 'true'); moveThumb(seg);
-  })));
-
-  function layoutIndicators() {
-    requestAnimationFrame(() => { $$('[data-tabs]').forEach(moveIndicator); $$('[data-segmented]').forEach(moveThumb); });
-  }
-  window.addEventListener('resize', layoutIndicators);
-  layoutIndicators();
-
-  /* Popover: Dropdowns und Kontextmenü */
-  let openMenu = null, openTrigger = null;
-  function closeMenu() {
-    if (!openMenu) return;
-    openMenu.classList.remove('is-open');
-    if (openTrigger) openTrigger.setAttribute('aria-expanded', 'false');
-    openMenu = openTrigger = null;
-  }
-  function showMenu(menu, trigger) {
-    closeMenu();
-    menu.classList.add('is-open');
-    trigger.setAttribute('aria-expanded', 'true');
-    openMenu = menu; openTrigger = trigger;
-    const first = $('[aria-selected="true"]', menu) || $('.c3-menu__item', menu);
-    if (first) first.focus({ preventScroll: true });
-  }
-  $$('[data-select]').forEach(sel => {
-    const btn = $('.c3-select__button', sel), menu = $('.c3-menu', sel);
-    btn.addEventListener('click', e => { e.stopPropagation(); openMenu === menu ? closeMenu() : showMenu(menu, btn); });
-    $$('.c3-menu__item', menu).forEach(item => item.addEventListener('click', e => {
-      e.stopPropagation();
-      $$('.c3-menu__item', menu).forEach(i => i.removeAttribute('aria-selected'));
-      item.setAttribute('aria-selected', 'true');
-      $('span', btn).textContent = item.textContent;
-      closeMenu(); btn.focus();
-      if (sel.closest('.toolbar')) filterTable();
-    }));
-  });
-  const ctx = $('#ctxMenu');
-  $$('[data-menu]').forEach(btn => {
-    btn.setAttribute('aria-haspopup', 'menu'); btn.setAttribute('aria-expanded', 'false');
-    btn.addEventListener('click', e => {
-      e.stopPropagation();
-      if (openMenu === ctx && openTrigger === btn) return closeMenu();
-      // Fest positioniert, damit scrollende Container das Menü nicht abschneiden
-      const r = btn.getBoundingClientRect(), w = ctx.offsetWidth, h = ctx.offsetHeight;
-      const below = r.bottom + 4 + h < innerHeight;
-      ctx.style.transformOrigin = below ? 'top right' : 'bottom right';
-      ctx.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + 'px';
-      ctx.style.top = (below ? r.bottom + 4 : r.top - 4 - h) + 'px';
-      showMenu(ctx, btn);
-    });
-  });
-  $$('.c3-menu__item', ctx).forEach(i => i.addEventListener('click', () => closeMenu()));
-  document.addEventListener('click', e => { if (openMenu && !openMenu.contains(e.target)) closeMenu(); });
-  $('#main').addEventListener('scroll', () => { if (openMenu === ctx) closeMenu(); }, { passive: true });
-  document.addEventListener('keydown', e => {
-    if (!openMenu) return;
-    const items = $$('.c3-menu__item', openMenu), idx = items.indexOf(document.activeElement);
-    if (e.key === 'Escape') { const t = openTrigger; closeMenu(); t && t.focus(); e.stopPropagation(); }
-    if (e.key === 'ArrowDown') { e.preventDefault(); items[(idx + 1) % items.length].focus(); }
-    if (e.key === 'ArrowUp') { e.preventDefault(); items[(idx - 1 + items.length) % items.length].focus(); }
-  }, true);
 
   /* Dialoge */
   let lastFocus = null;
   function openDialog(id) {
-    closeMenu();
+    C3.closeMenu();
     const ov = $('#' + id);
     lastFocus = document.activeElement;
     ov.classList.add('is-open'); ov.setAttribute('aria-hidden', 'false');
@@ -776,7 +670,7 @@
   }
   document.addEventListener('click', e => {
     const o = e.target.closest('[data-open]');
-    if (o) { e.stopPropagation(); openDialog(o.dataset.open); }
+    if (o) openDialog(o.dataset.open);
     const c = e.target.closest('[data-close]');
     if (c) closeDialog(c.closest('.c3-overlay'));
   });
@@ -811,10 +705,6 @@
     if (t) toast(t.dataset.toast, t.dataset.title, t.dataset.text);
   });
 
-  /* Aufklappbare Bereiche */
-  $$('.c3-disclosure__button').forEach(b => b.addEventListener('click', () =>
-    b.setAttribute('aria-expanded', b.getAttribute('aria-expanded') === 'true' ? 'false' : 'true')));
-
   /* Tabelle: Auswahl, Filter, Status */
   const tbody = $('#profiles tbody');
   tbody.addEventListener('click', e => {
@@ -835,6 +725,7 @@
     $('#tableCount').textContent = n === 1 ? '1 Profil' : `${n} Profile`;
   }
   $('#search').addEventListener('input', filterTable);
+  $('.toolbar .c3-select').addEventListener('change', filterTable);
 
   function setBadge(b, cls, text) {
     b.className = 'c3-badge ' + cls; b.textContent = text;
@@ -849,6 +740,7 @@
       setBadge(b, 'c3-badge--success', 'Verbunden');
       btn.remove();
       $('#statDevices').textContent = '2';
+      C3.closeMenu();
       toast('success', 'Controller B verbunden', 'Das Profil Präzision ist einsatzbereit.');
     }, 1400);
   }));
@@ -862,9 +754,9 @@
     const dev = $('#newDevice [aria-selected="true"]').textContent;
     const tr = document.createElement('tr');
     tr.className = 'is-new';
-    tr.innerHTML = `<td class="is-primary"></td><td><span class="cell-device">${icon('i-cpu')}<span></span></span></td><td><span class="c3-badge c3-badge--info">Neu</span></td><td>Gerade eben</td><td><div class="cell-actions"><button class="c3-btn c3-btn--ghost c3-btn--icon c3-btn--sm" aria-label="Weitere Aktionen">${icon('i-more')}</button></div></td>`;
+    tr.innerHTML = `<td class="is-primary"></td><td><span class="cell-device">${icon('i-cpu')}<span></span></span></td><td><span class="c3-badge c3-badge--info">Neu</span></td><td>Gerade eben</td><td><div class="cell-actions"><button class="c3-btn c3-btn--ghost c3-btn--icon c3-btn--sm" data-menu="ctxMenu" aria-label="Weitere Aktionen">${icon('i-more')}</button></div></td>`;
     $('td', tr).textContent = name; $('.cell-device span', tr).textContent = dev;
-    tbody.prepend(tr);
+    tbody.prepend(tr); C3.init(tr);
     const count = tbody.rows.length;
     $('#statProfiles').textContent = count; $('#navCount').textContent = count; filterTable();
     closeDialog($('#dlgNew')); inp.value = '';
@@ -879,15 +771,40 @@
     ['activity__icon--warn', 'i-alert', '<strong>Controller C</strong> braucht ein Update', 'Gestern'],
     ['', 'i-plus', '<strong>Testlauf</strong> als Entwurf angelegt', '8. Nov.'],
   ];
-  function loadActivity() {
-    const box = $('#activity');
-    box.innerHTML = Array.from({ length: 4 }, () => '<div class="skeleton-row"><span class="c3-skeleton" style="width:28px;height:28px;border-radius:6px"></span><div style="flex:1;display:grid;gap:6px"><span class="c3-skeleton" style="width:80%"></span><span class="c3-skeleton" style="width:40%;height:10px"></span></div></div>').join('');
-    setTimeout(() => {
-      box.innerHTML = `<div class="c3-list fade-in">${activity.map(([c, i, t, time]) => `<div class="c3-list__item"><span class="activity__icon ${c}">${icon(i)}</span><span class="activity__text">${t}</span><span class="activity__time">${time}</span></div>`).join('')}</div>`;
-    }, 1100);
+  function loadList(box, list) {
+    const line = (w, h) => `<span class="c3-skeleton" style="width:${w};height:${h}px"></span>`;
+    box.innerHTML = `<div class="c3-handoff" aria-busy="true"><div class="c3-handoff__skeleton c3-list" aria-hidden="true">${list.map((_, i) => `<div class="c3-list__item"><span class="c3-skeleton skeleton-circle"></span><div class="skeleton-lines">${line(84 - i * 9 + '%', 12)}</div>${line('34px', 10)}</div>`).join('')}</div></div>`;
+    const rows = list.map(([c, i, t, time]) => {
+      const row = document.createElement('div'); row.className = 'c3-list__item';
+      row.innerHTML = `<span class="activity__icon ${c}">${icon(i)}</span><span class="activity__text">${t}</span><span class="activity__time">${time}</span>`;
+      return row;
+    });
+    setTimeout(() => C3.handoff(box.firstElementChild, rows), 1100);
   }
+  const loadActivity = () => loadList($('#activity'), activity);
   $('#reloadActivity').addEventListener('click', loadActivity);
   loadActivity();
+  const loadDemo = () => loadList($('#handoffDemo'), activity.slice(0, 3));
+  $('#playHandoff').addEventListener('click', loadDemo);
+  $('[data-page="motion"]').addEventListener('click', loadDemo);
+
+  /* Halten zum Bestätigen */
+  $$('[data-hold-demo]').forEach(b => {
+    b.addEventListener('c3-hold', () => toast('success', 'Gelöscht', 'Das Profil Testlauf wurde entfernt.'));
+    b.addEventListener('c3-hold-tap', () => openDialog('dlgDelete'));
+  });
+
+  /* Button wird Fortschritt */
+  $$('[data-progress]').forEach(b => b.addEventListener('click', () => {
+    if (b.getAttribute('aria-busy') || b.dataset.state === 'done') return;
+    const p = C3.progress(b);
+    let v = 0; p.set(0);
+    const t = setInterval(() => {
+      v += 6 + Math.random() * 12; p.set(v);
+      if (b.dataset.fail && v > 55) { clearInterval(t); p.fail(b.dataset.fail); delete b.dataset.fail; }
+      else if (v >= 100) { clearInterval(t); setTimeout(() => { p.done(b.dataset.done || 'Übertragen'); setTimeout(p.reset, 2200); }, 260); }
+    }, 220);
+  }));
 
   /* Button mit Ladezustand */
   $('#busyBtn').addEventListener('click', e => {

@@ -14,6 +14,10 @@
 +------------+-------------------------------------+
 ```
 
+So sieht ein Fenster mit fester Seitenleiste aus. Im Web und überall, wo es Glas gibt, schwebt die Seitenleiste als Glasfläche mit 24 px Abstand zum Rand, eine Titelleiste entfällt.
+
+Unter 760 px Breite wird aus der Seitenleiste eine schwebende untere Leiste mit höchstens fünf Einträgen, Symbol über Beschriftung, 52 px hoch.
+
 Kleine Werkzeuge mit wenigen Funktionen brauchen keine Seitenleiste. Dann gliedern Tabs unter dem Seitentitel.
 
 ## Seitenleiste
@@ -21,15 +25,15 @@ Kleine Werkzeuge mit wenigen Funktionen brauchen keine Seitenleiste. Dann gliede
 | Eigenschaft | Wert |
 | --- | --- |
 | Breite | 232 px |
-| Fläche | `bg.subtle`, rechts 1 px `border.subtle` |
+| Fläche | `glass.panel` mit Lichtkante und Radius `lg`, ohne Glas `bg.subtle` mit 1 px Linie rechts |
 | Innenabstand | 12 px |
-| Eintrag | 36 px hoch, Radius `sm`, Symbol 16 px plus Text `body` |
+| Eintrag | 40 px hoch, Radius `sm`, Symbol 16 px plus Text `body` |
 | Abschnittstitel | `caption`, `text.muted`, normale Schreibweise |
 | Normal | Text `text.secondary`, Symbol `text.muted` |
-| Hover | Fläche `surface.card`, Text `text.primary` |
-| Aktiv | Fläche `accent.subtle`, 3 px Leiste links in `accent.default`, Symbol `accent.text` |
+| Hover | Fläche `glass.line`, Text `text.primary` |
+| Aktiv | Fläche `glass.active`, ohne Glas `accent.subtle`. Symbol `accent.text` |
 
-Die aktive Markierung gleitet beim Wechsel zum neuen Eintrag (`normal`, `standard`). Zähler rechts im Eintrag als kleine runde Marke in `surface.control`. Unten in der Seitenleiste dürfen Verbindungsstatus und Version stehen.
+Die aktive Markierung gleitet beim Wechsel zum neuen Eintrag und streckt sich dabei. Zähler rechts im Eintrag als kleine runde Marke in `glass.line`. Unten in der Seitenleiste dürfen Verbindungsstatus und Version stehen.
 
 Höchstens sieben Einträge pro Abschnitt. Einstellungen und Hilfe stehen unten.
 
@@ -39,13 +43,13 @@ Höchstens sieben Einträge pro Abschnitt. Einstellungen und Hilfe stehen unten.
 | --- | --- |
 | Höhe | 40 px |
 | Schrift | `label` |
-| Normal | `text.muted` |
+| Spur | `glass.field`, Radius `full`, 3 px Innenabstand |
+| Normal | `text.secondary` |
 | Hover | `text.primary` |
-| Aktiv | `text.primary` mit 2 px Unterstrich in `accent.default` |
-| Linie unter allen Tabs | 1 px `border.subtle` |
+| Aktiv | `text.primary` auf einer runden Markierung in `glass.active` |
 
 - Tabs wechseln Ansichten desselben Inhalts. Sie lösen keine Aktionen aus.
-- Der Unterstrich gleitet zum neuen Tab, der neue Inhalt blendet ein und rückt 4 px hoch (`normal`).
+- Die Markierung gleitet zum neuen Tab, die vordere Kante geht vor, die hintere zieht nach. Der neue Inhalt blendet ein und rückt 4 px hoch (`normal`).
 - Tastatur: Pfeiltasten links und rechts wechseln den Tab.
 - Höchstens sechs Tabs. Beschriftungen ein Wort, höchstens zwei.
 
@@ -53,13 +57,14 @@ Höchstens sieben Einträge pro Abschnitt. Einstellungen und Hilfe stehen unten.
 
 Kontextmenüs und Aktionsmenüs (Button mit drei Punkten) teilen sich das Aussehen des Dropdowns:
 
-- Popover mit `surface.popover`, Rahmen `border.strong`, Radius `md`, Schatten `md`, mindestens 180 px breit.
-- Einträge 32 px hoch mit Symbol in `text.muted`. Tastenkürzel rechtsbündig in `caption`.
+- Popover in `glass.float` mit Lichtkante, Radius `md`, Schatten `md`, mindestens 180 px breit.
+- Einträge 36 px hoch mit Symbol in `text.muted`. Tastenkürzel rechtsbündig in `caption`.
 - Gruppen durch eine Trennlinie. Destruktive Einträge stehen zuletzt und sind in `status.danger`.
-- Das Menü öffnet am Auslöser, bündig zur rechten Kante, und klappt nach oben, wenn unten kein Platz ist.
+- Das Menü öffnet am Auslöser. In der linken Fensterhälfte steht es bündig zur linken Kante, sonst zur rechten. Ohne Platz nach unten klappt es nach oben.
+- Es wächst aus der Mitte seines Auslösers, damit klar ist, wozu es gehört.
 - Klick außerhalb, Escape oder Scrollen schließt.
 
-Bewegung: wie Dropdown. Öffnen `normal` `enter`, Schließen `fast` `exit`.
+Bewegung: wie Dropdown. Öffnen `slow` `liquid`, Schließen `fast` `exit`.
 
 ## Titelleiste
 
