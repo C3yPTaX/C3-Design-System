@@ -39,7 +39,7 @@ namespace C3Ui
         public static Color Accent, AccentHover, AccentPressed, AccentText, Focus;
         public static Color BorderControl, BorderSubtle, BorderDefault, BorderStrong;
         public static Color ControlHover, ControlPressed, Disabled, Skeleton;
-        public static Color Success, Warning, Danger, DangerSolid, DangerSolidHover, DangerSubtle, DangerBorder;
+        public static Color Success, Warning, Danger, DangerSolid, DangerSolidHover, DangerSubtle, DangerBorder, SuccessBorder;
         public static Font Body, Label, Caption, CaptionStrong, Heading, Display, Mono;
         public static int RadiusCheck, RadiusItem, RadiusMenu, RadiusPanel, RadiusDialog;
         public static int Pad, ControlMd, RowH, RowCompact;   // Innenabstand von Karten, Höhe von Bedienelementen und Zeilen
@@ -149,7 +149,7 @@ namespace C3Ui
             }
             Success = c("Status.Success"); Warning = c("Status.Warning"); Danger = c("Status.Danger");
             DangerSolid = c("Status.DangerSolid"); DangerSolidHover = c("Status.DangerSolidHover");
-            DangerSubtle = c("Status.DangerSubtle"); DangerBorder = c("Status.DangerBorder");
+            DangerSubtle = c("Status.DangerSubtle"); DangerBorder = c("Status.DangerBorder"); SuccessBorder = c("Status.SuccessBorder");
 
             string ui = (string)At(c3, "Font.Family.Ui"), semibold = ui + " Semibold";
             Func<string, double> pt = p => Convert.ToDouble(At(c3, "Font.StylePt." + p), CultureInfo.InvariantCulture);
@@ -181,21 +181,21 @@ namespace C3Ui
                 { "cancel", "Abbrechen" }, { "close", "Schließen" }, { "ok", "Verstanden" }, { "done", "Fertig" }, { "retry", "Erneut versuchen" },
                 { "loading", "Wird geladen" }, { "locked", "Gesperrt" }, { "show", "Anzeigen" }, { "hide", "Verbergen" },
                 { "copy", "Kopieren" }, { "selectAll", "Alles markieren" }, { "ctrl", "Strg" },
-                { "emptyTitle", "Nichts gefunden" }, { "emptyText", "Ändere die Suche oder den Filter." }, { "logEmpty", "Noch keine Einträge" }, { "log", "Protokoll" },
+                { "emptyTitle", "Nichts gefunden" }, { "emptyText", "Ändere die Suche oder den Filter." }, { "logEmpty", "Noch keine Einträge" }, { "log", "Protokoll" }, { "toEnd", "Zum Ende" },
                 { "nav", "Hauptnavigation" }, { "press", "Drücken" }, { "percent", "{0} %" },
                 { "stepOpen", "Offen" }, { "stepActive", "Aktiv" }, { "stepDone", "Erledigt" }, { "stepError", "Fehler" } } },
             { "en", new Dictionary<string, string> {
                 { "cancel", "Cancel" }, { "close", "Close" }, { "ok", "Got it" }, { "done", "Done" }, { "retry", "Try again" },
                 { "loading", "Loading" }, { "locked", "Locked" }, { "show", "Show" }, { "hide", "Hide" },
                 { "copy", "Copy" }, { "selectAll", "Select all" }, { "ctrl", "Ctrl" },
-                { "emptyTitle", "Nothing found" }, { "emptyText", "Change the search or the filter." }, { "logEmpty", "No entries yet" }, { "log", "Log" },
+                { "emptyTitle", "Nothing found" }, { "emptyText", "Change the search or the filter." }, { "logEmpty", "No entries yet" }, { "log", "Log" }, { "toEnd", "Jump to end" },
                 { "nav", "Main navigation" }, { "press", "Press" }, { "percent", "{0}%" },
                 { "stepOpen", "Not started" }, { "stepActive", "In progress" }, { "stepDone", "Done" }, { "stepError", "Error" } } },
             { "el", new Dictionary<string, string> {
                 { "cancel", "Ακύρωση" }, { "close", "Κλείσιμο" }, { "ok", "Εντάξει" }, { "done", "Έτοιμο" }, { "retry", "Δοκιμή ξανά" },
                 { "loading", "Φόρτωση" }, { "locked", "Κλειδωμένο" }, { "show", "Εμφάνιση" }, { "hide", "Απόκρυψη" },
                 { "copy", "Αντιγραφή" }, { "selectAll", "Επιλογή όλων" }, { "ctrl", "Ctrl" },
-                { "emptyTitle", "Δεν βρέθηκε τίποτα" }, { "emptyText", "Άλλαξε την αναζήτηση ή το φίλτρο." }, { "logEmpty", "Δεν υπάρχουν ακόμη εγγραφές" }, { "log", "Αρχείο καταγραφής" },
+                { "emptyTitle", "Δεν βρέθηκε τίποτα" }, { "emptyText", "Άλλαξε την αναζήτηση ή το φίλτρο." }, { "logEmpty", "Δεν υπάρχουν ακόμη εγγραφές" }, { "log", "Αρχείο καταγραφής" }, { "toEnd", "Στο τέλος" },
                 { "nav", "Κύρια πλοήγηση" }, { "press", "Πάτημα" }, { "percent", "{0}%" },
                 { "stepOpen", "Εκκρεμεί" }, { "stepActive", "Σε εξέλιξη" }, { "stepDone", "Ολοκληρώθηκε" }, { "stepError", "Σφάλμα" } } }
         };
@@ -2635,10 +2635,11 @@ namespace C3Ui
         protected override void OnMouseWheel(MouseEventArgs e) { base.OnMouseWheel(e); Turn(e); }
 
         // In schmalen Feldern rücken Plus und Minus zusammen, damit vier Ziffern Platz haben
-        bool Tight { get { return Width < Theme.S(104); } }
+        int UnitW { get { return unit == "" ? 0 : Draw.Measure(unit, Theme.Caption) + Theme.S(4); } }
+        bool Tight { get { return Width - UnitW < Theme.S(104); } }
         int Key { get { return Theme.S(Tight ? 20 : 24); } }
         protected override int LeftInset { get { return Theme.S(Tight ? 8 : 12); } }
-        protected override int RightInset { get { return 2 * Key + Theme.S(Tight ? 5 : 12) + (unit == "" ? 0 : Draw.Measure(unit, Theme.Caption) + Theme.S(4)); } }
+        protected override int RightInset { get { return 2 * Key + Theme.S(Tight ? 5 : 12) + UnitW; } }
         Rectangle Part(int i) { int s = Key; return new Rectangle(Width - Theme.S(4) - (2 - i) * s, (Height - Theme.S(24)) / 2, s, Theme.S(24)); }
         int Hit(Point p) { return Part(0).Contains(p) ? 0 : Part(1).Contains(p) ? 1 : -1; }
         void SetHot(int i)
@@ -4009,7 +4010,8 @@ namespace C3Ui
         IntPtr font;
         long first;                        // Nummer der ältesten Zeile, zählt beim Kürzen weiter
         int total, laid = -1, limit = 5000, timeW;
-        bool follow = true, mono, showTime = true, selecting, tones;
+        bool follow = true, mono, showTime = true, selecting, tones, offered;
+        readonly C3Button end;
         Spot anchor, caret;
         System.Windows.Forms.Timer drift;
         C3Menu menu;
@@ -4020,9 +4022,21 @@ namespace C3Ui
             AccessibleRole = AccessibleRole.Document;
             Cursor = Cursors.IBeam;
             SetStyle(ControlStyles.StandardDoubleClick, true);
-            bar = new C3Bar(this, delegate { follow = bar.At >= bar.Max - 1; Invalidate(); });
+            bar = new C3Bar(this, delegate { follow = bar.At >= bar.Max - 1; Offer(); Invalidate(); });
+            end = new C3Button { Text = Texts.Get("toEnd"), Visible = false };
+            end.Click += delegate { Focus(); bar.Glide(bar.Max); };
+            Controls.Add(end);
+            Texts.Changed += Renamed;
             font = Theme.Body.ToHfont();
             stock = Native.SelectObject(dc, font);
+        }
+        void Renamed(object s, EventArgs e) { end.Text = Texts.Get("toEnd"); PlaceEnd(); }
+        // Wer hochgescrollt hat, kommt mit einem Klick zurück
+        void Offer() { bool on = !follow && bar.Max > 0; if (on == offered) return; offered = on; if (on) PlaceEnd(); end.Visible = on; }
+        void PlaceEnd()
+        {
+            int h = Theme.S(28), w = end.FitWidth(h);
+            end.Place(Width - Ring - Theme.S(20) - w, Height - Ring - Theme.S(8) - h, w, h);
         }
         protected override string DefaultName { get { return Texts.Get("log"); } }
         protected override string ExtraValue { get { return lines.Count == 0 ? "" : lines[lines.Count - 1].Text; } }
@@ -4159,6 +4173,8 @@ namespace C3Ui
             bar.Full = total * RowH; bar.View = ViewH;
             bar.Track = new Rectangle(Ring, TopY, Width - 2 * Ring, ViewH);
             if (stay) { bar.Jump(bar.Max); follow = true; } else { bool was = follow; bar.Fit(); follow = was; }
+            Offer();
+            if (offered) PlaceEnd();
             Invalidate();
         }
         protected override void OnSizeChanged(EventArgs e) { base.OnSizeChanged(e); Settle(); }
@@ -4329,7 +4345,7 @@ namespace C3Ui
         }
         protected override void Dispose(bool disposing)
         {
-            bar.Stop(); EndDrift();
+            Texts.Changed -= Renamed; bar.Stop(); EndDrift();
             if (disposing && menu != null) menu.Close();
             if (font != IntPtr.Zero) { Native.SelectObject(dc, stock); Native.DeleteObject(font); Native.DeleteDC(dc); font = IntPtr.Zero; }
             base.Dispose(disposing);
@@ -4380,7 +4396,7 @@ namespace C3Ui
                             using (var brush = new SolidBrush(Theme.Active)) g.FillRectangle(brush, textX + x0, y, Math.Max(Theme.S(4), size.Width - x0), RowH);
                         }
                     }
-                    if (length > 0) texts.Add(new object[] { l.Text.Substring(from, length), y + drop, l.Tone == "error" ? Theme.Danger : l.Tone == "warn" ? Theme.Warning : Theme.TextSecondary });
+                    if (length > 0) texts.Add(new object[] { l.Text.Substring(from, length), y + drop, l.Tone == "error" || l.Tone == "warn" ? Theme.Text : Theme.TextSecondary });
                 }
             }
             // Text direkt über GDI: dieselbe Schrift wie beim Messen, dadurch sitzt die Markierung genau
@@ -4543,12 +4559,14 @@ namespace C3Ui
             return fitted;
         }
 
-        int Lead { get { return Theme.S(image != null ? imageSize + 12 : icon != "" ? 24 + 12 : 0); } }
-        int SubH(int width) { return sub == "" ? 0 : Theme.S(2) + Draw.WrapHeight(sub, Theme.Caption, width); }
+        int Lead { get { return Theme.S(image != null ? imageSize + 12 : icon != "" ? 20 + 12 : 0); } }
+        int TitleH(int width) { return Math.Max(Theme.S(18), Draw.WrapHeight(Text, Theme.Label, width)); }
+        string Under { get { return locked != "" ? "" : sub; } }   // der Grund einer Sperre steht statt des Untertitels
+        int SubH(int width) { return Under == "" ? 0 : Theme.S(2) + Draw.WrapHeight(Under, Theme.Caption, width); }
         int BelowH(int width) { return Below == "" ? 0 : Theme.S(4) + Math.Max(Theme.S(16), Draw.WrapHeight(Below, Theme.Caption, width - Theme.S(20))); }
         int Room(int width) { return Math.Max(Theme.S(40), width - 2 * Theme.S(16) - Lead - Theme.S(24)); }
         // Höhe der sichtbaren Fläche bei dieser Breite
-        public int FitHeight(int width) { int w = Room(width); return Math.Max(image != null ? Theme.S(imageSize) : 0, Theme.S(18) + SubH(w) + BelowH(w)) + 2 * Theme.S(12); }
+        public int FitHeight(int width) { int w = Room(width); return Math.Max(image != null ? Theme.S(imageSize) : 0, TitleH(w) + SubH(w) + BelowH(w)) + 2 * Theme.S(12); }
 
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -4559,22 +4577,23 @@ namespace C3Ui
             Draw.Fill(g, f, Theme.RadiusItem, Theme.Field);
             Draw.Fill(g, f, Theme.RadiusItem, Motion.Fade(Theme.EdgeLow, heat * (1 - amount)));
             Draw.Fill(g, f, Theme.RadiusItem, Motion.Fade(Theme.Active, amount));
-            Draw.Stroke(g, f, Theme.RadiusItem, Motion.Lerp(dim ? Theme.Line : Motion.Lerp(Theme.BorderControl, Theme.TextMuted, heat), Theme.Accent, amount), Theme.S(1));
+            Draw.Stroke(g, f, Theme.RadiusItem, Motion.Lerp(Motion.Lerp(Theme.Line, Theme.BorderControl, heat), Theme.Accent, amount), Theme.S(1));
 
             int x = (int)f.X + Theme.S(16), lead = Lead;
             if (image != null) { int d = Theme.S(imageSize); g.DrawImage(Fitted(dim), new Rectangle(x, (Height - d) / 2, d, d)); }
-            else if (icon != "") Icons.Paint(g, icon, x, (Height - Theme.S(24)) / 2f, dim ? Theme.TextDisabled : Motion.Lerp(Theme.TextMuted, Theme.AccentText, amount), 24, 0);
+            else if (icon != "") Icons.Paint(g, icon, x, (Height - Theme.S(20)) / 2f, dim ? Theme.TextDisabled : Motion.Lerp(Theme.TextMuted, Theme.AccentText, amount), 20, 0);
             x += lead;
-            int w = Room((int)f.Width), h = Theme.S(18) + SubH(w) + BelowH(w), y = (Height - h) / 2;
-            Draw.Middle(g, Text, Theme.Label, new Rectangle(x, y, w, Theme.S(18)), dim ? Theme.TextMuted : Theme.Text, TextFormatFlags.Left);
-            if (badge != "")
+            int w = Room((int)f.Width), th = TitleH(w), h = th + SubH(w) + BelowH(w), y = (Height - h) / 2;
+            if (Draw.Measure(Text, Theme.Label) <= w) Draw.Middle(g, Text, Theme.Label, new Rectangle(x, y, w, Theme.S(18)), dim ? Theme.TextDisabled : Theme.Text, TextFormatFlags.Left);
+            else Draw.Wrap(g, Text, Theme.Label, new Rectangle(x, y, w, th), dim ? Theme.TextDisabled : Theme.Text, TextFormatFlags.Left);
+            if (badge != "" && Draw.Measure(Text, Theme.Label) <= w)
             {
                 var b = new Rectangle(x + Draw.Measure(Text, Theme.Label) + Theme.S(8), y, Draw.Measure(badge, Theme.Caption) + Theme.S(12), Theme.S(18));
                 Draw.Fill(g, b, b.Height, Theme.Line);
                 Draw.Middle(g, badge, Theme.Caption, b, dim ? Theme.TextMuted : Theme.TextSecondary, TextFormatFlags.HorizontalCenter, Theme.Label);
             }
-            y += Theme.S(18);
-            if (sub != "") { int sh = SubH(w); Draw.Wrap(g, sub, Theme.Caption, new Rectangle(x, y + Theme.S(2), w, sh), Theme.TextMuted, TextFormatFlags.Left); y += sh; }
+            y += th;
+            if (Under != "") { int sh = SubH(w); Draw.Wrap(g, sub, Theme.Caption, new Rectangle(x, y + Theme.S(2), w, sh), Theme.TextMuted, TextFormatFlags.Left); y += sh; }
             if (Below != "")
             {
                 y += Theme.S(4);
@@ -4585,10 +4604,16 @@ namespace C3Ui
                 if (Draw.Measure(Below, Theme.Caption) <= w - shift) Draw.Middle(g, Below, Theme.Caption, new Rectangle(x + shift, y, w - shift, row), locked != "" ? Theme.TextMuted : Theme.TextSecondary, TextFormatFlags.Left);
                 else Draw.Wrap(g, Below, Theme.Caption, new Rectangle(x + shift, y, w - shift, Height), locked != "" ? Theme.TextMuted : Theme.TextSecondary, TextFormatFlags.Left);
             }
-            // Rechts: Haken der Auswahl oder Ladekreis
-            float right = f.Right - Theme.S(16 + 16), mid = (Height - Theme.S(16)) / 2f;
-            if (loading) Draw.Spinner(g, new RectangleF(right, mid, Theme.S(16), Theme.S(16)), Theme.AccentText, turn);
-            else if (amount > 0) Icons.Paint(g, "check", right, mid, Motion.Fade(Theme.AccentText, amount));
+            // Rechts: Marke wie beim Radio oder der Ladekreis
+            var mark = new RectangleF(f.Right - Theme.S(16 + 16), (Height - Theme.S(16)) / 2, Theme.S(16), Theme.S(16));
+            if (loading) Draw.Spinner(g, mark, Theme.AccentText, turn);
+            else if (locked == "")
+            {
+                Draw.Stroke(g, mark, mark.Height, Motion.Fade(dim ? Theme.BorderSubtle : Theme.BorderControl, 1 - amount), Theme.S(1));
+                Draw.Fill(g, mark, mark.Height, Motion.Fade(dim ? Theme.Disabled : Theme.Accent, amount));
+                float d = Theme.S(6) * (float)amount;
+                if (d > 0) using (var brush = new SolidBrush(dim ? Theme.TextDisabled : Theme.OnAccent)) g.FillEllipse(brush, mark.X + (mark.Width - d) / 2, mark.Y + (mark.Height - d) / 2, d, d);
+            }
             PaintRing(g, f, Theme.RadiusItem);
         }
     }
@@ -4596,7 +4621,7 @@ namespace C3Ui
     // Schritte einer Einrichtung: offen, aktiv, erledigt oder mit Fehler. Zeigt nur an, bedient wird darunter.
     public class C3Steps : C3Page
     {
-        class Step { public string Text, State = ""; public Color Edge, Fill, Ink; public double Mark; }
+        class Step { public string Text, State = ""; public Color Edge, Ink; public double Mark; }
         readonly List<Step> steps = new List<Step>();
         bool vertical;
 
@@ -4605,7 +4630,7 @@ namespace C3Ui
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool Vertical { get { return vertical; } set { if (vertical == value) return; vertical = value; Invalidate(); } }
         public int Count { get { return steps.Count; } }
-        public void Add(string text) { var s = new Step { Text = text }; Look(s, 1, Theme.BorderControl, Color.Empty, Theme.TextMuted); steps.Add(s); Describe(); Invalidate(); }
+        public void Add(string text) { var s = new Step { Text = text }; Look(s, 1, Theme.BorderControl, Theme.TextMuted); steps.Add(s); Describe(); Invalidate(); }
         public void SetText(int index, string text) { if (steps[index].Text == text) return; steps[index].Text = text; Describe(); Invalidate(); }
         public void Clear() { foreach (var s in steps) Motion.Stop(s); steps.Clear(); Describe(); Invalidate(); }
         public string GetState(int index) { return steps[index].State; }
@@ -4618,13 +4643,13 @@ namespace C3Ui
             if (s.State == state) return;
             if (state != "" && state != "active" && state != "done" && state != "error") throw new ArgumentException("Unbekannter Zustand: " + state + ". Vorhanden: active, done, error oder leer.");
             s.State = state;
-            Color e0 = s.Edge, f0 = s.Fill, i0 = s.Ink;
-            Color e1 = state == "active" ? Theme.Accent : state == "error" ? Theme.Danger : state == "done" ? Motion.Fade(Theme.Active, 0) : Theme.BorderControl;
-            Color f1 = state == "done" ? Theme.Active : Motion.Fade(Theme.Active, 0), i1 = state == "active" || state == "done" ? Theme.AccentText : state == "error" ? Theme.Danger : Theme.TextMuted;
-            Motion.Run(this, s, Theme.Normal, Theme.Standard, t => { Look(s, t, Motion.Lerp(e0, e1, t), Motion.Lerp(f0, f1, t), Motion.Lerp(i0, i1, t)); Invalidate(); });
+            Color e0 = s.Edge, i0 = s.Ink;
+            Color e1 = state == "active" ? Theme.Accent : state == "error" ? Theme.DangerBorder : state == "done" ? Theme.SuccessBorder : Theme.BorderControl;
+            Color i1 = state == "active" ? Theme.AccentText : state == "done" ? Theme.Success : state == "error" ? Theme.Danger : Theme.TextMuted;
+            Motion.Run(this, s, Theme.Normal, Theme.Standard, t => { Look(s, t, Motion.Lerp(e0, e1, t), Motion.Lerp(i0, i1, t)); Invalidate(); });
             Describe();
         }
-        static void Look(Step s, double mark, Color edge, Color fill, Color ink) { s.Mark = mark; s.Edge = edge; s.Fill = fill; s.Ink = ink; }
+        static void Look(Step s, double mark, Color edge, Color ink) { s.Mark = mark; s.Edge = edge; s.Ink = ink; }
 
         // Der Reihe nach: alles davor ist erledigt, alles danach offen. Mit Count ist alles erledigt.
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -4659,12 +4684,11 @@ namespace C3Ui
         {
             var s = steps[index];
             var r = new RectangleF(x, y, Dot, Dot);
-            Draw.Fill(g, r, Dot, s.Fill);
             Draw.Stroke(g, r, Dot, s.Edge, Theme.S(s.State == "active" ? 2 : 1));
             if (s.State == "done" || s.State == "error") Icons.Paint(g, s.State == "done" ? "check" : "close", x + (Dot - Theme.S(14)) / 2f, y + (Dot - Theme.S(14)) / 2f, Motion.Fade(s.Ink, s.Mark), 14, 0);
             else Draw.Middle(g, (index + 1).ToString(), Theme.CaptionStrong, new Rectangle(x, y, Dot, Dot), s.Ink, TextFormatFlags.HorizontalCenter);
         }
-        Color Ink(Step s) { return s.State == "active" ? Theme.Text : s.State == "error" ? Theme.Danger : s.State == "done" ? Theme.TextSecondary : Theme.TextMuted; }
+        Color Ink(Step s) { return s.State == "error" ? Theme.Danger : s.State == "" ? Theme.TextSecondary : Theme.Text; }
 
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -4674,12 +4698,11 @@ namespace C3Ui
             for (int i = 0; i < n; i++)
             {
                 var s = steps[i];
-                var link = s.State == "done" ? Theme.Accent : Theme.BorderControl;   // der Weg zum nächsten Schritt
                 if (vertical)
                 {
                     int h = RowH(s, Width), w = Width - Dot - Theme.S(12), th = TextH(s, w);
                     PaintDot(g, i, 0, y);
-                    if (i < n - 1) using (var b = new SolidBrush(link)) g.FillRectangle(b, Dot / 2, y + Dot + Theme.S(3), line, h - Dot - Theme.S(6));
+                    if (i < n - 1) using (var b = new SolidBrush(Theme.BorderSubtle)) g.FillRectangle(b, Dot / 2, y + Dot + Theme.S(3), line, h - Dot - Theme.S(6));
                     var r = new Rectangle(Dot + Theme.S(12), y, w, Dot);
                     if (th <= Dot) Draw.Middle(g, s.Text, Theme.Caption, r, Ink(s), TextFormatFlags.Left); else Draw.Wrap(g, s.Text, Theme.Caption, new Rectangle(r.X, y, w, th), Ink(s), TextFormatFlags.Left);
                     y += h;
@@ -4687,7 +4710,7 @@ namespace C3Ui
                 }
                 int c = Column(Width), x = i * Width / n, cx = x + (c - Dot) / 2;
                 PaintDot(g, i, cx, 0);
-                if (i < n - 1) using (var b = new SolidBrush(link)) g.FillRectangle(b, cx + Dot + gap, Dot / 2, (i + 1) * Width / n + (c - Dot) / 2 - gap - cx - Dot - gap, line);
+                if (i < n - 1) using (var b = new SolidBrush(Theme.BorderSubtle)) g.FillRectangle(b, cx + Dot + gap, Dot / 2, (i + 1) * Width / n + (c - Dot) / 2 - gap - cx - Dot - gap, line);
                 Draw.Wrap(g, s.Text, Theme.Caption, new Rectangle(x + Theme.S(4), Dot + Theme.S(6), c - Theme.S(8), Height), Ink(s), TextFormatFlags.HorizontalCenter);
             }
         }

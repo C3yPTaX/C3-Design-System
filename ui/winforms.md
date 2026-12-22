@@ -55,7 +55,7 @@ static void Main()
 
 Farbtöne für `Tone` und `Ink`: `text`, `secondary`, `ok`, `warn`, `error`, `info`, leer für gedämpft.
 
-Schriften: `Theme.Display`, `Heading`, `Label`, `Body`, `Caption`, `Mono`. In PowerShell `$T::Label`.
+Schriften: `Theme.Display`, `Heading`, `Label`, `Body`, `Caption`, `Mono`. In PowerShell `$T::Label`, in größeren Programmen `[C3Ui.Theme]::Label`: PowerShell unterscheidet `$T` und `$t` nicht, eine eigene Variable `$t` überschreibt den Kurznamen. Die Helfer hängen nicht davon ab.
 
 Symbole für `Icon`, dieselben Namen wie im Web: `grid`, `layers`, `window`, `device`, `list`, `palette`, `blocks`, `motion`, `image`, `settings`, `search`, `minus`, `plus`, `chevron`, `check`, `close`, `info`, `warn`, `error`, `ok`, `more`, `download`, `refresh`, `copy`, `edit`, `trash`, `folder`, `cloud-off`, `play`, `stop`, `pause`, `lock`, `key`, `user`, `eye`, `eye-off`, `bell`, `upload`, `globe`, `external`, `record`, `camera`, `clock`, `power`, `log`, `mouse`, `keyboard`. Ein eigenes Symbol kommt als SVG-Pfad im 16er-Raster dazu: `Icons.Add("stern", "M8 2 9.8 6 14 6.5 11 9.5 11.7 13.5 8 11.5 4.3 13.5 5 9.5 2 6.5 6.2 6Z")`.
 
@@ -74,12 +74,14 @@ Symbole für `Icon`, dieselben Namen wie im Web: `grid`, `layers`, `window`, `de
 | `C3Link` | `Text`, `FitWidth()` | `Click` |
 | `C3Switch` | `Checked` | `CheckedChanged` |
 | `C3Check`, `C3Radio` | `Text`, `Checked`, `FitWidth()`. Radios im selben Behälter gehören zusammen | `CheckedChanged` |
-| `C3Field` | `Box` ist die native `TextBox` (`Box.Text`, `Box.TextChanged`), `Placeholder`, `Icon`, `Error`, `ReadOnly`, `Multiline`, `Pill` für die Suche | über `Box` |
-| `C3Number` | wie `C3Field`, dazu `Minimum`, `Maximum`, `Step`, `Value`. Grenzen vor dem Wert setzen | `ValueChanged` |
+| `C3Field` | `Box` ist die native `TextBox` (`Box.Text`, `Box.TextChanged`), `Placeholder`, `Icon`, `Error`, `ReadOnly`, `Multiline`, `Pill` für die Suche, `Secret` für Key und Passwort mit Auge zum Zeigen, `Reveal` | über `Box` |
+| `C3Number` | wie `C3Field`, dazu `Minimum`, `Maximum`, `Step`, `Value` als `decimal`, `Decimals`, `Unit` rechts im Feld. Grenzen vor dem Wert setzen. Einzelheiten unten | `ValueChanged` |
+| `C3Choice` | Auswahlkarte: `Text` ist der Titel, `Sub`, `Status`, `Tone`, `Badge`, `Icon` oder `Image` mit `ImageSize`, `Checked`, `Locked` mit dem Grund der Sperre, `Loading`, `FitHeight(breite)`. Karten im selben Behälter gehören zusammen | `CheckedChanged`, `Click` auch bei der schon gewählten Karte |
 | `C3Slider` | `Minimum`, `Maximum`, `Step`, `Value` | `ValueChanged` |
 | `C3Select` | `Add(text)`, `SelectedIndex`, `Selected` ist der Text | `SelectedChanged` |
 | `C3Tabs` | `Add(text)`, `Style` (`Track`, `Segment`, `Line`), `Selected`, `Select(index)`, `FitWidth()` | `SelectedChanged` |
 | `C3Nav` | `Add(text, symbol)`, `SetCount(index, text)`, `Selected`, `Select(index)`, `FitHeight` | `SelectedChanged` |
+| `C3Steps` | `Add(text)`, `Active` (davor erledigt, danach offen, mit `Count` alles erledigt), `SetState(index, zustand)` mit `active`, `done`, `error` oder leer, `GetState(index)`, `SetText(index, text)`, `Vertical`, `FitHeight(breite)`, `Clear()` | |
 | `C3Hint` | `Show(text, ton)` unter einem Feld | |
 | `C3Status` | `Text`, `Tone` für den Punkt, `Info` rechts, `Ink`, `FitWidth()` | |
 | `C3Alert` | `Tone`, `Title`, `Text`, `FitHeight(breite)` | |
@@ -89,6 +91,8 @@ Symbole für `Icon`, dieselben Namen wie im Web: `grid`, `layers`, `window`, `de
 | `C3Stats` | `Add(beschriftung, wert, zusatz, ton)`, `Set(index, wert)` | |
 | `C3List` | `Title`, `Add(name, status, ton, wert)`, `Prepend`, `Remove(name)`, `Limit`, `Loading` zeigt das Skeleton | |
 | `C3Table` | `AddColumn(titel, gewicht, alsBadge, rechtsbündig)`, `AddRow(ton, zellen)`, `Prepend`, `RemoveSelected()`, `UpdateRow(name, ton, zellen)`, `Clear()`, `Filter(text, status)`, `SelectRow(index)`, `SortBy(spalte, absteigend)`, `Sortable`, `ScrollTo(px)`, `Count`, `SelectedName`, `EmptyTitle`, `EmptyText`. Einzelheiten unten | `SelectedChanged`, `ViewChanged`, `MenuRequested` mit der Lage am Bildschirm |
+| `C3Log` | Protokoll: `Add(ton, text)`, `Add(zeit, ton, text)`, `AddText(text)`, `Clear()`, `Limit` (5000), `Count`, `Mono`, `ShowTime`, `Following`, `EmptyText`, `SelectAll()`, `SelectedText`, `Copy()` | |
+| `C3Scroll` | Scrollender Bereich. Inhalt nach `Body`, `InnerWidth`, `ScrollTo(px)`, `Reveal(baustein)`, `Position`, `Furthest`. In PowerShell `Add-C3Scroll` | `Scrolled` |
 | `C3Accordion` | `Add(titel, text)`, `Toggle(index)` | |
 
 Alles Bedienbare hat außerdem `Enabled`, `PerformClick()` und `Click`.
@@ -102,16 +106,58 @@ Alles Bedienbare hat außerdem `Enabled`, `PerformClick()` und `Click`.
 - Die drei Punkte am Zeilenende erscheinen nur, wenn `MenuRequested` verbunden ist.
 - Es lässt sich immer nur eine Zeile wählen.
 
+**Zahlenfeld im Einzelnen**
+
+- Komma und Punkt gelten beide, angezeigt wird das Zeichen der eingestellten Region. Eingaben werden auf `Decimals` gerundet und an die Grenze gesetzt.
+- `Value` liefert schon beim Tippen den gültigen Wert. In PowerShell `[int]$feld.Value` oder `[double]$feld.Value`.
+- Pfeiltasten, Plus und Minus zählen vom getippten Wert weiter. Das Mausrad wirkt nur im gewählten Feld.
+- Mindestens 84 px breit für vier Ziffern, mit Einheit 104 px.
+
+**Geheimes Feld**: Der Wert steht nur in `Box.Text`. Bildschirmleser und andere Programme bekommen ihn auch dann nicht, wenn er gerade sichtbar ist. Nie in `AccessibleName` oder einen Tooltip schreiben. Beim Sperren mit `Enabled` ist er wieder verdeckt.
+
+**Auswahlkarten**: Pfeiltasten wechseln und lösen nur `CheckedChanged` aus, `Click` kommt erst mit Klick, Enter oder Leertaste. Weiter geht es also in `Click`. Das Bild in `Image` gibt das Programm selbst frei.
+
+**Protokoll**: Es folgt dem Ende, bis jemand hochscrollt, dann erscheint `Zum Ende`. Strg+C und Strg+A arbeiten auf der Markierung, ein Doppelklick markiert den Eintrag. Es wird nur gezeichnet, was zu sehen ist.
+
+**Scrollender Bereich**: Die Höhe ergibt sich aus dem Inhalt. Der Fokus scrollt mit, Bild auf und ab gehen aus jedem Feld heraus. Rechts bleiben 12 px für den Balken frei. Keine Tabelle und kein Protokoll hineinlegen, die scrollen selbst.
+
 Ohne Platz im Fenster:
 
 | Aufruf | Zweck |
 | --- | --- |
 | `C3Dialog.Ask(fenster, titel, text, aktion, gefährlich)` | Rückfrage, liefert `true` oder `false`. Ersetzt `MessageBox` mit Ja und Nein |
 | `C3Dialog.Tell(fenster, titel, text)` | Mitteilung, die man bestätigen muss. Ersetzt `MessageBox` mit OK |
+| `C3Dialog.Choose(fenster, titel, text, knöpfe)` | Bis zu vier Buttons, die Hauptaktion zuerst. Liefert den Index, bei Escape `-1`. Ein fünfter Wert `true` macht die Hauptaktion rot. Langer Text scrollt, auch bei `Ask` und `Tell` |
+| `C3Dialog.Countdown(fenster, titel, text, aktion, sekunden, gefährlich)` | Rückfrage mit Ablaufzeit, `{0}` im Text ist die Restzeit. Liefert `C3Answer`: `Confirmed`, `Canceled` oder `Elapsed` |
 | `C3Toast.Show(fenster, ton, titel, text)` | Kurze Rückmeldung. Erfolgsmeldungen immer hierüber, nie als Dialog |
-| `C3Tip.Set(baustein, text)` | Tooltip für Symbol-Buttons, setzt auch `AccessibleName` |
+| `C3Tip.Set(baustein, text)` | Tooltip, erneut aufrufen ändert den Text, leer schaltet ihn ab. Bei Symbol-Buttons ist er auch der Name für Bildschirmleser, sonst eine Ergänzung |
 | `C3Menu` | `Add(text, symbol, kürzel, aktion)`, `AddDanger(text, symbol, aktion)`, `AddRule()`, `Clear()`, `Toggle(button)`, `ShowAt(baustein, punkt)`, `Close()`, `IsOpen` |
 | `C3Fade.Run(alt, neu)` | Weicher Wechsel zweier Bereiche an derselben Stelle. In PowerShell besser `Connect-C3Pages` |
+
+Ablaufzeit in PowerShell:
+
+```powershell
+$antwort = [C3Ui.C3Dialog]::Countdown($form, 'PC herunterfahren?', 'Er fährt in {0} Sekunden herunter.', 'Jetzt herunterfahren', 60, $true)
+if ("$antwort" -ne 'Canceled') { Start-Shutdown }                  # bestätigt oder abgelaufen
+```
+
+## Sprache
+
+Alle festen Texte der Bausteine stehen in `Texts`, auf Deutsch, Englisch und Griechisch. Voreingestellt ist Deutsch.
+
+```powershell
+[C3Ui.Texts]::Use('en')                       # auch im laufenden Programm
+[C3Ui.Texts]::Set('cancel', 'Back')           # einzelner Text der aktuellen Sprache
+[C3Ui.Texts]::Set('fr', 'cancel', 'Annuler')  # weitere Sprache, was fehlt, ist Englisch
+```
+
+Namen: `cancel`, `close`, `ok`, `done`, `retry`, `loading`, `locked`, `show`, `hide`, `copy`, `selectAll`, `ctrl`, `emptyTitle`, `emptyText`, `logEmpty`, `log`, `toEnd`, `nav`, `press`, `percent`, `stepOpen`, `stepActive`, `stepDone`, `stepError`. `Texts.Changed` meldet den Wechsel.
+
+## Sparsamer Betrieb
+
+`Motion.Quiet = true`, solange ein anderes Programm die Leistung braucht: Übergänge springen ans Ziel, der Lichtpunkt ist aus, der Ladekreis rückt einmal pro Sekunde weiter. Ist das Fenster minimiert, unsichtbar oder ganz verdeckt, ruht von selbst alles, ohne Umschalten.
+
+Gleiche Werte erneut zu setzen zeichnet nichts neu. Ein Timer darf `Text`, `Tone`, `Enabled` und `Visible` also ohne eigenen Vergleich setzen.
 
 ## Kleines Werkzeug mit Tabs statt Seitenleiste
 
@@ -144,7 +190,9 @@ if ($d.Wait()) { $script:newName }                                 # Werte vorhe
 
 ## Helfer in PowerShell
 
-`New-C3Window titel breite höhe symboldatei`, `Add-C3Card eltern titel x y b h anker`, `Add-C3Text eltern text schrift ton x y b h`, `Add-C3Button eltern text art symbol x y`, `Add-C3 eltern klasse eigenschaften`, `Set-C3Bounds baustein x y b h anker`, `Add-C3Area eltern x y b h` für Seiten (oben mindestens 4 px frei lassen, sonst fehlt der Fokusring), `Connect-C3Pages navigation seiten`, `Add-C3Image eltern datei x y größe`, `Get-C3Right button`, `S px`.
+`New-C3Window titel breite höhe symboldatei`, `Add-C3Card eltern titel x y b h anker`, `Add-C3Text eltern text schrift ton x y b h`, `Add-C3Button eltern text art symbol x y`, `Add-C3 eltern klasse eigenschaften`, `Set-C3Bounds baustein x y b h anker`, `Add-C3Area eltern x y b h` für Seiten (oben mindestens 4 px frei lassen, sonst fehlt der Fokusring), `Add-C3Scroll eltern x y b h anker` (Inhalt in `.Body`, `0 0` liegt dort bei `x y`), `Connect-C3Pages navigation seiten`, `Add-C3Image eltern datei x y größe`, `Get-C3Right button`, `S px`. Hat das Programm schon eine Funktion `S`, bleibt sie bestehen.
+
+Eigene Skalierung oder Schriftgröße: `$C3` aus `c3-theme.ps1` laden, bei Bedarf `$C3.Font.StylePt` ändern, `c3-winforms.cs` übersetzen, `[C3Ui.Theme]::Load($C3, 1.5, $true)` aufrufen und erst danach `c3-winforms.ps1` laden. Die Ladedatei setzt dann nichts zurück. `Theme.Load` gehört vor das erste Fenster.
 
 ## Ansehen und prüfen
 
@@ -154,10 +202,12 @@ if ($d.Wait()) { $script:newName }                                 # Werte vorhe
 [C3Ui.Native]::Picture($form, 'bild.png')     # Bild des Fensters samt offenem Dialog, Menüs und Toasts sind eigene Fenster
 ```
 
+Fenster außerhalb des Bildschirms gelten als verdeckt und zeigen keine Übergänge. Mit `[C3Ui.Motion]::Unseen = $true` laufen sie zum Prüfen trotzdem.
+
 So lassen sich die Punkte der Abnahme prüfen, ohne Windows umzustellen. Für einen Test ohne Bedienung das Fenster mit `$form.Show()` statt `ShowDialog()` öffnen, kurz `[System.Windows.Forms.Application]::DoEvents()` in einer Schleife aufrufen und mit `PerformClick()` bedienen. Ein Dialog wartet auf Antwort, deshalb vorher mit `[C3Ui.Motion]::Later(500, { })` einen Schritt einplanen, der ihn schließt.
 
 ## Eigene Controls und Bewegung
 
 Von `C3Interactive` ableiten: `Face` ist die sichtbare Fläche, `Hovered` und `Armed` der Zustand. Zeichnen mit `Draw` (`Fill`, `Stroke`, `Glass`, `Middle`, `Measure`), Farben und Maße aus `Theme`, Symbole mit `Icons.Paint`.
 
-`Motion.Run(schlüssel, dauer, kurve, schritt)` führt einen Übergang von 0 nach 1 aus, `Motion.Repeat` eine Schleife, `Motion.Stop(schlüssel)` beendet sie. `Motion.Later(ms, aktion)` wartet einmalig. In einem Schritt nie einen Dialog öffnen, dafür gibt es `Motion.Post(aktion)`. Bei reduzierter Bewegung springt alles von selbst ans Ziel.
+`Motion.Run(schlüssel, dauer, kurve, schritt)` führt einen Übergang von 0 nach 1 aus, `Motion.Repeat` eine Schleife, beide am besten mit dem Baustein davor: `Motion.Run(baustein, schlüssel, dauer, kurve, schritt)`. Dann ruhen sie, wenn ihn niemand sieht. Ob sich gerade etwas bewegen darf, sagt `Motion.Moves`. `Motion.Stop(schlüssel)` beendet beides. `Motion.Later(ms, aktion)` wartet einmalig. In einem Schritt nie einen Dialog öffnen, dafür gibt es `Motion.Post(aktion)`. Bei reduzierter Bewegung springt alles von selbst ans Ziel.
