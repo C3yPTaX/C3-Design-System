@@ -36,6 +36,18 @@ Für einfache Abfolgen wie Aktivität, Benachrichtigungen oder Dateien.
 - Wichtige Begriffe im Text dürfen in Semibold und `text.primary` stehen.
 - Klickbare Einträge bekommen Hover wie Tabellenzeilen und einen Radius `sm`.
 
+## Protokoll
+
+Für laufende Meldungen eines Vorgangs. Im Web `c3-log` mit `C3.log`, unter Windows `C3Log`.
+
+- Vertiefte Fläche `glass.field` mit Radius `sm`, im Web 240 px hoch, wenn die Umgebung nichts vorgibt.
+- Eine Zeile hat Zeit, Art und Text: Zeit in `text.muted` mit gleich breiten Ziffern, die Art als Symbol 14 px in der Statusfarbe (`ok`, `info`, `warn`, `error`), der Text in `code` mit 12 px und `text.secondary`. Warnungen und Fehler stehen in `text.primary`. Zeilen ohne Art haben kein Symbol.
+- Lange Texte brechen um, nichts wird abgeschnitten.
+- Das Protokoll folgt dem Ende. Scrollt jemand nach oben, bleibt es stehen und zeigt unten rechts den Knopf `Zum Ende`. Am Ende angekommen folgt es wieder.
+- Es hält höchstens eine feste Zahl von Zeilen, voreingestellt 500, die ältesten fallen weg.
+- Neue Zeilen blenden nicht ein und verschieben nichts weich. Es wird höchstens einmal je Bild gesprungen, verdeckt gar nicht.
+- Per Tastatur erreichbar und scrollbar. Geheimnisse wie Keys und Passwörter stehen nie im Protokoll.
+
 ## Kennzahlen
 
 Kennzahlen stehen nebeneinander in einer gemeinsamen Karte, getrennt durch Linien in `glass.line`: Beschriftung `small` in `text.muted`, Wert im Web `title`, am Desktop `heading`, darunter eine Zeile Kontext in `caption`. Positive Entwicklung darf in `status.success` stehen, sonst bleibt alles neutral. Keine Diagramme ohne Achsen und Beschriftung.

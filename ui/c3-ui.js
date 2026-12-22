@@ -48,7 +48,7 @@ const C3 = (() => {
   };
   let uid = 0;
 
-  /* Texte: eine Liste je Sprache. Fehlt ein Schlüssel, gilt Deutsch. ------------ */
+  /* Texte: eine Liste je Sprache, gleiche Schlüssel wie Texts unter Windows. Fehlt ein Schlüssel, gilt Deutsch. -- */
   const TEXTS = {
     de: {
       cancel: 'Abbrechen',
@@ -58,13 +58,15 @@ const C3 = (() => {
       hide: 'Verbergen',
       less: 'Weniger',
       more: 'Mehr',
-      empty: 'Nichts gefunden',
+      emptyTitle: 'Nichts gefunden',
       remaining: 'Noch {n} s',
       toEnd: 'Zum Ende',
       locked: 'Gesperrt',
-      open: 'Offen',
-      active: 'Aktiv',
-      done: 'Erledigt',
+      log: 'Protokoll',
+      stepOpen: 'Offen',
+      stepActive: 'Aktiv',
+      stepDone: 'Erledigt',
+      stepError: 'Fehler',
       error: 'Fehler',
       success: 'Erfolg',
       info: 'Hinweis',
@@ -78,13 +80,15 @@ const C3 = (() => {
       hide: 'Hide',
       less: 'Less',
       more: 'More',
-      empty: 'Nothing found',
+      emptyTitle: 'Nothing found',
       remaining: '{n} s left',
       toEnd: 'Jump to end',
       locked: 'Locked',
-      open: 'Pending',
-      active: 'In progress',
-      done: 'Done',
+      log: 'Log',
+      stepOpen: 'Not started',
+      stepActive: 'In progress',
+      stepDone: 'Done',
+      stepError: 'Error',
       error: 'Error',
       success: 'Success',
       info: 'Note',
@@ -98,13 +102,15 @@ const C3 = (() => {
       hide: 'Απόκρυψη',
       less: 'Λιγότερο',
       more: 'Περισσότερο',
-      empty: 'Δεν βρέθηκε τίποτα',
+      emptyTitle: 'Δεν βρέθηκε τίποτα',
       remaining: 'Απομένουν {n} δευτ.',
       toEnd: 'Στο τέλος',
       locked: 'Κλειδωμένο',
-      open: 'Εκκρεμεί',
-      active: 'Σε εξέλιξη',
-      done: 'Ολοκληρώθηκε',
+      log: 'Αρχείο καταγραφής',
+      stepOpen: 'Εκκρεμεί',
+      stepActive: 'Σε εξέλιξη',
+      stepDone: 'Ολοκληρώθηκε',
+      stepError: 'Σφάλμα',
       error: 'Σφάλμα',
       success: 'Επιτυχία',
       info: 'Σημείωση',
@@ -112,7 +118,7 @@ const C3 = (() => {
     },
   };
   let forced = '';
-  const langOf = () => { const l = (forced || document.documentElement.lang || 'de').toLowerCase().split('-')[0]; return TEXTS[l] ? l : 'de'; };
+  const langOf = () => { const l = (forced || document.documentElement.lang || 'de').toLowerCase().split('-')[0]; return TEXTS[l] ? l : 'en'; };   // unbekannte Sprache: Englisch, wie unter Windows
   const t = (key, values) => {
     let s = TEXTS[langOf()][key] ?? TEXTS.de[key] ?? key;
     for (const k in values || {}) s = s.replace('{' + k + '}', values[k]);
@@ -517,6 +523,7 @@ const C3 = (() => {
     const list = h('div', 'c3-log__list c3-scroll', ...el.querySelectorAll('.c3-log__row'));
     list.setAttribute('role', 'log'); list.setAttribute('tabindex', '0');
     ['aria-label', 'aria-labelledby'].forEach(a => { if (el.hasAttribute(a)) { list.setAttribute(a, el.getAttribute(a)); el.removeAttribute(a); } });
+    if (!list.hasAttribute('aria-label') && !list.hasAttribute('aria-labelledby')) { list.dataset.c3Label = 'log'; translate(list); }
     const jump = h('button', 'c3-btn c3-btn--sm c3-log__jump', svg('chevron'), h('span'));
     jump.type = 'button'; jump.hidden = true; jump.lastChild.dataset.c3Text = 'toEnd';
     el.replaceChildren(list, jump);
@@ -525,8 +532,14 @@ const C3 = (() => {
     const end = () => { queued = false; if (follow) list.scrollTop = list.scrollHeight; };
     // Ein Sprung pro Bild, egal wie viele Zeilen kommen. Verdeckt wird nichts gezeichnet, also auch nicht gesprungen.
     const queue = () => { if (!queued && follow && !document.hidden) { queued = true; requestAnimationFrame(end); } };
+    // Nur wer selbst scrollt, hält das Protokoll an. Neue und gekürzte Zeilen verschieben es auch, das zählt nicht.
+    let touched = 0, held = false;
+    ['wheel', 'touchmove', 'keydown'].forEach(n => list.addEventListener(n, () => { touched = performance.now(); }, { passive: true }));
+    list.addEventListener('pointerdown', () => { held = true; });
+    document.addEventListener('pointerup', () => { if (held) { held = false; touched = performance.now(); } });
     list.addEventListener('scroll', () => {
-      follow = list.scrollHeight - list.clientHeight - list.scrollTop < 8;
+      if (list.scrollHeight - list.clientHeight - list.scrollTop < 8) follow = true;
+      else if (held || performance.now() - touched < 800) follow = false;
       jump.hidden = follow;
     }, { passive: true });
     document.addEventListener('visibilitychange', queue);
@@ -641,7 +654,7 @@ const C3 = (() => {
       if (!mark) { mark = h('span', 'c3-step__mark'); mark.setAttribute('aria-hidden', 'true'); li.prepend(mark); }
       if (!sr) { sr = h('span', 'c3-sr c3-step__state'); li.append(sr); }
       mark.replaceChildren(STEPS[state] ? svg(STEPS[state]) : String(i + 1));
-      sr.dataset.c3Text = state; sr.textContent = t(state);
+      sr.dataset.c3Text = 'step' + state[0].toUpperCase() + state.slice(1); sr.textContent = t(sr.dataset.c3Text);
       state === 'active' ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current');
     });
     new MutationObserver(draw).observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-state'] });

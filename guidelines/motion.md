@@ -79,6 +79,11 @@ Umgesetzt für das Web in [`ui/c3-ui.css`](../ui/c3-ui.css) und [`ui/c3-ui.js`](
 | Fortschritt bestimmt | Balken wächst gleichmäßig | `slow`, `standard` |
 | Fortschritt unbestimmt | Balkenabschnitt läuft durch | `loop` |
 | Tooltip | Blendet nach 400 ms Wartezeit ein | `fast` |
+| Auswahlkarte | Rahmen und Fläche wechseln die Farbe, die Marke füllt sich | `fast`, `standard` und `enter` |
+| Schritte | Farben der Marke wechseln, das Symbol blendet ein | `normal` |
+| Scrollender Bereich | Der weiche Rand kommt und geht | `normal`, `standard` |
+| Protokoll | Neue Zeilen erscheinen sofort, der Knopf zum Ende blendet ein | `normal` |
+| Ablaufende Zeit | Der Balken läuft gleichmäßig leer | linear, im Takt von `slow` |
 
 Nicht animiert werden: Texteingaben, Scrollen im Web, Fenster schließen, Fehler beim Speichern (sofort zeigen), wiederholte Tastaturbedienung.
 
@@ -94,7 +99,21 @@ Wenn das System reduzierte Bewegung verlangt:
 - Der Ladekreis dreht sich halb so schnell.
 - Windows-Programme lassen auch Farb- und Deckkraftwechsel weg. So verhält sich Windows selbst.
 
+- Der Balken der ablaufenden Zeit bleibt, weil er Zeit anzeigt.
+
 In CSS erledigt `tokens/c3.css` den größten Teil automatisch über `prefers-reduced-motion`. Für WinForms siehe [platforms.md](platforms.md).
+
+## Sparsamer Betrieb
+
+Reduzierte Bewegung ist ein Wunsch des Nutzers, sparsamer Betrieb ein Zustand des Programms: Etwas anderes braucht jedes Bild, zum Beispiel ein laufendes Spiel, oder das Fenster ist gar nicht zu sehen.
+
+- Endlosanimationen stehen: Ladekreis, Skeleton, unbestimmter Fortschritt.
+- Der Lichtpunkt der Karten ist aus, Mausbewegungen lösen nichts aus.
+- Übergänge nach einer Bedienung bleiben, weil sie kurz sind und von selbst enden.
+- Anzeigen, die sich von selbst ändern, zeichnen höchstens einmal je Sekunde.
+- Verdeckt oder minimiert gilt das von selbst.
+
+Im Web schaltet `C3.quiet(true)` um, die Klasse `c3-quiet` steht dann am `html`-Element. Unter Windows `Motion.Quiet`.
 
 ## Umsetzung
 

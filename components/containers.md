@@ -21,6 +21,16 @@ Karten werden nicht verschachtelt. Innerhalb einer Karte gliedern Trennlinien (`
 
 Ein Panel ist ein fester Bereich des Fensters wie Seitenleiste, Eigenschaftenleiste oder Statusleiste. Mit Glas schwebt es mit `space.page` Abstand zum Rand und sieht aus wie eine Karte. Ohne Glas bleibt die Form gleich, die Fläche ist dann `surface.card` mit Rahmen in `border.subtle`.
 
+## Scrollender Bereich
+
+Für Inhalt, der in einem festen Teil des Fensters länger werden kann als der Platz. Im Web `c3-scroll`, unter Windows `C3Scroll`.
+
+- Die Bildlaufleiste ist dünn, in `border.strong` ohne eigene Spur. Am Desktop 4 px, unter dem Mauszeiger breiter.
+- Wo weiterer Inhalt liegt, läuft der Rand über 24 px weich aus. Ganz oben ist der obere Rand hart, ganz unten der untere. Der Wechsel dauert `normal`.
+- Gibt es etwas zu scrollen, ist der Bereich per Tab erreichbar und mit Pfeiltasten, Bild auf und ab, Pos1 und Ende bedienbar. Passt alles hinein, hält Tab dort nicht an.
+- Der Bereich hat eine Bezeichnung, die sagt, was darin steht.
+- Scrollen wird nicht animiert. Bereiche werden nicht ineinander geschachtelt.
+
 ## Dialog
 
 | Eigenschaft | Wert |
@@ -41,5 +51,17 @@ Verhalten:
 - Escape und Klick auf die Abdunklung schließen, außer bei ungespeicherten Eingaben.
 - Bestätigungsdialoge für destruktive Aktionen: Titel als Frage (`Profil löschen?`), ein Satz zu den Folgen, Buttons `Abbrechen` und die konkrete Aktion (`Löschen`) als destruktiver Button.
 - Keine Dialoge für reine Erfolgsmeldungen. Dafür gibt es Toasts.
+- Drei Aktionen sind die Ausnahme: Die dritte (`Verwerfen`) steht links als Ghost-Button, getrennt von `Abbrechen` und der Hauptaktion rechts. Mehr als drei gibt es nicht.
+- Eigene Formulare im Dialog: Enter in einem Feld löst die Hauptaktion aus. Schlägt die Prüfung fehl, bleibt der Dialog offen und das Feld zeigt den Fehler.
+- Den Fokus bekommt nie die destruktive Aktion.
+
+### Rückfrage mit ablaufender Zeit
+
+Für Vorgänge, die ohne Antwort von selbst weiterlaufen: Neustart, Herunterfahren, Abmelden. Im Web `C3.confirm` mit `seconds`, unter Windows `C3Dialog.Countdown`.
+
+- Unter dem Text steht der Rest in `label` (`Noch 42 s`), darunter ein 4 px hoher Balken in `accent.default`, der gleichmäßig leer läuft.
+- Der Text sagt, was nach Ablauf geschieht. Das Ergebnis unterscheidet bestätigt, abgebrochen und abgelaufen.
+- Gemessen wird an der Uhr. Ein verdecktes oder gedrosseltes Fenster läuft nicht nach.
+- Der Balken bleibt bei reduzierter Bewegung, weil er Zeit anzeigt. Im sparsamen Betrieb rückt er einmal je Sekunde.
 
 Bewegung: Abdunklung blendet in `slow` ein. Der Dialog blendet in `fast` ein, damit sein Text nicht mit dem Hintergrund verschwimmt, wächst dabei von 0,97 auf 1 und rückt 8 px nach oben, `slow` mit `enter`. Schließen in `fast` mit `exit`. Am Desktop entfällt das Wachsen.

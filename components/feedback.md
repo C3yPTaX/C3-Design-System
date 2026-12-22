@@ -57,6 +57,24 @@ Keine Toasts für Fehler, die eine Entscheidung brauchen. Dafür ist ein Dialog 
 - Skeleton: Flächen in `surface.control`, sanftes Schimmern über `loop`. Zeilen, Symbole und Abstände haben die Maße des Inhalts, damit bei der Übergabe nichts springt. Übergeben wird Zeile für Zeile, siehe [motion.md](../guidelines/motion.md).
 - Bei reduzierter Bewegung schimmert nichts und der unbestimmte Balken steht still: volle Breite, halbe Deckkraft.
 
+## Sparsamer Betrieb
+
+Läuft neben der Oberfläche etwas, das jedes Bild braucht, etwa ein Spiel, schaltet das Programm auf sparsam. Im Web `C3.quiet(true)`, unter Windows `Motion.Quiet`. Von selbst gilt es, solange das Fenster minimiert oder verdeckt ist.
+
+- Nichts läuft endlos: Ladekreis und Skeleton stehen still, der unbestimmte Balken zeigt volle Breite mit halber Deckkraft.
+- Kein Lichtpunkt unter dem Mauszeiger.
+- Kurze Übergänge nach einer Bedienung bleiben, sie enden von selbst.
+- Zeitanzeigen und Protokolle zeichnen höchstens einmal je Sekunde oder je Bild.
+- Der Zustand bleibt lesbar, weil neben jedem Ladezeichen ein Text steht.
+
+## Formatierter Text
+
+Für Artikel, Hilfe und Änderungsprotokolle gibt es im Web `c3-prose`. Höchstens 72 Zeichen breit, Text in `body` und `text.secondary`, Überschriften in `title`, `heading` und `label` in `text.primary`. 16 px zwischen Absätzen, 40 px vor einer Überschrift zweiter Ebene, 32 px vor einer dritten. Links sind unterstrichen, damit sie nicht nur an der Farbe hängen. Code steht in `code` auf `glass.field`, Bilder bekommen Radius `sm`, Tabellen haben Linien in `glass.line` und scrollen in ihrem Rahmen, wenn sie zu breit sind.
+
+## Bild im Rahmen
+
+Für Vorschau und Live-Bild gibt es im Web `c3-media`: Fläche `glass.field`, Radius `sm`, festes Verhältnis 16 zu 9, das Bild wird ganz gezeigt und nicht beschnitten. Solange kein Bild da ist, steht darin der leere Zustand mit Symbol und einem Satz, damit beim ersten Bild nichts springt. Eine kurze Angabe wie das Alter des Bildes steht unten links auf `surface.popover`.
+
 ## Leerer Zustand
 
 Zentriert im Bereich: 24 px Symbol in `text.muted` ohne Fläche dahinter, Titel `heading`, ein Satz in `small` und `text.muted`, optional eine Aktion. Der Text sagt, wann sich der Bereich füllt oder was man tun kann.

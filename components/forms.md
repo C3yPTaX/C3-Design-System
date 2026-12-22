@@ -76,6 +76,38 @@ Die Beschriftung ist klickbar. Der Haken zeichnet sich in `fast` mit `enter`. Ch
 - Eingabefeld, rechts Minus und Plus als Symbole mit 24 px Fläche. Am Ende des Bereichs wird das jeweilige Symbol `text.disabled`.
 - Pfeiltasten und Mausrad ändern den Wert, gehaltene Symbole laufen weiter. Eigene Eingaben werden beim Verlassen auf den erlaubten Bereich gebracht.
 - Die Einheit steht in der Beschriftung (`Verzögerung in ms`).
+- Die Schrittweite bestimmt die Nachkommastellen: Bei 0,1 steht immer eine Stelle (`1.0`), bei 0,05 zwei. Gerechnet wird in ganzen Schritten ab dem Minimum, aus 0,1 und 0,2 wird 0,3. Liegt der Wert zwischen zwei Schritten, führt Plus oder Minus zum nächsten Schritt.
+- Jeder Schritt meldet die Änderung sofort, eine eigene Eingabe beim Verlassen. Im Web `step="0.1"` am Feld, unter Windows `C3Number` mit `Step` und `Decimals`.
+
+## Verdecktes Feld
+
+Für Passwort und Key. Im Web `c3-secret`, unter Windows `C3Field` mit `Secret`.
+
+- Eingabefeld mit einem Auge rechts, Fläche 32 px, am Desktop 24 px. Das Symbol ist `eye`, bei sichtbarem Wert `eye-off`.
+- Der Wert ist beim Öffnen immer verdeckt. Das Auge zeigt ihn, bis man es wieder drückt. Die Bezeichnung nennt, was der Knopf tut: `Anzeigen` oder `Verbergen`.
+- Das Auge ist per Tab erreichbar, Enter und Leertaste schalten um. Der Fokus bleibt auf dem Auge.
+- Keine Rechtschreibprüfung und keine Großschreibung von selbst. Der Wert erscheint nie in Meldungen, Protokollen oder Tooltips.
+
+## Auswahlkarte
+
+Für eine Wahl aus wenigen Möglichkeiten, die Bild, Erklärung oder Status brauchen: Spiel, Server, Eingabeweg, Tarif. Reicht ein Wort, ist Radio oder segmentierte Auswahl richtig. Im Web `c3-choice`, unter Windows `C3Choice`.
+
+| Eigenschaft | Wert |
+| --- | --- |
+| Fläche | `glass.field`, Rahmen 1 px `glass.line`, Radius `md` |
+| Maße | Mindestens 64 px hoch, am Desktop 52 px. Innenabstand 12 px oben und unten, 16 px seitlich |
+| Inhalt | Symbol 20 px oder Bild 40 px links, Titel `label`, Untertitel `caption` in `text.muted`, Status als Badge, rechts die Marke |
+| Kachel | Bild oben über die ganze Breite im Verhältnis 16 zu 9, darunter Titel und Untertitel |
+| Hover | Rahmen `border.control` |
+| Gewählt | Fläche `glass.active`, Rahmen `accent.default`, Symbol `accent.text`, Marke gefüllt mit Punkt |
+| Gesperrt | Titel `text.disabled`, Symbol blass, statt des Untertitels steht der Grund mit dem Symbol `lock` |
+| Fokus | 2 px Ring `border.focus` um die ganze Karte |
+
+- Als Gruppe verhält sie sich wie Radios: Tab führt zur gewählten Karte, Pfeiltasten wechseln und wählen, gesperrte werden übersprungen.
+- Als Link oder Button löst die Karte sofort etwas aus. Die Marke entfällt bei Links, gewählt ist dann die Karte der aktuellen Seite.
+- Eine gesperrte Karte nennt immer ihren Grund in einem kurzen Satz (`Im Tarif nicht enthalten`). Der Grund gehört für Sprachausgaben zur Beschreibung der Karte.
+- Gewählt ist nie nur Farbe: Die Marke oder der Rahmen zeigt es zusätzlich.
+- Karten einer Gruppe sind gleich aufgebaut. Unter 480 px Breite rückt der Status unter den Text.
 
 ## Regler
 

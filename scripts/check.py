@@ -14,6 +14,8 @@ Prüft:
     9. Referenzen in ui/ passen zum Code, Symbole heißen im Web und unter Windows gleich
    10. Tokennamen in der Dokumentation existieren
    11. install.py liefert vollständige Dateien, PowerShell-Dateien haben eine BOM
+   12. Web läuft unter strenger CSP: kein style-Attribut, kein Inline-Skript, kein eingefügtes style-Element
+   13. Feste Texte in allen Sprachen vollständig, neue Bausteine für Web und Windows vorhanden
 
 Benötigt Pillow für Punkt 6 und 7. Ohne Pillow werden diese Punkte übersprungen.
 """
@@ -316,6 +318,66 @@ with tempfile.TemporaryDirectory() as tmp:
 for p in ROOT.rglob("*.ps1"):
     if ".git" not in p.parts and not p.read_bytes().startswith(b"\xef\xbb\xbf"):
         fail(f"{p.relative_to(ROOT)}: ohne BOM, Windows PowerShell liest Umlaute falsch")
+
+# 12. Strenge CSP ---------------------------------------------------------------
+# Was der Browser unter style-src und script-src ohne 'unsafe-inline' ablehnt, darf nirgends stehen.
+# element.style.setProperty und element.style.breite = wert bleiben erlaubt, das ist kein Attribut im Markup.
+CSP_JS = {
+    r"""style\s*=\s*\\?["']""": "style-Attribut in HTML-Text",
+    r"""setAttribute\(\s*["']style["']""": "style-Attribut über setAttribute",
+    r"""createElement\(\s*["']style["']\)""": "eingefügtes style-Element",
+    r"<style\b": "eingefügtes style-Element",
+    r"""\son[a-z]+\s*=\s*\\?["']""": "Inline-Handler in HTML-Text",
+    r"\beval\(|new Function\(": "Code aus Text",
+    r"""javascript:""": "javascript-Adresse",
+}
+for n, line in enumerate(js.splitlines(), 1):
+    for pattern, name in CSP_JS.items():
+        if re.search(pattern, line):
+            fail(f"ui/c3-ui.js Zeile {n}: {name}, läuft nicht unter strenger CSP")
+for m in re.findall(r"url\(\s*[\"']?(?!data:|%23|#)([^)\"']+)", css):
+    fail(f"ui/c3-ui.css: lädt {m}, erlaubt sind nur data-Adressen")
+if "@import" in css:
+    fail("ui/c3-ui.css: @import lädt fremde Stile")
+
+CSP_HTML = {
+    r"""\sstyle\s*=\s*["']""": "style-Attribut",
+    r"<style\b": "style-Element",
+    r"<script(?![^>]*\bsrc=)[^>]*>": "Skript ohne src",
+    r"""\son[a-z]+\s*=\s*["']""": "Inline-Handler",
+}
+samples = {"ui/web.md": "\n".join(re.findall(r"```(?:html|js)?\n(.*?)```", webref, re.S))}
+for p in (ROOT / "examples").rglob("*"):
+    if p.suffix in (".html", ".js") and p.name != "winforms-demo.ps1":
+        samples[str(p.relative_to(ROOT)).replace("\\", "/")] = p.read_text(encoding="utf-8")
+for name, text in samples.items():
+    for pattern, what in CSP_HTML.items():
+        hit = re.search(pattern, text)
+        if hit:
+            fail(f"{name}: {what} ({hit.group(0).strip()[:40]}), läuft nicht unter strenger CSP")
+
+# 13. Texte und Bausteine für beide Plattformen ----------------------------------
+block = re.search(r"const TEXTS = \{\n(.*?)\n  \};", js, re.S)
+langs = dict(re.findall(r"^    (\w+): \{\n(.*?)^    \},", block.group(1), re.S | re.M)) if block else {}
+keys = {lang: set(re.findall(r"^      (\w+):", body, re.M)) for lang, body in langs.items()}
+if set(keys) != {"de", "en", "el"}:
+    fail(f"ui/c3-ui.js: Sprachen in TEXTS sind {sorted(keys)}, erwartet de, en, el")
+for lang, have in keys.items():
+    if have != keys.get("de", have):
+        fail(f"ui/c3-ui.js: Texte in {lang} weichen von de ab, {sorted(have ^ keys['de'])}")
+for key in sorted(set(re.findall(r"data-c3-(?:text|label)=\"(\w+)\"", webref + "".join(samples.values()))) - keys.get("de", set())):
+    fail(f"Text {key} gibt es in C3.texts nicht")
+
+# Jeder neue Baustein braucht beide Seiten und die Regel in components/
+rules = "".join(text for p, text in md.items() if p.parent.name == "components")
+for web_name, win_name in (("c3-choice", "C3Choice"), ("c3-steps", "C3Steps"), ("c3-log", "C3Log"), ("c3-scroll", "C3Scroll"), ("c3-secret", "Secret")):
+    if web_name not in web_classes:
+        fail(f"ui/c3-ui.css: {web_name} fehlt")
+    if not re.search(rf"\b{win_name}\b", cs):
+        fail(f"ui/c3-winforms.cs: {win_name} fehlt, das Gegenstück zu {web_name}")
+    for where, text in (("ui/web.md", webref), ("components/", rules), ("examples/preview.html", samples.get("examples/preview.html", ""))):
+        if web_name not in text:
+            fail(f"{where}: {web_name} fehlt")
 
 if errors:
     print("Fehler:")

@@ -68,6 +68,23 @@ Kontextmenüs und Aktionsmenüs (Button mit drei Punkten) teilen sich das Ausseh
 
 Bewegung: wie Dropdown. Öffnen `slow` `liquid`, Schließen `fast` `exit`.
 
+## Schritte
+
+Für Abläufe mit fester Reihenfolge: Einrichtung, Installation, Bestellung. Im Web `c3-steps`, unter Windows `C3Steps`.
+
+| Zustand | Marke | Titel |
+| --- | --- | --- |
+| Offen | Kreis 24 px mit Rahmen `border.control`, Nummer in `text.muted` | `text.secondary` |
+| Aktiv | Rahmen 2 px `accent.default`, Nummer in `accent.text` | `text.primary` |
+| Erledigt | Rahmen `status.successBorder`, Symbol `check` in `status.success` | `text.primary` |
+| Fehler | Rahmen `status.dangerBorder`, Symbol `close` in `status.danger` | `status.danger` |
+
+- Untereinander mit 12 px zwischen Marke und Text, verbunden durch eine Linie in `glass.line`. Nebeneinander für höchstens fünf kurze Schritte, unter 760 px wieder untereinander.
+- Titel `label`, darunter optional ein Satz in `small` und `text.muted`, der sagt, was gerade geschieht oder was fehlt.
+- Es ist immer höchstens ein Schritt aktiv. Der aktive Schritt dreht und pulsiert nicht, Laufendes zeigt ein Fortschritt daneben.
+- Der Zustand steht für Sprachausgaben als Text am Schritt (`Erledigt`, `Aktiv`, `Fehler`, `Offen`).
+- Beim Wechsel gehen Farben in `normal` über, das Symbol blendet ein.
+
 ## Titelleiste
 
 Die native Titelleiste von Windows wird dunkel geschaltet (siehe [platforms.md](../guidelines/platforms.md)). Wenn eine eigene Titelleiste gezeichnet wird: `size.titlebar` hoch, `bg.subtle`, Icon 20 px, Produktname in `label`, Fensterknöpfe 46 px breit, Schließen beim Hover in `status.dangerSolid`.
