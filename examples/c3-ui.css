@@ -9,8 +9,6 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html { background: var(--c3-color-bg-canvas); scrollbar-color: var(--c3-color-border-strong) transparent; -webkit-text-size-adjust: 100%; }
-/* Gleicht die Rollleiste aus: Beim Wechsel zwischen kurzen und langen Seiten springt nichts */
-@media (min-width: 1360px) { html { padding-left: calc(100vw - 100%); } }
 
 body {
   margin: 0;
@@ -108,9 +106,11 @@ p { text-wrap: pretty; }
 .c3-glide.is-instant { transition: none; }
 
 /* Fensteraufbau: schwebende Seitenleiste, auf dem Handy eine untere Leiste */
+/* Rechnet mit der Fensterbreite samt Bildlaufleiste, damit beim Seitenwechsel nichts springt */
 .c3-shell {
   display: grid; grid-template-columns: var(--c3-size-sidebar) minmax(0, 1fr); gap: var(--c3-space-8);
-  max-width: 1320px; margin: 0 auto; padding: var(--c3-space-6);
+  width: calc(min(100vw, 1320px) - var(--c3-space-6)); margin-left: max(0px, (100vw - 1320px) / 2);
+  padding: var(--c3-space-6) 0 var(--c3-space-6) var(--c3-space-6);
 }
 .c3-shell > main { min-width: 0; padding: var(--c3-space-4) 0 var(--c3-space-12); }
 .c3-sidebar {
@@ -119,7 +119,7 @@ p { text-wrap: pretty; }
   height: calc(100dvh - 2 * var(--c3-space-6)); padding: var(--c3-space-3);
 }
 .c3-sidebar__brand { display: flex; align-items: center; gap: var(--c3-space-3); padding: var(--c3-space-2) var(--c3-space-3) 0; font: var(--c3-typography-heading); }
-.c3-sidebar__brand img { width: 32px; height: 32px; }
+.c3-sidebar__brand img { width: 40px; height: 40px; }
 .c3-sidebar__footer { margin-top: auto; padding: var(--c3-space-3); display: flex; align-items: center; gap: var(--c3-space-2); font: var(--c3-typography-caption); color: var(--c3-color-text-muted); }
 
 /* Buttons -------------------------------------------------------------------- */
@@ -683,7 +683,7 @@ p { text-wrap: pretty; }
 .c3-table:has(tbody tr:first-child[aria-selected="true"]) th { border-bottom-color: transparent; }
 .c3-table td:first-child, .c3-table th:first-child { padding-left: var(--c3-space-4); }
 .c3-table td:last-child, .c3-table th:last-child { padding-right: var(--c3-space-4); }
-.c3-table .c3-badge { vertical-align: middle; }
+.c3-table .c3-badge { display: flex; width: max-content; }
 .c3-table td.is-primary { color: var(--c3-color-text-primary); }
 .c3-table .is-num { text-align: right; font-variant-numeric: tabular-nums; }
 .c3-table tbody tr:hover td:first-child::before { background: var(--c3-color-glass-edge-low); }
@@ -839,7 +839,7 @@ p { text-wrap: pretty; }
 /* Handy ---------------------------------------------------------------------- */
 
 @media (max-width: 760px) {
-  .c3-shell { display: block; padding: calc(var(--c3-space-4) + env(safe-area-inset-top)) var(--c3-space-4) var(--c3-space-4); }
+  .c3-shell { display: block; width: auto; margin: 0; padding: calc(var(--c3-space-4) + env(safe-area-inset-top)) var(--c3-space-4) var(--c3-space-4); }
   .c3-shell > main { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
   .c3-card { padding: var(--c3-space-5); }
   .c3-sidebar {

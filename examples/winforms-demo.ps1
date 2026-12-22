@@ -935,7 +935,7 @@ $side = New-Object C3Demo.C3Card
 $side.SetBounds((S 16), (S 16), (S $C3.Size.Sidebar), (S 460))
 $side.Anchor = 'Top, Bottom, Left'
 $logo = New-Object System.Windows.Forms.PictureBox
-$logo.SetBounds((S 20), (S 16), (S 32), (S 32))
+$logo.SetBounds((S 20), (S 12), (S 40), (S 40))
 $logo.BackColor = [System.Drawing.Color]::Transparent
 $logoPath = Join-Path $PSScriptRoot '..\assets\icon\c3yptax-icon-128.png'
 if (Test-Path $logoPath) {
@@ -949,7 +949,7 @@ if (Test-Path $logoPath) {
     $logo.Image = $small
 }
 $side.Controls.Add($logo)
-$side.Controls.Add((New-C3Text 'C3 Manager' $T::Heading 'text' 64 16 120 32))
+$side.Controls.Add((New-C3Text 'C3 Manager' $T::Heading 'text' 72 16 116 32))
 $side.Controls.Add((New-C3Text 'Anwendung' $T::Caption '' 20 64 160 16))
 
 $nav = New-Object C3Demo.C3Nav
