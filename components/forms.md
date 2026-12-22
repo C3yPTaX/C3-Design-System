@@ -9,7 +9,7 @@ Hilfetext oder Fehler   caption
 ```
 
 - Beschriftung immer über dem Feld, linksbündig, 6 px Abstand.
-- Felder untereinander mit 16 px Abstand. Zusammengehörige Gruppen mit 24 px und optional einer Überschrift `heading`.
+- Felder untereinander im Web mit 16 px, am Desktop mit 12 px Abstand. Zusammengehörige Gruppen mit 24 px und optional einer Überschrift `heading`.
 - Platzhaltertext ist ein Beispiel, keine Beschriftung (`Zum Beispiel Turnier`).
 - Pflichtfelder werden nicht markiert, optionale Felder bekommen den Zusatz `optional` in der Beschriftung.
 
@@ -37,7 +37,7 @@ Validierung erst beim Verlassen des Feldes oder beim Absenden, nicht bei jedem T
 
 ## Suche
 
-- Am Desktop ein normales Feld, 220 px breit, immer offen.
+- Am Desktop ein rundes Feld, etwa 200 px breit, immer offen.
 - Im Web in Werkzeugleisten ein runder Symbol-Button (40 px), der beim Fokus auf 240 px aufgeht. Mit Inhalt bleibt sie offen, leer geht sie beim Verlassen zu.
 - Es ist immer ein echtes Eingabefeld mit Bezeichnung, auch geschlossen. Tab öffnet es.
 - Escape leert zuerst, dann schließt es.
@@ -70,6 +70,19 @@ Die Beschriftung ist klickbar. Der Haken zeichnet sich in `fast` mit `enter`. Ch
 - Für Einstellungen, die sofort wirken. Wenn erst gespeichert werden muss, ist eine Checkbox richtig.
 - Beschriftung rechts vom Schalter beschreibt den eingeschalteten Zustand.
 - Bewegung: Der Knopf streckt sich unterwegs und wird flacher, siehe [motion.md](../guidelines/motion.md).
+
+## Zahlenfeld
+
+- Eingabefeld, rechts Minus und Plus als Symbole mit 24 px Fläche. Am Ende des Bereichs wird das jeweilige Symbol `text.disabled`.
+- Pfeiltasten und Mausrad ändern den Wert, gehaltene Symbole laufen weiter. Eigene Eingaben werden beim Verlassen auf den erlaubten Bereich gebracht.
+- Die Einheit steht in der Beschriftung (`Verzögerung in ms`).
+
+## Regler
+
+- Für Werte, die man nach Gefühl einstellt. Zählt der genaue Wert, ist ein Zahlenfeld richtig.
+- Spur 4 px in `surface.controlHover`, gefüllter Teil `accent.default`, Knopf 14 px in `text.primary`, beim Hover 16 px.
+- Der aktuelle Wert steht rechts über dem Regler in `label`.
+- Ein Klick auf die Spur lässt den Knopf in `normal` mit `liquid` hingleiten. Beim Ziehen folgt er sofort.
 
 ## Segmentierte Auswahl
 

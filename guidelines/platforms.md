@@ -65,14 +65,14 @@ Der Glas-Look funktioniert auch ohne echte Transparenz des Systems:
 - Karten und Controls setzen `BackColor = Transparent`. WinForms zeichnet dann zuerst das Elternelement, darüber kommt die Füllung aus `Color.Glass`.
 - Karten bekommen `Glass.Panel` und eine Kante in `Glass.EdgeLow`, oben auslaufend in `Glass.Edge`. Die aktive Auswahl ist `Glass.Active`, Linien sind `Glass.Line`.
 - Die native `TextBox` braucht eine deckende Farbe. Dafür `Glass.Field` über `Glass.Panel` über `Bg.Canvas` rechnen.
-- Keine Unschärfe nachbauen. Menüs nehmen `Glass.Float`, das ist fast deckend.
-- Sind die Transparenzeffekte in Windows abgeschaltet, gelten `Surface.Card`, `Surface.Input`, `Accent.Subtle` und `Border.Subtle`, ohne Lichtfelder.
+- Keine Unschärfe nachbauen. Menüs, Toasts und Dialoge nehmen `Surface.Popover`.
+- Sind die Transparenzeffekte in Windows abgeschaltet oder ist ein Kontrastdesign aktiv, gelten `Surface.Card`, `Surface.Input`, `Accent.Subtle` und `Border.Subtle`, ohne Lichtfelder.
 
 ### Aufbau eines Fensters
 
 - Native Titelleiste, darunter die Hauptnavigation als Tabs mit Linie (`Size.Control.Lg`) oder eine schwebende Seitenleiste mit `Space.Page` Abstand zum Rand, ab sechs Bereichen immer die Seitenleiste.
 - Inhalt mit `Space.Page` Rand, Karten mit `Space.Card` innen und `Space.Gap` dazwischen.
-- Einstellungen als Zeilen: links Name und Hinweis, rechts Schalter oder Feld, dazwischen eine Linie in `Border.Subtle`.
+- Einstellungen als Zeilen: links Name und Hinweis, rechts Schalter oder Feld, dazwischen eine Linie in `Glass.Line`.
 - Unten optional eine Statusleiste (`Size.Row.Compact`) mit Verbindung, Zählern und Version.
 - Der Inhalt passt bei 100 Prozent Skalierung in 900 x 560 px. Lange Listen scrollen in ihrer Karte, nicht das ganze Fenster.
 
@@ -83,8 +83,10 @@ Der Glas-Look funktioniert auch ohne echte Transparenz des Systems:
 - Text mit `TextRenderer.DrawText` zeichnen, nicht mit `Graphics.DrawString`, damit er dem System entspricht. **Kein** `TextFormatFlags.EndEllipsis` für Beschriftungen: Texte werden passend gemacht, nicht abgeschnitten.
 - Text senkrecht nach der Höhe der Großbuchstaben ausrichten, nicht mit `VerticalCenter`. Das rechnet die Unterlängen mit, der Text sitzt dann etwa 1 px zu tief.
 - `DoubleBuffered = $true` und `ControlStyles.OptimizedDoubleBuffer` gegen Flackern.
-- `TextBox` und `ComboBox` behalten ihr natives Verhalten. Sie bekommen `BackColor = $C3.Color.Surface.Input`, `BorderStyle = None` und einen gezeichneten Rahmen im umgebenden Panel.
-- DPI: Anwendung als DPI-bewusst starten (`SetProcessDpiAwareness` oder Manifest) und `AutoScaleMode = Dpi` setzen. Maße aus den Tokens gelten für 96 dpi und werden mit `DeviceDpi / 96` skaliert.
+- `TextBox` behält ihr natives Verhalten. Sie bekommt `BorderStyle = None`, die berechnete Feldfarbe aus dem Abschnitt Flächen und einen gezeichneten Rahmen im umgebenden Panel.
+- `ComboBox`, `NumericUpDown`, `TrackBar`, `ContextMenuStrip`, `ToolTip` und `MessageBox` lassen sich nicht sauber dunkel gestalten. Dafür gibt es `C3Select`, `C3Number`, `C3Slider`, `C3Menu`, `C3Tip` und `C3Dialog.Ask` oder `C3Dialog.Tell`.
+- DPI: Vor dem ersten Fenster `SetProcessDPIAware` aufrufen und `AutoScaleMode = None` setzen. Maße aus den Tokens gelten für 96 dpi und werden einmal beim Aufbau mit der Skalierung des Systems verrechnet. `AutoScaleMode = Dpi` würde sie ein zweites Mal vergrößern. Schriften in Pixel anlegen, damit sie dazu passen.
+- Jedes eigene Control bekommt `AccessibleRole` und `AccessibleName`, Schalter und Checkboxen melden ihren Zustand.
 
 ### Titelleiste unter Windows 10 und 11
 
@@ -96,11 +98,11 @@ Add-Type -Namespace C3 -Name Dwm -MemberDefinition @'
 '@
 $on = 1
 [C3.Dwm]::DwmSetWindowAttribute($form.Handle, 20, [ref]$on, 4) | Out-Null   # dunkler Modus
-$caption = 0x0015120E  # Bg.Subtle #0E1215 als COLORREF (0x00BBGGRR), nur Windows 11
+$caption = 0x00100D0A  # Bg.Canvas #0A0D10 als COLORREF (0x00BBGGRR), nur Windows 11
 [C3.Dwm]::DwmSetWindowAttribute($form.Handle, 35, [ref]$caption, 4) | Out-Null
 ```
 
-Ältere Windows-Versionen ignorieren die Aufrufe ohne Fehler.
+Mit Lichtfeldern bekommt die Titelleiste stattdessen die mittlere Farbe der obersten Bildzeile, dann schließt sie ohne Kante an. `C3Window` erledigt beides. Ältere Windows-Versionen ignorieren die Aufrufe ohne Fehler.
 
 ### Animationen in WinForms
 
@@ -109,22 +111,22 @@ Nur Animationen, die zuverlässig und ohne spürbare Last laufen:
 | Erlaubt | Umsetzung |
 | --- | --- |
 | Farbübergang bei Hover und Fokus | Farbe zwischen zwei Werten interpolieren, `Invalidate()` |
-| Schalterknopf, Navigations- und Tab-Markierung | Beide Kanten in einem eigengezeichneten Control getrennt interpolieren: vordere `normal`, hintere `glide`, Kurve `liquid` |
-| Halten zum Bestätigen | Breite der Füllung über `hold` linear zeichnen |
-| Button wird Fortschritt | Rechteck der Fläche im Button interpolieren |
-| Fortschrittsbalken | Breite des gezeichneten Balkens interpolieren |
-| Seitenwechsel | Beide Seiten als Bitmap überblenden, `normal`, danach das echte Panel zeigen |
-| Dialog ein- und ausblenden | `Form.Opacity` von 0 auf 1, `slow` beim Öffnen, `fast` beim Schließen |
-| Ladekreis | Winkel pro Tick erhöhen |
+| Button drücken, Checkbox, Schalter, Halten, Fortschritt | Innerhalb eines eigengezeichneten Controls zeichnen, das Control selbst bleibt gleich groß |
+| Navigations- und Tab-Markierung | Beide Kanten getrennt interpolieren: vordere `normal`, hintere `glide`, Kurve `liquid` |
+| Seitenwechsel | Beide Seiten als Bild. Die alte blendet in `fast` aus, die Karten der neuen kommen mit `stagger` und rücken 8 px hoch. Danach übernimmt das echte Panel |
+| Dialog | Im Fenster statt als eigenes Fenster. Abdunklung und Dialog als Bild einblenden, 8 px hoch |
+| Menü, Toast, Tooltip | Eigene Fenster mit Deckkraft pro Pixel (`UpdateLayeredWindow`), 2 bis 8 px Weg. Menüs starten in voller Größe |
+| Skeleton | Zeile für Zeile überblenden, ohne Unschärfe |
+| Weiches Scrollen | Nur in eigengezeichneten Listen, `slow` mit `enter` |
 
 | Nicht erlaubt | Warum |
 | --- | --- |
 | Controls verschieben oder skalieren (`Location`, `Size`) | Layout-Neuberechnung, Flackern |
-| Panels einblenden über Deckkraft von Child-Controls | WinForms kennt keine echte Transparenz für Controls |
-| Menüs skalieren, Suche aufklappen, Skeleton unscharf überblenden | Nur im Profil Web. Am Desktop erscheint der Endzustand direkt |
-| Mehrere Timer pro Fenster | Unnötige Last. Ein gemeinsamer Timer reicht |
+| Panels über Deckkraft von Child-Controls einblenden | WinForms kennt keine echte Transparenz für Controls |
+| Menüs skalieren, Suche aufklappen, Lichtpunkt | Nur im Profil Web |
+| Ein Timer pro Animation, `System.Windows.Forms.Timer` als Takt | Ruckelt, weil er nur alle 15 ms und ungleichmäßig auslöst |
 
-Muster: ein einziger `System.Windows.Forms.Timer` mit 15 ms Intervall pro Fenster, der alle laufenden Animationen fortschreibt und sich selbst stoppt, wenn nichts mehr läuft. Fortschritt `t` von 0 bis 1 aus der verstrichenen Zeit, dann Kurve anwenden:
+Muster: Ein gemeinsamer Takt für alle Animationen. Ein Hintergrundthread wartet mit `DwmFlush` auf das nächste Bild des Monitors und stößt dann genau einen Schritt im Fenster an. Nach jedem Schritt bleibt mindestens halb so viel Zeit frei, wie er gekostet hat, sonst kommen Eingaben nicht mehr durch. Ohne laufende Animation steht der Takt still. Fertig umgesetzt in `C3Ui.Motion`. Fortschritt `t` von 0 bis 1 aus der verstrichenen Zeit, dann Kurve anwenden:
 
 ```csharp
 // Kubische Bézierkurve wie in CSS. p = Tokenwerte, z. B. motion.easing.standard
@@ -147,8 +149,14 @@ static Color Lerp(Color a, Color b, double t) =>
 Windows hat die Einstellung `Animationseffekte` (Einstellungen, Barrierefreiheit, Visuelle Effekte). Abfrage:
 
 ```powershell
-$animate = [System.Windows.Forms.SystemInformation]::UIEffectsEnabled
+Add-Type -Namespace C3 -Name Spi -MemberDefinition @'
+[DllImport("user32.dll")] public static extern bool SystemParametersInfo(int action, int p, out bool value, int flags);
+'@
+$animate = $true
+[C3.Spi]::SystemParametersInfo(0x1042, 0, [ref]$animate, 0) | Out-Null   # SPI_GETCLIENTAREAANIMATION
 ```
+
+`SystemInformation.UIEffectsEnabled` ist dafür der falsche Wert, er gehört zu einer anderen Einstellung.
 
 Ist der Wert `$false`, werden alle Dauern auf 0 gesetzt. Farbwechsel passieren dann sofort, Dialoge erscheinen ohne Einblenden.
 

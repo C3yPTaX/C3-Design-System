@@ -176,7 +176,7 @@ EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 PHONE = re.compile(r"(?<![\w#.])\+?\d[\d /-]{8,}\d(?![\w])")
 ALLOWED_EMAIL = {"noreply@anthropic.com"}
 for p in ROOT.rglob("*"):
-    if not p.is_file() or ".git" in p.parts or p.suffix not in (".md", ".html", ".json", ".css", ".ps1", ".py", ".yml"):
+    if not p.is_file() or ".git" in p.parts or p.suffix not in (".md", ".html", ".json", ".css", ".ps1", ".cs", ".py", ".yml"):
         continue
     text = p.read_text(encoding="utf-8")
     for m in EMAIL.findall(text):

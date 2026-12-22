@@ -19,20 +19,21 @@ Regeln:
 - Status als Badge in einer eigenen Spalte.
 - Zeilenaktionen rechts: höchstens eine sichtbare Aktion als kleiner Button, der Rest im Aktionsmenü. Die Aktionsspalte hat eine feste Breite, damit nichts springt.
 - Spaltenköpfe sind kurz und vollständig. Lange Werte in Zellen dürfen umbrechen oder die Tabelle scrollt waagerecht. Beschriftungen werden nicht abgeschnitten.
-- Über der Tabelle eine Werkzeugleiste: aufklappende Suche links, Filter daneben, seltene Aktionen rechts.
+- Über der Tabelle eine Werkzeugleiste: Suche links, Filter daneben, seltene Aktionen rechts.
+- Am Desktop scrollt die Tabelle in ihrer Karte, die Kopfzeile bleibt stehen. Die Bildlaufleiste ist 4 px breit und wird unter dem Mauszeiger breiter.
 - Unter der Tabelle die Anzahl der Einträge in `caption`.
-- Neue Einträge erscheinen oben, blenden ein und behalten für einen Moment den Hintergrund `glass.active`, der dann ausklingt.
+- Neue Einträge erscheinen oben, blenden ein und leuchten in `glass.active` auf, das über `loop` ausklingt.
 - Leere Tabelle zeigt den leeren Zustand aus [feedback.md](feedback.md), keine leere Kopfzeile.
 
 ## Liste
 
 Für einfache Abfolgen wie Aktivität, Benachrichtigungen oder Dateien.
 
-- Eintrag mindestens 48 px, Trennlinie `glass.line`, letzter Eintrag ohne Linie.
+- Eintrag im Web mindestens 48 px, am Desktop 40 px, Trennlinie `glass.line`, letzter Eintrag ohne Linie.
 - Links ein Symbol in `text.muted`, bei Status in der Statusfarbe, ohne Fläche dahinter, dann Text in `small`, rechts Zeit oder Wert in `caption`.
 - Wichtige Begriffe im Text dürfen in Semibold und `text.primary` stehen.
 - Klickbare Einträge bekommen Hover wie Tabellenzeilen und einen Radius `sm`.
 
 ## Kennzahlen
 
-Kennzahlen stehen nebeneinander in einer gemeinsamen Karte, getrennt durch Linien in `glass.line`: Beschriftung `small` in `text.muted`, Wert `display`, darunter eine Zeile Kontext in `caption`. Positive Entwicklung darf in `status.success` stehen, sonst bleibt alles neutral. Keine Diagramme ohne Achsen und Beschriftung.
+Kennzahlen stehen nebeneinander in einer gemeinsamen Karte, getrennt durch Linien in `glass.line`: Beschriftung `small` in `text.muted`, Wert im Web `title`, am Desktop `heading`, darunter eine Zeile Kontext in `caption`. Positive Entwicklung darf in `status.success` stehen, sonst bleibt alles neutral. Keine Diagramme ohne Achsen und Beschriftung.

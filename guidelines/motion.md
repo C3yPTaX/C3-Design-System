@@ -44,7 +44,7 @@ Erscheinen dauert länger als Verschwinden. Was geht, soll nicht im Weg stehen.
 
 ## Die sieben Interaktionen
 
-Umgesetzt in [`examples/c3-ui.css`](../examples/c3-ui.css) und [`examples/c3-ui.js`](../examples/c3-ui.js).
+Umgesetzt für das Web in [`examples/c3-ui.css`](../examples/c3-ui.css) und [`examples/c3-ui.js`](../examples/c3-ui.js), für Windows-Programme in [`examples/c3-winforms.cs`](../examples/c3-winforms.cs).
 
 | Interaktion | Ablauf | Einsatz |
 | --- | --- | --- |
@@ -75,12 +75,12 @@ Umgesetzt in [`examples/c3-ui.css`](../examples/c3-ui.css) und [`examples/c3-ui.
 | Dialog | Abdunklung blendet ein. Dialog blendet in `fast` ein, wächst von 0,97 und rückt 8 px hoch | `slow` `enter`, Schließen `fast` `exit` |
 | Toast | Blendet ein und rückt 8 px hoch. Geht mit 4 px nach unten | `slow` `enter`, `fast` `exit` |
 | Badge bei Statuswechsel | Farben wechseln, kurzer Einblendimpuls | `normal` und `slow` |
-| Neue Tabellenzeile | Blendet ein, Hintergrund in `accent.subtle` klingt aus | 1600 ms gesamt, einmalig |
+| Neue Tabellenzeile | Blendet ein, Hintergrund in `glass.active` klingt aus | `loop`, einmalig |
 | Fortschritt bestimmt | Balken wächst gleichmäßig | `slow`, `standard` |
 | Fortschritt unbestimmt | Balkenabschnitt läuft durch | `loop` |
 | Tooltip | Blendet nach 400 ms Wartezeit ein | `fast` |
 
-Nicht animiert werden: Texteingaben, Scrollen, Fenster öffnen und schließen (macht das Betriebssystem), Fehler beim Speichern (sofort zeigen), wiederholte Tastaturbedienung.
+Nicht animiert werden: Texteingaben, Scrollen im Web, Fenster schließen, Fehler beim Speichern (sofort zeigen), wiederholte Tastaturbedienung.
 
 ## Reduzierte Bewegung
 
@@ -92,6 +92,7 @@ Wenn das System reduzierte Bewegung verlangt:
 - Farb- und Deckkraftwechsel bleiben, weil sie Zustände erklären und keine Bewegung erzeugen.
 - Skeleton schimmert nicht, unbestimmter Fortschritt läuft nicht, sondern wird als ruhiger Balken gezeigt.
 - Der Ladekreis dreht sich halb so schnell.
+- Windows-Programme lassen auch Farb- und Deckkraftwechsel weg. So verhält sich Windows selbst.
 
 In CSS erledigt `tokens/c3.css` den größten Teil automatisch über `prefers-reduced-motion`. Für WinForms siehe [platforms.md](platforms.md).
 
@@ -99,6 +100,6 @@ In CSS erledigt `tokens/c3.css` den größten Teil automatisch über `prefers-re
 
 **HTML und CSS:** `transition` und `@keyframes` mit den CSS-Variablen. Keine Animationsbibliotheken. Referenz: [`examples/c3-ui.css`](../examples/c3-ui.css).
 
-**WinForms:** Nur was zuverlässig ohne Flackern läuft: Farbübergänge in eigengezeichneten Controls, gleitende Knöpfe und Markierungen, Fortschritt, Ein- und Ausblenden ganzer Fenster über `Opacity`. Keine verschobenen oder skalierten Controls. Details in [platforms.md](platforms.md).
+**WinForms:** Eigengezeichnete Controls mit gemeinsamem Bildtakt, ganze Seiten und Dialoge als Bild. Echte Controls werden nie verschoben oder skaliert. Referenz: [`examples/c3-winforms.cs`](../examples/c3-winforms.cs), Regeln in [platforms.md](platforms.md).
 
 **Andere Frameworks:** Die Tokens auf die eingebauten Mittel abbilden (WPF Storyboards, Qt `QPropertyAnimation`, SwiftUI `.animation`). Die Kurven sind kubische Bézierkurven und lassen sich überall direkt eintragen.

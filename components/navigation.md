@@ -14,7 +14,7 @@
 +------------+-------------------------------------+
 ```
 
-Die Seitenleiste schwebt als Glasfläche mit `space.page` Abstand zum Rand. Im Web entfällt die Titelleiste, am Desktop bleibt es die native. Nur bei abgeschalteter Transparenz liegt die Seitenleiste fest am Rand.
+Die Seitenleiste schwebt als Glasfläche mit `space.page` Abstand zum Rand. Im Web entfällt die Titelleiste, am Desktop bleibt es die native. Bei abgeschalteter Transparenz bleibt die Form gleich, nur die Fläche wird deckend.
 
 Unter 760 px Breite wird aus der Seitenleiste eine schwebende untere Leiste mit höchstens fünf Einträgen, Symbol über Beschriftung, 52 px hoch.
 
@@ -25,7 +25,7 @@ Kleine Werkzeuge mit wenigen Funktionen brauchen keine Seitenleiste. Dann gliede
 | Eigenschaft | Wert |
 | --- | --- |
 | Breite | Web 232 px, Desktop 200 px |
-| Fläche | `glass.panel` mit Lichtkante und Radius `lg`, ohne Glas `bg.subtle` mit 1 px Linie rechts |
+| Fläche | `glass.panel` mit Lichtkante und Radius `lg`, ohne Glas `surface.card` |
 | Innenabstand | Web 12 px, Desktop 8 px |
 | Eintrag | Web 40 px, Desktop 32 px hoch, Radius `sm`, Symbol 16 px plus Text `body` |
 | Abschnittstitel | `caption`, `text.muted`, normale Schreibweise |

@@ -19,7 +19,7 @@ Karten werden nicht verschachtelt. Innerhalb einer Karte gliedern Trennlinien (`
 
 ## Panel
 
-Ein Panel ist ein fester Bereich des Fensters wie Seitenleiste, Eigenschaftenleiste oder Statusleiste. Mit Glas schwebt es mit `space.page` Abstand zum Rand und sieht aus wie eine Karte. Ohne Glas liegt es fest am Rand: Fläche `bg.subtle`, 1 px Linie in `border.subtle`, ohne Radius.
+Ein Panel ist ein fester Bereich des Fensters wie Seitenleiste, Eigenschaftenleiste oder Statusleiste. Mit Glas schwebt es mit `space.page` Abstand zum Rand und sieht aus wie eine Karte. Ohne Glas bleibt die Form gleich, die Fläche ist dann `surface.card` mit Rahmen in `border.subtle`.
 
 ## Dialog
 
@@ -32,7 +32,7 @@ Ein Panel ist ein fester Bereich des Fensters wie Seitenleiste, Eigenschaftenlei
 | Schatten | `lg` |
 | Abdunklung | `bg.overlay` |
 | Kopf | Titel `heading`, optional Untertitel `small`. Schließen-Symbol rechts oben |
-| Inhalt | 20 px oben und unten, `space.card` seitlich, Felder mit 16 px Abstand |
+| Inhalt | 20 px oben und unten, `space.card` seitlich, Felder mit Abstand wie im Formular |
 | Fuß | Buttons rechtsbündig mit 8 px Abstand, Hauptaktion ganz rechts |
 
 Verhalten:
@@ -42,4 +42,4 @@ Verhalten:
 - Bestätigungsdialoge für destruktive Aktionen: Titel als Frage (`Profil löschen?`), ein Satz zu den Folgen, Buttons `Abbrechen` und die konkrete Aktion (`Löschen`) als destruktiver Button.
 - Keine Dialoge für reine Erfolgsmeldungen. Dafür gibt es Toasts.
 
-Bewegung: Abdunklung blendet in `slow` ein. Der Dialog blendet in `fast` ein, damit sein Text nicht mit dem Hintergrund verschwimmt, wächst dabei von 0,97 auf 1 und rückt 8 px nach oben, `slow` mit `enter`. Schließen in `fast` mit `exit`. In WinForms nur über `Form.Opacity`.
+Bewegung: Abdunklung blendet in `slow` ein. Der Dialog blendet in `fast` ein, damit sein Text nicht mit dem Hintergrund verschwimmt, wächst dabei von 0,97 auf 1 und rückt 8 px nach oben, `slow` mit `enter`. Schließen in `fast` mit `exit`. Am Desktop entfällt das Wachsen.

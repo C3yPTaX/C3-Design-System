@@ -164,6 +164,23 @@ $C3 = @{
         'Titlebar' = 32
         'FocusRing' = 2
     }
+    'Shadow' = @{
+        'Sm' = @{
+            'Color' = [System.Drawing.Color]::FromArgb(102, 0, 0, 0)
+            'Y' = 1
+            'Blur' = 2
+        }
+        'Md' = @{
+            'Color' = [System.Drawing.Color]::FromArgb(115, 0, 0, 0)
+            'Y' = 8
+            'Blur' = 24
+        }
+        'Lg' = @{
+            'Color' = [System.Drawing.Color]::FromArgb(140, 0, 0, 0)
+            'Y' = 24
+            'Blur' = 64
+        }
+    }
     'Motion' = @{
         'DurationMs' = @{
             'Instant' = 80

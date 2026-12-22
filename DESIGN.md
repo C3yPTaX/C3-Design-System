@@ -63,7 +63,7 @@ Die neutralen Grautöne sind leicht in Richtung des kühlen Blauschwarz der Mark
 | Rolle | Token | Wert | Wofür |
 | --- | --- | --- | --- |
 | Haupthintergrund | `color.bg.canvas` | `#0A0D10` | Fensterhintergrund |
-| Nebenhintergrund | `color.bg.subtle` | `#0E1215` | Seitenleiste, Titel- und Statusleiste |
+| Nebenhintergrund | `color.bg.subtle` | `#0E1215` | Selbst gezeichnete Titel- und Statusleisten |
 | Karte, deckend | `color.surface.card` | `#14181D` | Ersatz für `glass.panel` |
 | Eingabe, deckend | `color.surface.input` | `#1A1F25` | Ersatz für `glass.field` |
 | Popover, deckend | `color.surface.popover` | `#1C2127` | Dialoge, Tooltips, Ersatz für `glass.float` |

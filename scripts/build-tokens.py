@@ -201,7 +201,8 @@ def build_ps1(tokens):
             put(("Motion", "Scale", path[2]), ps_number(v))
         elif top == "typography":
             put(("Font", "StylePt", path[1]), ps_number(px(v["fontSize"]) * 0.75))
-        # shadow, glass: in WinForms über Font-Objekte bzw. nicht abbildbar
+        elif top == "shadow":
+            put(("Shadow", path[1]), {"Color": ps_color(v["color"]), "Y": ps_number(px(v["offsetY"])), "Blur": ps_number(px(v["blur"]))})
 
     def emit(node, indent):
         pad = "    " * indent

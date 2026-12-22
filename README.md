@@ -30,7 +30,7 @@ tokens/
   tokens-desktop.json  Generiert: alle Tokens im Profil Desktop
 guidelines/      Branding, Sprache, Bewegung, Umsetzung pro Plattform
 components/      Spezifikationen der Bedienelemente
-examples/        Designvorschau, Referenzkomponenten (CSS und JS), WinForms-Beispiel
+examples/        Designvorschau, Referenzkomponenten für Web (CSS, JS) und Windows (C#), WinForms-Beispiel
 scripts/         Erzeugen von Tokens und Assets, Qualitätsprüfung
 DESIGN.md        Designsprache und verbindliche Regeln
 AGENTS.md        Anweisungen für Claude und andere KI-Werkzeuge
@@ -64,7 +64,15 @@ $form.BackColor = $C3.Color.Bg.Canvas
 $form.Icon = New-Object System.Drawing.Icon("$PSScriptRoot\Resources\c3yptax.ico")
 ```
 
-Ein lauffähiges Beispiel mit animierten Buttons steht in [`examples/winforms-demo.ps1`](examples/winforms-demo.ps1).
+Für fertige Komponenten samt Animationen zusätzlich `examples/c3-winforms.cs`. Die Datei läuft in Windows PowerShell 5.1 und in C#-Projekten:
+
+```powershell
+Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing, System.Core, Accessibility -TypeDefinition ([IO.File]::ReadAllText("$PSScriptRoot\c3-winforms.cs"))
+[C3Ui.Native]::EnableDpi()
+[C3Ui.Theme]::Load($C3)
+```
+
+[`examples/winforms-demo.ps1`](examples/winforms-demo.ps1) zeigt jeden Baustein im Einsatz.
 
 ### In anderen Technologien
 
