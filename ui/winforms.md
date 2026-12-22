@@ -57,7 +57,7 @@ Farbtöne für `Tone` und `Ink`: `text`, `secondary`, `ok`, `warn`, `error`, `in
 
 Schriften: `Theme.Display`, `Heading`, `Label`, `Body`, `Caption`, `Mono`. In PowerShell `$T::Label`.
 
-Symbole für `Icon`, dieselben Namen wie im Web: `grid`, `layers`, `window`, `device`, `list`, `palette`, `blocks`, `motion`, `image`, `settings`, `search`, `minus`, `plus`, `chevron`, `check`, `close`, `info`, `warn`, `error`, `ok`, `more`, `download`, `refresh`, `copy`, `edit`, `trash`, `folder`, `cloud-off`. Ein eigenes Symbol kommt als SVG-Pfad im 16er-Raster dazu: `Icons.Add("stern", "M8 2 9.8 6 14 6.5 11 9.5 11.7 13.5 8 11.5 4.3 13.5 5 9.5 2 6.5 6.2 6Z")`.
+Symbole für `Icon`, dieselben Namen wie im Web: `grid`, `layers`, `window`, `device`, `list`, `palette`, `blocks`, `motion`, `image`, `settings`, `search`, `minus`, `plus`, `chevron`, `check`, `close`, `info`, `warn`, `error`, `ok`, `more`, `download`, `refresh`, `copy`, `edit`, `trash`, `folder`, `cloud-off`, `play`, `stop`, `pause`, `lock`, `key`, `user`, `eye`, `eye-off`, `bell`, `upload`, `globe`, `external`, `record`, `camera`, `clock`, `power`, `log`, `mouse`, `keyboard`. Ein eigenes Symbol kommt als SVG-Pfad im 16er-Raster dazu: `Icons.Add("stern", "M8 2 9.8 6 14 6.5 11 9.5 11.7 13.5 8 11.5 4.3 13.5 5 9.5 2 6.5 6.2 6Z")`.
 
 ## Bausteine
 
