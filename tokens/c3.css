@@ -99,12 +99,16 @@
   --c3-space-8: 32px;
   --c3-space-10: 40px;
   --c3-space-12: 48px;
+  --c3-space-card: 24px;
+  --c3-space-gap: 16px;
+  --c3-space-page: 24px;
 
   --c3-radius-xs: 4px;
   --c3-radius-sm: 8px;
   --c3-radius-md: 12px;
   --c3-radius-lg: 16px;
   --c3-radius-xl: 20px;
+  --c3-radius-control: 9999px;
   --c3-radius-full: 9999px;
 
   --c3-glass-blur: 28px;
@@ -148,9 +152,42 @@
   --c3-motion-scale-squash: 0.8;
 }
 
+/* Profil Desktop: dichter, eckiger, deckend. Am html-Element oder an einem Bereich setzen. */
+[data-c3-profile="desktop"] {
+  --c3-typography-display: 600 20px/1.25 "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", "Arial", sans-serif;
+  --c3-typography-body: 400 13px/1.45 "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", "Arial", sans-serif;
+  --c3-typography-small: 400 12px/1.45 "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", "Arial", sans-serif;
+  --c3-space-card: 16px;
+  --c3-space-gap: 12px;
+  --c3-space-page: 16px;
+  --c3-radius-sm: 6px;
+  --c3-radius-md: 8px;
+  --c3-radius-lg: 10px;
+  --c3-radius-xl: 14px;
+  --c3-radius-control: 6px;
+  --c3-size-control-sm: 28px;
+  --c3-size-control-md: 32px;
+  --c3-size-control-lg: 40px;
+  --c3-size-row-compact: 28px;
+  --c3-size-row-default: 32px;
+  --c3-size-sidebar: 200px;
+  --c3-size-titlebar: 32px;
+  --c3-motion-scale-press: 0.98;
+  --c3-motion-scale-menu: 1;
+  --c3-color-glass-panel: var(--c3-color-surface-card);
+  --c3-color-glass-float: var(--c3-color-surface-popover);
+  --c3-color-glass-field: var(--c3-color-surface-input);
+  --c3-color-glass-control: var(--c3-color-surface-control);
+  --c3-color-glass-active: var(--c3-color-accent-subtle);
+  --c3-color-glass-line: var(--c3-color-border-subtle);
+  --c3-color-glass-edge: var(--c3-color-border-subtle);
+  --c3-color-glass-edge-low: var(--c3-color-border-subtle);
+  --c3-glass-blur: 0px;
+}
+
 /* Reduzierte Bewegung: keine Wege und Skalierungen, Farb- und Deckkraftwechsel bleiben. */
 @media (prefers-reduced-motion: reduce) {
-  :root {
+  :root, [data-c3-profile="desktop"] {
     --c3-motion-duration-glide: 1ms;
     --c3-motion-distance-lift: 0px;
     --c3-motion-distance-shift: 0px;

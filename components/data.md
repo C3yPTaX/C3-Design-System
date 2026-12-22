@@ -4,8 +4,8 @@
 
 | Eigenschaft | Wert |
 | --- | --- |
-| Kopfzeile | 36 px, `caption` in Semibold, `text.muted`, Linie darunter `glass.line` |
-| Zeile | 44 px, kompakt 36 px |
+| Kopfzeile | Web 36 px, Desktop 28 px, `caption` in Semibold, `text.muted`, Linie darunter `glass.line` |
+| Zeile | Web 44 px, kompakt 36 px. Desktop 32 px, kompakt 28 px |
 | Zeilenlinie | 1 px `glass.line` |
 | Text | `body`. Erste Spalte `text.primary`, weitere `text.secondary` |
 | Zellabstand | 12 px seitlich, erste und letzte Spalte 16 px |

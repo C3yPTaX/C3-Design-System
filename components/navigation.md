@@ -24,10 +24,10 @@ Kleine Werkzeuge mit wenigen Funktionen brauchen keine Seitenleiste. Dann gliede
 
 | Eigenschaft | Wert |
 | --- | --- |
-| Breite | 232 px |
+| Breite | Web 232 px, Desktop 200 px |
 | Fläche | `glass.panel` mit Lichtkante und Radius `lg`, ohne Glas `bg.subtle` mit 1 px Linie rechts |
 | Innenabstand | 12 px |
-| Eintrag | 40 px hoch, Radius `sm`, Symbol 16 px plus Text `body` |
+| Eintrag | Web 40 px, Desktop 32 px hoch, Radius `sm`, Symbol 16 px plus Text `body` |
 | Abschnittstitel | `caption`, `text.muted`, normale Schreibweise |
 | Normal | Text `text.secondary`, Symbol `text.muted` |
 | Hover | Fläche `glass.line`, Text `text.primary` |
@@ -41,12 +41,14 @@ Höchstens sieben Einträge pro Abschnitt. Einstellungen und Hilfe stehen unten.
 
 | Eigenschaft | Wert |
 | --- | --- |
-| Höhe | 40 px |
+| Höhe | Web 40 px, Desktop 32 px |
 | Schrift | `label` |
-| Spur | `glass.field`, Radius `full`, 3 px Innenabstand |
+| Spur | `glass.field`, Radius `control`, 3 px Innenabstand |
 | Normal | `text.secondary` |
 | Hover | `text.primary` |
 | Aktiv | `text.primary` auf einer runden Markierung in `glass.active` |
+
+**Tabs mit Linie** sind die Hauptnavigation eines Windows-Programms: 40 px hoch, ohne Spur, aktiver Tab in `accent.text` mit 2 px Linie in `accent.default` darunter. Die Linie gleitet genauso. Höchstens eine solche Leiste pro Fenster, Tabs darunter haben eine Spur.
 
 - Tabs wechseln Ansichten desselben Inhalts. Sie lösen keine Aktionen aus.
 - Die Markierung gleitet zum neuen Tab, die vordere Kante geht vor, die hintere zieht nach. Der neue Inhalt blendet ein und rückt 4 px hoch (`normal`).
@@ -58,14 +60,14 @@ Höchstens sieben Einträge pro Abschnitt. Einstellungen und Hilfe stehen unten.
 Kontextmenüs und Aktionsmenüs (Button mit drei Punkten) teilen sich das Aussehen des Dropdowns:
 
 - Popover in `glass.float` mit Lichtkante, Radius `md`, Schatten `md`, mindestens 180 px breit.
-- Einträge 36 px hoch mit Symbol in `text.muted`. Tastenkürzel rechtsbündig in `caption`.
+- Einträge in `size.row.compact` mit Symbol in `text.muted`. Tastenkürzel rechtsbündig in `caption`.
 - Gruppen durch eine Trennlinie. Destruktive Einträge stehen zuletzt und sind in `status.danger`.
 - Das Menü öffnet am Auslöser. In der linken Fensterhälfte steht es bündig zur linken Kante, sonst zur rechten. Ohne Platz nach unten klappt es nach oben.
-- Es wächst aus der Mitte seines Auslösers, damit klar ist, wozu es gehört.
+- Im Web wächst es aus der Mitte seines Auslösers, damit klar ist, wozu es gehört.
 - Klick außerhalb, Escape oder Scrollen schließt.
 
 Bewegung: wie Dropdown. Öffnen `slow` `liquid`, Schließen `fast` `exit`.
 
 ## Titelleiste
 
-Die native Titelleiste von Windows wird dunkel geschaltet (siehe [platforms.md](../guidelines/platforms.md)). Wenn eine eigene Titelleiste gezeichnet wird: 44 px hoch, `bg.subtle`, Icon 20 px, Produktname in `label`, Fensterknöpfe 46 px breit, Schließen beim Hover in `status.dangerSolid`.
+Die native Titelleiste von Windows wird dunkel geschaltet (siehe [platforms.md](../guidelines/platforms.md)). Wenn eine eigene Titelleiste gezeichnet wird: `size.titlebar` hoch, `bg.subtle`, Icon 20 px, Produktname in `label`, Fensterknöpfe 46 px breit, Schließen beim Hover in `status.dangerSolid`.

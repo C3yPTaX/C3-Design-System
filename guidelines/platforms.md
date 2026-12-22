@@ -2,13 +2,15 @@
 
 Dieselbe Designsprache, nicht zwingend dieselben Komponenten. Jede Plattform nutzt ihre eigenen Mittel und liest die Werte aus den Tokens.
 
-| Plattform | Datei | Einbindung |
-| --- | --- | --- |
-| HTML, CSS | `tokens/c3.css` | `<link rel="stylesheet" href="c3.css">`, Werte über `var(--c3-...)` |
-| PowerShell, WinForms | `tokens/c3-theme.ps1` | `. .\c3-theme.ps1`, Werte über `$C3.Color.Accent.Default` |
-| Alles andere | `tokens/tokens.json` | W3C Design Tokens, mit jedem JSON-Parser lesbar |
+| Plattform | Profil | Datei | Einbindung |
+| --- | --- | --- | --- |
+| HTML, CSS | Web | `tokens/c3.css` | `<link rel="stylesheet" href="c3.css">`, Werte über `var(--c3-...)` |
+| PowerShell, WinForms | Desktop | `tokens/c3-theme.ps1` | `. .\c3-theme.ps1`, Werte über `$C3.Color.Accent.Default` |
+| HTML in einem Programmfenster (WebView, Electron) | Desktop | `tokens/c3.css` | zusätzlich `<html data-c3-profile="desktop">` |
+| Andere Windows-Programme | Desktop | `tokens/tokens-desktop.json` | Gleiche Pfade wie `tokens.json`, mit jedem JSON-Parser lesbar |
+| Alles andere | Web | `tokens/tokens.json` | W3C Design Tokens, mit jedem JSON-Parser lesbar |
 
-Die Dateien werden in das jeweilige Projekt kopiert, nicht verlinkt. So bleibt jedes Projekt eigenständig. Bei einem Update des Design-Systems werden sie erneut kopiert.
+Die Dateien werden in das jeweilige Projekt kopiert, nicht verlinkt. So bleibt jedes Projekt eigenständig. Wann welches Profil gilt, steht in [DESIGN.md](../DESIGN.md). Bei einem Update des Design-Systems werden sie erneut kopiert.
 
 ## HTML und CSS
 
@@ -32,7 +34,7 @@ Die Dateien werden in das jeweilige Projekt kopiert, nicht verlinkt. So bleibt j
 
 $form.BackColor = $C3.Color.Bg.Canvas
 $form.ForeColor = $C3.Color.Text.Primary
-$form.Font      = New-Object System.Drawing.Font($C3.Font.Family.Ui, $C3.Font.SizePt.Md)
+$form.Font      = New-Object System.Drawing.Font($C3.Font.Family.Ui, $C3.Font.StylePt.Body)
 $form.Icon      = New-Object System.Drawing.Icon("$PSScriptRoot\Resources\c3yptax.ico")
 ```
 
@@ -40,29 +42,37 @@ Vollständiges Beispiel: [`examples/winforms-demo.ps1`](../examples/winforms-dem
 
 ### Schrift
 
-WinForms rechnet in Punkt. `$C3.Font.SizePt` enthält die umgerechneten Werte (Pixel mal 0,75). Für Semibold wird die Schriftfamilie `Segoe UI Semibold` mit normalem Stil verwendet, nicht `FontStyle.Bold`.
+WinForms rechnet in Punkt. `$C3.Font.StylePt` enthält die Größe jedes Stils, `$C3.Font.SizePt` die ganze Skala (Pixel mal 0,75). Für Semibold wird die Schriftfamilie `Segoe UI Semibold` mit normalem Stil verwendet, nicht `FontStyle.Bold`.
 
 | Stil | Punkt | Font |
 | --- | --- | --- |
-| display | 21 | Segoe UI Semibold |
+| display | 15 | Segoe UI Semibold |
 | title | 15 | Segoe UI Semibold |
 | heading | 12 | Segoe UI Semibold |
 | label | 9,75 | Segoe UI Semibold |
-| body | 10,5 | Segoe UI |
-| small | 9,75 | Segoe UI |
+| body | 9,75 | Segoe UI |
+| small | 9 | Segoe UI |
 | caption | 9 | Segoe UI |
 | code | 9,75 | Consolas |
 
-Für sehr dichte Werkzeugoberflächen ist `body` mit 9,75 pt erlaubt. Kleiner als 9 pt wird nichts.
+Kleiner als 9 pt wird nichts.
 
-### Glas in WinForms
+### Flächen
 
-WinForms kann keine durchscheinenden Flächen. Dort gelten die deckenden Farben: `Surface.Card` statt Glas, `Surface.Input` für Felder, `Accent.Subtle` für die aktive Auswahl, dazu `Border.Subtle` als Rahmen. Radien, Größen und Abstände sind gleich. Keine Lichtfelder und keine nachgebaute Unschärfe.
+WinForms kann keine durchscheinenden Flächen, und im Profil Desktop braucht es sie nicht. Es gelten die deckenden Farben: `Surface.Card` statt Glas, `Surface.Input` für Felder, `Accent.Subtle` für die aktive Auswahl, dazu `Border.Subtle` als Rahmen. Keine Lichtfelder und keine nachgebaute Unschärfe.
+
+### Aufbau eines Fensters
+
+- Native Titelleiste, darunter die Hauptnavigation als Tabs mit Linie (`Size.Control.Lg`) oder ab sechs Bereichen eine feste Seitenleiste.
+- Inhalt mit `Space.Page` Rand, Karten mit `Space.Card` innen und `Space.Gap` dazwischen.
+- Einstellungen als Zeilen: links Name und Hinweis, rechts Schalter oder Feld, dazwischen eine Linie in `Border.Subtle`.
+- Unten optional eine Statusleiste (`Size.Row.Compact`) mit Verbindung, Zählern und Version.
+- Der Inhalt passt bei 100 Prozent Skalierung in 900 x 560 px. Lange Listen scrollen in ihrer Karte, nicht das ganze Fenster.
 
 ### Controls
 
 - Standard-Controls von Windows sehen im dunklen Thema uneinheitlich aus. Buttons, Schalter, Checkboxen und Eingaberahmen werden deshalb selbst gezeichnet (`UserControl` oder abgeleitete Klasse mit `OnPaint`).
-- Abgerundete Ecken über `GraphicsPath` mit `SmoothingMode.AntiAlias`. Radius aus `$C3.Radius`, höchstens die halbe Höhe. `Radius.Full` heißt halbe Höhe.
+- Abgerundete Ecken über `GraphicsPath` mit `SmoothingMode.AntiAlias`. Radius aus `$C3.Radius`, höchstens die halbe Höhe. Buttons, Tabs und Felder nutzen `Radius.Control`, nur Schalter `Radius.Full`, also die halbe Höhe.
 - Text mit `TextRenderer.DrawText` zeichnen, nicht mit `Graphics.DrawString`, damit er dem System entspricht. **Kein** `TextFormatFlags.EndEllipsis` für Beschriftungen: Texte werden passend gemacht, nicht abgeschnitten.
 - `DoubleBuffered = $true` und `ControlStyles.OptimizedDoubleBuffer` gegen Flackern.
 - `TextBox` und `ComboBox` behalten ihr natives Verhalten. Sie bekommen `BackColor = $C3.Color.Surface.Input`, `BorderStyle = None` und einen gezeichneten Rahmen im umgebenden Panel.
@@ -102,7 +112,7 @@ Nur Animationen, die zuverlässig und ohne spürbare Last laufen:
 | --- | --- |
 | Controls verschieben oder skalieren (`Location`, `Size`) | Layout-Neuberechnung, Flackern |
 | Panels einblenden über Deckkraft von Child-Controls | WinForms kennt keine echte Transparenz für Controls |
-| Menüs skalieren, Suche aufklappen, Skeleton unscharf überblenden | Nur im Web. In WinForms erscheint der Endzustand direkt |
+| Menüs skalieren, Suche aufklappen, Skeleton unscharf überblenden | Nur im Profil Web. Am Desktop erscheint der Endzustand direkt |
 | Mehrere Timer pro Fenster | Unnötige Last. Ein gemeinsamer Timer reicht |
 
 Muster: ein einziger `System.Windows.Forms.Timer` mit 15 ms Intervall pro Fenster, der alle laufenden Animationen fortschreibt und sich selbst stoppt, wenn nichts mehr läuft. Fortschritt `t` von 0 bis 1 aus der verstrichenen Zeit, dann Kurve anwenden:

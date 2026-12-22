@@ -4,13 +4,13 @@
 
 # C3yPTaX Design System
 
-Die gemeinsame Designgrundlage aller C3yPTaX-Projekte: Farben, Schrift, Abstände, Bewegung, Komponentenregeln und Branding. Technologieunabhängig, damit PowerShell- und WinForms-Anwendungen genauso aussehen wie Weboberflächen.
+Die gemeinsame Designgrundlage aller C3yPTaX-Projekte: Farben, Schrift, Abstände, Bewegung, Komponentenregeln und Branding. Technologieunabhängig, mit einem Profil für Weboberflächen und einem für Windows-Programme.
 
 **Glas über weichem Licht, fließende Bewegung, Cyan als einziger Akzent.** Das Logo darf auffallen, die Oberfläche hält sich zurück.
 
 ## Vorschau
 
-[`examples/preview.html`](examples/preview.html) im Browser öffnen. Keine Installation nötig. Die Vorschau zeigt eine realistische Verwaltungsansicht, alle Komponenten, die Farbpalette und die Animationen zum Ausprobieren.
+[`examples/preview.html`](examples/preview.html) im Browser öffnen. Keine Installation nötig. Die Vorschau zeigt eine realistische Verwaltungsansicht, ein Windows-Programm im Profil Desktop, alle Komponenten, die Farbpalette und die Animationen zum Ausprobieren.
 
 ## Aufbau
 
@@ -25,8 +25,9 @@ assets/
   product-icon/  Vorlage für Produkt-Icons
 tokens/
   tokens.json    Einzige Quelle aller Designwerte (W3C Design Tokens)
-  c3.css         Generiert: CSS-Variablen
-  c3-theme.ps1   Generiert: PowerShell-Hashtable für WinForms
+  c3.css         Generiert: CSS-Variablen, Profil Web
+  c3-theme.ps1   Generiert: PowerShell-Hashtable, Profil Desktop
+  tokens-desktop.json  Generiert: alle Tokens im Profil Desktop
 guidelines/      Branding, Sprache, Bewegung, Umsetzung pro Plattform
 components/      Spezifikationen der Bedienelemente
 examples/        Designvorschau, Referenzkomponenten (CSS und JS), WinForms-Beispiel
@@ -67,7 +68,7 @@ Ein lauffähiges Beispiel mit animierten Buttons steht in [`examples/winforms-de
 
 ### In anderen Technologien
 
-`tokens/tokens.json` mit einem JSON-Parser lesen oder mit Style Dictionary in das passende Format umwandeln. Hinweise in [guidelines/platforms.md](guidelines/platforms.md).
+`tokens/tokens.json`, für Windows-Programme `tokens/tokens-desktop.json`, mit einem JSON-Parser lesen oder mit Style Dictionary in das passende Format umwandeln. Hinweise in [guidelines/platforms.md](guidelines/platforms.md).
 
 ### In Claude-Sessions
 

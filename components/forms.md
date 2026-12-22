@@ -4,7 +4,7 @@
 
 ```
 Beschriftung            label, text.secondary
-[ Eingabefeld        ]  40 px hoch
+[ Eingabefeld        ]  size.control.md
 Hilfetext oder Fehler   caption
 ```
 
@@ -17,7 +17,7 @@ Hilfetext oder Fehler   caption
 
 | Eigenschaft | Wert |
 | --- | --- |
-| Höhe | 40 px (`size.control.md`) |
+| Höhe | `size.control.md`: Web 40 px, Desktop 32 px |
 | Fläche | `glass.field`, ohne Glas `surface.input` |
 | Rahmen | 1 px `border.control` |
 | Radius | `sm` |
@@ -37,7 +37,8 @@ Validierung erst beim Verlassen des Feldes oder beim Absenden, nicht bei jedem T
 
 ## Suche
 
-- In Werkzeugleisten ein runder Symbol-Button (40 px), der beim Fokus auf 240 px aufgeht. Mit Inhalt bleibt sie offen, leer geht sie beim Verlassen zu.
+- Am Desktop ein normales Feld, 220 px breit, immer offen.
+- Im Web in Werkzeugleisten ein runder Symbol-Button (40 px), der beim Fokus auf 240 px aufgeht. Mit Inhalt bleibt sie offen, leer geht sie beim Verlassen zu.
 - Es ist immer ein echtes Eingabefeld mit Bezeichnung, auch geschlossen. Tab öffnet es.
 - Escape leert zuerst, dann schließt es.
 - Ist die Suche der Hauptzweck der Seite, steht sie offen als normales Eingabefeld.
@@ -46,7 +47,7 @@ Validierung erst beim Verlassen des Feldes oder beim Absenden, nicht bei jedem T
 
 - Gleiche Maße wie das Eingabefeld, rechts ein Chevron in `text.muted`.
 - Die Liste ist ein Popover: Fläche `glass.float` mit Lichtkante, Radius `md`, Schatten `md`, 4 px Innenabstand, 4 px unter dem Feld.
-- Einträge 36 px hoch, Radius `sm`, Hover `glass.line`, gewählter Eintrag in `accent.text`.
+- Einträge in `size.row.compact` (Web 36 px, Desktop 28 px), Radius `sm`, Hover `glass.line`, gewählter Eintrag in `accent.text`.
 - Tastatur: Pfeiltasten wechseln, Enter wählt, Escape schließt und gibt den Fokus zurück.
 - Bewegung: wächst aus dem Feld, `slow` mit `liquid`. Schließen `fast` mit `exit`. Chevron dreht 180 Grad.
 - Ab etwa zehn Einträgen bekommt die Liste ein Suchfeld.
@@ -55,7 +56,7 @@ Validierung erst beim Verlassen des Feldes oder beim Absenden, nicht bei jedem T
 
 | Eigenschaft | Wert |
 | --- | --- |
-| Größe | 20 x 20 px |
+| Größe | Web 20 x 20 px, Desktop 18 x 18 px |
 | Radius | `xs`, Radio rund |
 | Rahmen | `border.control` |
 | Aktiv | Fläche `accent.default`, Haken in `text.onAccent` |
@@ -65,7 +66,7 @@ Die Beschriftung ist klickbar. Der Haken zeichnet sich in `fast` mit `enter`. Ch
 
 ## Schalter
 
-- 44 x 26 px, rund. Spur `surface.controlHover`, aktiv `accent.default`. Knopf 20 px, aktiv in `text.onAccent`.
+- Web 44 x 26 px, Desktop 36 x 20 px, rund. Spur `surface.controlHover`, aktiv `accent.default`. Knopf 3 px kleiner als die Spur auf jeder Seite, aktiv in `text.onAccent`.
 - Für Einstellungen, die sofort wirken. Wenn erst gespeichert werden muss, ist eine Checkbox richtig.
 - Beschriftung rechts vom Schalter beschreibt den eingeschalteten Zustand.
 - Bewegung: Der Knopf streckt sich unterwegs und wird flacher, siehe [motion.md](../guidelines/motion.md).

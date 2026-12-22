@@ -12,20 +12,20 @@
 
 ## Maße
 
-| Größe | Höhe | Innenabstand seitlich | Einsatz |
-| --- | --- | --- | --- |
-| Klein | 32 px | 12 px | Tabellenzeilen, Werkzeugleisten, Karten |
-| Standard | 40 px | 16 px | Überall sonst |
-| Groß | 44 px | 20 px | Einzelne Hauptaktion auf leeren Seiten, Touch |
+| Größe | Web | Desktop | Innenabstand seitlich | Einsatz |
+| --- | --- | --- | --- | --- |
+| Klein | 32 px | 28 px | 12 px | Tabellenzeilen, Werkzeugleisten, Karten |
+| Standard | 40 px | 32 px | 16 px | Überall sonst |
+| Groß | 44 px | 40 px | 20 px | Einzelne Hauptaktion auf leeren Seiten, Touch |
 
-Symbol-Buttons sind rund (32 oder 40 px) mit 16 px Symbol. Radius `full`, Schrift `label`, Abstand Symbol zu Text 8 px.
+Symbol-Buttons sind so breit wie hoch, mit 16 px Symbol. Radius `control`, im Web also rund, Schrift `label`, Abstand Symbol zu Text 8 px.
 
 ## Zustände
 
 | Zustand | Primär | Sekundär | Ghost |
 | --- | --- | --- | --- |
 | Hover | `accent.hover` | `surface.controlHover` | Fläche `glass.line`, Text `text.primary` |
-| Gedrückt | `accent.pressed`, Skalierung 0,97 | `surface.controlPressed`, 0,97 | wie Hover, 0,97 |
+| Gedrückt | `accent.pressed`, Skalierung `scale.press` | `surface.controlPressed`, `scale.press` | wie Hover, `scale.press` |
 | Fokus | 2 px Ring `border.focus`, 2 px Abstand | gleich | gleich |
 | Deaktiviert | `surface.disabled`, Text `text.disabled` | gleich | gleich |
 | Laden | Spinner links, Text wird zur Verlaufsform (`Wird gespeichert`), gesperrt | gleich | gleich |

@@ -17,11 +17,12 @@ Im Zweifel zeigt [examples/preview.html](examples/preview.html), wie das Ergebni
 
 ### Pflicht
 
+- Zuerst das Profil wählen: **Web** für alles im Browser, **Desktop** für jedes Programm in einem Windows-Fenster. Unterschiede in [DESIGN.md](DESIGN.md), Abschnitt Web und Desktop. Nie mischen.
 - Werte ausschließlich aus den Tokens übernehmen. Keine eigenen Farben, Abstände, Radien oder Dauern erfinden. Fehlt ein Wert, den nächstliegenden Token nehmen und das im Ergebnis erwähnen.
-- Token-Dateien ins Zielprojekt kopieren (`c3.css`, `c3-theme.ps1` oder Werte aus `tokens.json`) statt Hex-Werte im Code zu verstreuen.
-- Glas nach [DESIGN.md](DESIGN.md): `bg.canvas` mit einmal `color.light` als Fenster, `glass.panel` für Karten, `glass.float` für Schwebendes, `glass.field` für Eingaben. Ohne Transparenz die deckenden `surface`-Farben.
-- Radien konzentrisch, Buttons und Tabs mit `radius.full`.
-- Für Schalter, Tabs, Menüs, Suche, Skeleton, Fortschritt und Löschen die sieben Interaktionen aus [guidelines/motion.md](guidelines/motion.md) nutzen. Im Web `examples/c3-ui.css` und `examples/c3-ui.js` übernehmen statt neu bauen.
+- Token-Dateien ins Zielprojekt kopieren (Web: `c3.css`. Desktop: `c3-theme.ps1` für PowerShell, `tokens-desktop.json` für alles andere) statt Hex-Werte im Code zu verstreuen.
+- Im Web Glas nach [DESIGN.md](DESIGN.md): `bg.canvas` mit einmal `color.light` als Fenster, `glass.panel` für Karten, `glass.float` für Schwebendes, `glass.field` für Eingaben. Am Desktop und ohne Transparenz die deckenden `surface`-Farben.
+- Radien konzentrisch, Buttons, Tabs und Suche mit `radius.control`.
+- Für Schalter, Tabs, Menüs, Suche, Skeleton, Fortschritt und Löschen die sieben Interaktionen aus [guidelines/motion.md](guidelines/motion.md) nutzen. Am Desktop nur die in [guidelines/platforms.md](guidelines/platforms.md) erlaubten. Im Web `examples/c3-ui.css` und `examples/c3-ui.js` übernehmen statt neu bauen.
 - Cyan (`accent.default`) nur für die eine Hauptaktion pro Bereich, für Fokus, Auswahl und aktive Navigation.
 - Grün nur als Status (Erfolg, verbunden), nie als Dekoration.
 - Jeder interaktive Zustand ist definiert: Hover, gedrückt, Fokus, deaktiviert, Laden, Fehler.
@@ -71,7 +72,7 @@ Keine privaten Namen, Anschriften, Telefonnummern, privaten E-Mail-Adressen, Ger
 ## Wenn du dieses Repository bearbeitest
 
 - `assets/originals/` niemals verändern. Neue Originale hinzufügen und `SHA256SUMS` ergänzen.
-- Designwerte nur in `tokens/tokens.json` ändern, danach `python scripts/build-tokens.py`. Die generierten Dateien nicht von Hand bearbeiten.
+- Designwerte nur in `tokens/tokens.json` ändern, Abweichungen für Windows-Programme unter `desktop`, danach `python scripts/build-tokens.py`. Die generierten Dateien nicht von Hand bearbeiten.
 - Abgeleitete Grafiken nur über `python scripts/build-assets.py` erzeugen.
 - Vor jedem Commit `python scripts/check.py` ausführen. Es muss ohne Fehler durchlaufen.
 - Keine doppelte Dokumentation: Werte stehen in den Tokens, Regeln in DESIGN.md, Details in `guidelines/` und `components/`. Neue Inhalte an der passenden Stelle ergänzen statt neue Dateien anzulegen.
@@ -81,6 +82,7 @@ Keine privaten Namen, Anschriften, Telefonnummern, privaten E-Mail-Adressen, Ger
 
 Bevor du eine Oberfläche als fertig meldest:
 
+- [ ] Das richtige Profil ist verwendet, Web oder Desktop.
 - [ ] Alle Farben, Abstände, Radien und Dauern stammen aus den Tokens.
 - [ ] Pro Bereich höchstens eine primäre Aktion.
 - [ ] Hover, Fokus, deaktiviert, Laden und Fehler sind umgesetzt.
@@ -89,6 +91,6 @@ Bevor du eine Oberfläche als fertig meldest:
 - [ ] Texte erfüllen die Sprachregeln.
 - [ ] Animationen sind kurz, weich und bei reduzierter Bewegung abgeschaltet.
 - [ ] Lesbar auch bei reduzierter Transparenz.
-- [ ] Am Handy bedienbar, nichts läuft seitlich über.
+- [ ] Im Web am Handy bedienbar, nichts läuft seitlich über.
 - [ ] Programmicon gesetzt, kein Ordnersymbol.
 - [ ] Keine personenbezogenen Daten.

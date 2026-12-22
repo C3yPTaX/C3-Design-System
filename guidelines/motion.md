@@ -35,9 +35,9 @@ Ausprobieren: [`examples/preview.html`](../examples/preview.html), Seite Bewegun
 | `motion.distance.lift` | 2 px | Karte beim Hover |
 | `motion.distance.shift` | 4 px | Menü, Panelwechsel |
 | `motion.distance.enter` | 8 px | Dialog, Toast. Größter erlaubter Weg |
-| `motion.scale.press` | 0,97 | Button beim Drücken |
+| `motion.scale.press` | 0,97, Desktop 0,98 | Button beim Drücken |
 | `motion.scale.enter` | 0,97 | Startgröße eines Dialogs |
-| `motion.scale.menu` | 0,9 | Startgröße eines Menüs |
+| `motion.scale.menu` | 0,9, Desktop 1 | Startgröße eines Menüs |
 | `motion.scale.squash` | 0,8 | Höhe des Schalterknopfs auf halbem Weg |
 
 Erscheinen dauert länger als Verschwinden. Was geht, soll nicht im Weg stehen.
@@ -61,7 +61,7 @@ Umgesetzt in [`examples/c3-ui.css`](../examples/c3-ui.css) und [`examples/c3-ui.
 | Komponente | Animation | Dauer und Kurve |
 | --- | --- | --- |
 | Button | Hintergrund und Rahmen wechseln die Farbe | `fast`, `standard` |
-| Button gedrückt | Skalierung auf 0,97 | `instant` |
+| Button gedrückt | Skalierung auf `scale.press` | `instant` |
 | Karte, interaktiv | Hebt sich 2 px, leichter Schatten | `normal`, `enter` |
 | Seitenwechsel | Karten blenden nacheinander ein und rücken 8 px hoch | `glide`, `enter`, Versatz `stagger` |
 | Karte | Lichtpunkt unter dem Mauszeiger blendet ein | `slow`, `standard` |

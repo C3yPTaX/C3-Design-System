@@ -2,7 +2,7 @@
 
 Dunkel, ruhig, präzise. Glas über weichem Licht, mit Cyan als einzigem Akzent.
 
-Dieses Dokument beschreibt die verbindlichen Regeln. Die konkreten Werte stehen ausschließlich in [`tokens/tokens.json`](tokens/tokens.json). Wenn hier ein Wert genannt wird, dient er der Orientierung. Bei Abweichungen gilt die Token-Datei.
+Dieses Dokument beschreibt die verbindlichen Regeln. Die konkreten Werte stehen ausschließlich in [`tokens/tokens.json`](tokens/tokens.json). Wenn hier ein Wert genannt wird, dient er der Orientierung und gilt für das Web, sofern nichts anderes dabeisteht. Bei Abweichungen gilt die Token-Datei.
 
 ## 1. Haltung
 
@@ -20,6 +20,22 @@ Die Markengrafiken von C3yPTaX sind bewusst futuristisch: Chip-Rahmen, Leuchtkon
 | Kurze, vollständige Texte | Abgeschnittene Beschriftungen, Floskeln |
 
 Ein guter Test: Ein Screenshot der Anwendung sollte auch ohne Logo seriös wirken und mit Logo sofort als C3yPTaX erkennbar sein.
+
+### Web und Desktop
+
+Ein Design-System, zwei Profile. Farben, Status, Schriftfamilie, Symbole, Sprache und Dauern sind gleich. Größe, Dichte, Form und Material richten sich danach, wo die Oberfläche läuft.
+
+| | Web | Desktop |
+| --- | --- | --- |
+| Gilt für | Alles im Browser, auch am Handy | Programme in einem Windows-Fenster, egal ob WinForms, WPF oder WebView |
+| Bedienung | Maus und Finger | Maus und Tastatur, viele Werte auf einen Blick |
+| Flächen | Glas über Lichtfeldern | Deckend auf `bg.canvas`, Rahmen in `border.subtle` |
+| Buttons, Tabs, Suche | rund | `radius.control`, 6 px |
+| Navigation | Schwebende Seitenleiste, am Handy unten | Native Titelleiste, darunter Tabs mit Linie oder eine feste Seitenleiste |
+| Suche | Klappt aus einem Symbol auf | Immer offen |
+| Menüs | Wachsen aus dem Auslöser | Erscheinen in voller Größe |
+
+Die Abweichungen stehen in `tokens.json` unter `desktop`. Fehlt dort ein Wert, gilt der Grundwert. Profile werden nicht gemischt: Ein Fenster nutzt genau eines.
 
 ## 2. Marke
 
@@ -104,16 +120,16 @@ Regeln:
 
 Systemschriften statt Webfonts: Segoe UI unter Windows, SF Pro unter macOS. Für Werte, Pfade und Logs Cascadia Mono oder Consolas. Die Schrift aus dem Logo wird in der Oberfläche nie nachgebaut, der Schriftzug erscheint nur als Bild.
 
-| Stil | Größe | Gewicht | Verwendung |
-| --- | --- | --- | --- |
-| `display` | 28 px | Semibold | Seitentitel, einmal pro Ansicht. Kennzahlen |
-| `title` | 20 px | Semibold | Anmeldung, Titel in kleinen Fenstern |
-| `heading` | 16 px | Semibold | Karten- und Dialogtitel |
-| `label` | 13 px | Semibold | Feldbeschriftungen, Buttons, Tabs |
-| `body` | 14 px | Regular | Fließtext, Tabellen, Eingaben |
-| `small` | 13 px | Regular | Hilfetexte, Metadaten |
-| `caption` | 12 px | Regular | Zeitstempel, Badges, Spaltenköpfe |
-| `code` | 13 px | Regular, Monospace | Pfade, Werte |
+| Stil | Web | Desktop | Gewicht | Verwendung |
+| --- | --- | --- | --- | --- |
+| `display` | 28 px | 20 px | Semibold | Seitentitel, einmal pro Ansicht. Kennzahlen |
+| `title` | 20 px | 20 px | Semibold | Anmeldung, Titel in kleinen Fenstern |
+| `heading` | 16 px | 16 px | Semibold | Karten- und Dialogtitel |
+| `label` | 13 px | 13 px | Semibold | Feldbeschriftungen, Buttons, Tabs |
+| `body` | 14 px | 13 px | Regular | Fließtext, Tabellen, Eingaben |
+| `small` | 13 px | 12 px | Regular | Hilfetexte, Metadaten |
+| `caption` | 12 px | 12 px | Regular | Zeitstempel, Badges, Spaltenköpfe |
+| `code` | 13 px | 13 px | Regular, Monospace | Pfade, Werte |
 
 Regeln:
 
@@ -127,39 +143,39 @@ Regeln:
 
 Alle Abstände folgen einem 4-Pixel-Raster (`space.1` = 4 px bis `space.12` = 48 px).
 
-| Situation | Abstand |
-| --- | --- |
-| Symbol zu Text, Elemente in einem Button | 8 px |
-| Beschriftung zu Feld | 6 px |
-| Felder untereinander | 16 px |
-| Innenabstand von Karten | 24 px, auf dem Handy 20 px |
-| Innenabstand von Dialogen | 24 px seitlich |
-| Karten untereinander | 16 px |
-| Seitenrand | 24 px, auf dem Handy 16 px |
-| Abschnitte | 32 px |
+| Situation | Web | Desktop |
+| --- | --- | --- |
+| Symbol zu Text, Elemente in einem Button | 8 px | 8 px |
+| Beschriftung zu Feld | 6 px | 6 px |
+| Felder untereinander | 16 px | 12 px |
+| Innenabstand von Karten und Dialogen, `space.card` | 24 px, Karten auf dem Handy 20 px | 16 px |
+| Karten untereinander, `space.gap` | 16 px | 12 px |
+| Seitenrand, `space.page` | 24 px, auf dem Handy 16 px | 16 px |
+| Abschnitte | 32 px | 24 px |
 
-| Element | Höhe |
-| --- | --- |
-| Button und Eingabefeld, Standard | 40 px |
-| Kompakt | 32 px |
-| Groß, für einzelne Hauptaktionen und Touch | 44 px |
-| Tabellenzeile | 44 px, kompakt 36 px |
-| Navigationseintrag | 40 px, untere Leiste 52 px |
-| Titelleiste | 44 px |
-| Seitenleiste | 232 px breit |
+| Element | Web | Desktop |
+| --- | --- | --- |
+| Button und Eingabefeld, Standard | 40 px | 32 px |
+| Kompakt | 32 px | 28 px |
+| Groß, für einzelne Hauptaktionen und Touch | 44 px | 40 px |
+| Tabellenzeile | 44 px, kompakt 36 px | 32 px, kompakt 28 px |
+| Navigationseintrag | 40 px, untere Leiste 52 px | 32 px, Tabs mit Linie 40 px |
+| Titelleiste | 44 px | nativ, sonst 32 px |
+| Seitenleiste | 232 px breit | 200 px breit |
 
 Ausrichtung: Beschriftungen stehen über den Feldern und sind linksbündig. Aktionen eines Dialogs stehen rechts unten, die Hauptaktion ganz rechts. Zahlen sind rechtsbündig.
 
 ## 6. Form
 
-| Radius | Wert | Für |
-| --- | --- | --- |
-| `xs` | 4 px | Checkbox, Tooltip |
-| `sm` | 8 px | Eingabefelder, Navigations- und Menüeinträge, ausgewählte Zeilen |
-| `md` | 12 px | Menüs, Toasts, Hinweisboxen |
-| `lg` | 16 px | Karten, Seitenleiste |
-| `xl` | 20 px | Dialoge |
-| `full` | rund | Buttons, Tabs, Suche, Schalter |
+| Radius | Web | Desktop | Für |
+| --- | --- | --- | --- |
+| `xs` | 4 px | 4 px | Checkbox, Tooltip |
+| `sm` | 8 px | 6 px | Eingabefelder, Navigations- und Menüeinträge, ausgewählte Zeilen |
+| `md` | 12 px | 8 px | Menüs, Toasts, Hinweisboxen |
+| `lg` | 16 px | 10 px | Karten, Seitenleiste |
+| `xl` | 20 px | 14 px | Dialoge |
+| `control` | rund | 6 px | Buttons, Tabs, Suche |
+| `full` | rund | rund | Schalter, Radio, Fortschritt, Statuspunkte |
 
 Radien sind konzentrisch: Der innere Radius ist der äußere minus Abstand. Ein Menü mit 12 px und 4 px Innenabstand hat Einträge mit 8 px.
 
@@ -189,7 +205,7 @@ Jedes interaktive Element hat diese Zustände, in dieser Reihenfolge der Wichtig
 | --- | --- |
 | Normal | Ruhig, ohne Akzent |
 | Hover | Fläche eine Stufe heller oder Rahmen kräftiger, 120 ms |
-| Gedrückt | Fläche dunkler, Button minimal kleiner (0,97), 80 ms |
+| Gedrückt | Fläche dunkler, Button minimal kleiner (`scale.press`), 80 ms |
 | Fokus (Tastatur) | 2 px Ring in `accent.hover` mit 2 px Abstand. Nie entfernen |
 | Ausgewählt | Hintergrund `glass.active`, Text oder Symbol in `accent.text` |
 | Deaktiviert | Fläche `surface.disabled`, Text `text.disabled`, keine Hover-Reaktion |
@@ -205,7 +221,7 @@ Texte sind Teil des Designs. Kurz, natürlich, vollständig lesbar. Keine Gedank
 - Kontraste wie unter Farbe beschrieben, automatisch geprüft.
 - Alles ist per Tastatur bedienbar, die Reihenfolge folgt dem Layout.
 - Fokus ist immer sichtbar.
-- Klickflächen mindestens 32 px hoch, in Touch-Oberflächen 44 px.
+- Klickflächen mindestens 32 px hoch, im Profil Desktop 28 px, in Touch-Oberflächen 44 px.
 - Symbole ohne Text haben einen Tooltip und eine zugängliche Bezeichnung.
 - Systemeinstellungen für reduzierte Bewegung und reduzierte Transparenz werden respektiert.
 - Was Halten verlangt, geht auch mit einem Klick und einer Rückfrage.

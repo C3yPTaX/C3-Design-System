@@ -4,8 +4,9 @@
     python scripts/build-tokens.py --check  prüft nur, ob sie aktuell sind
 
 Ausgaben:
-    tokens/c3.css          CSS Custom Properties für HTML-Projekte
-    tokens/c3-theme.ps1    Hashtable $C3 für PowerShell und WinForms
+    tokens/c3.css                CSS Custom Properties, Profil Web. Desktop über data-c3-profile="desktop"
+    tokens/c3-theme.ps1          Hashtable $C3 für PowerShell und WinForms, Profil Desktop
+    tokens/tokens-desktop.json   Alle Tokens im Profil Desktop, gleicher Aufbau wie tokens.json
 
 Keine Abhängigkeiten außer Python 3.9 oder neuer.
 """
@@ -19,6 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "tokens" / "tokens.json"
 OUT_CSS = ROOT / "tokens" / "c3.css"
 OUT_PS1 = ROOT / "tokens" / "c3-theme.ps1"
+OUT_DESKTOP = ROOT / "tokens" / "tokens-desktop.json"
 
 HEADER = "Generiert aus tokens/tokens.json mit scripts/build-tokens.py. Nicht von Hand bearbeiten."
 
@@ -29,6 +31,23 @@ WINFORMS_FONTS = {"ui": "Segoe UI", "mono": "Consolas"}
 # Deckender Ersatz für Glas, wenn Transparenz abgeschaltet oder nicht verfügbar ist
 GLASS_SOLID = {"panel": "surface.card", "float": "surface.popover", "field": "surface.input",
                "control": "surface.control", "active": "accent.subtle"}
+# Im Desktop-Profil sind Flächen immer deckend, auch Linien und Kanten sind feste Farben
+DESKTOP_SOLID = {**GLASS_SOLID, "line": "border.subtle", "edge": "border.subtle", "edgeLow": "border.subtle"}
+DESKTOP_SEL = '[data-c3-profile="desktop"]'
+
+
+def merge(base, over, path=()):
+    """Legt die Werte eines Profils über die Grundwerte. Neue Pfade sind ein Fehler."""
+    for key, child in over.items():
+        if key == "$description":
+            continue
+        if key not in base:
+            raise SystemExit("Profil überschreibt unbekannten Token: " + ".".join(path + (key,)))
+        if "$value" in child:
+            base[key]["$value"] = child["$value"]
+        else:
+            merge(base[key], child, path + (key,))
+    return base
 
 
 def flatten(node, path=(), inherited_type=None, out=None):
@@ -92,7 +111,13 @@ def css_value(t, v, path, tokens):
     return str(v)
 
 
-def build_css(tokens):
+def solid_lines(mapping, indent):
+    out = [f"{indent}{css_name(('color', 'glass', k))}: var({css_name(('color',) + tuple(v.split('.')))});"
+           for k, v in mapping.items()]
+    return out + [f"{indent}{css_name(('glass', 'blur'))}: 0px;"]
+
+
+def build_css(tokens, desktop):
     lines = [f"/* {HEADER} */", "", ":root {", "  color-scheme: dark;"]
     group = None
     for path, (t, _) in tokens.items():
@@ -102,11 +127,17 @@ def build_css(tokens):
         v = resolve(tokens[path][1], tokens)
         lines.append(f"  {css_name(path)}: {css_value(t, v, path, tokens)};")
     lines.append("}")
+    lines += ["", "/* Profil Desktop: dichter, eckiger, deckend. Am html-Element oder an einem Bereich setzen. */",
+              DESKTOP_SEL + " {"]
+    for path, (t, _) in desktop.items():
+        if desktop[path] != tokens[path]:
+            lines.append(f"  {css_name(path)}: {css_value(t, resolve(desktop[path][1], desktop), path, desktop)};")
+    lines += solid_lines(DESKTOP_SOLID, "  ") + ["}"]
     lines += [
         "",
         "/* Reduzierte Bewegung: keine Wege und Skalierungen, Farb- und Deckkraftwechsel bleiben. */",
         "@media (prefers-reduced-motion: reduce) {",
-        "  :root {",
+        f"  :root, {DESKTOP_SEL} {{",
     ]
     for path, (t, _) in tokens.items():
         if path[:2] == ("motion", "distance"):
@@ -116,9 +147,7 @@ def build_css(tokens):
         if path == ("motion", "duration", "glide"):
             lines.append(f"    {css_name(path)}: 1ms;")
     lines += ["  }", "}"]
-    solid = [f"    {css_name(('color', 'glass', k))}: var({css_name(('color',) + tuple(v.split('.')))});"
-             for k, v in GLASS_SOLID.items()]
-    solid += [f"    {css_name(('glass', 'blur'))}: 0px;"]
+    solid = solid_lines(GLASS_SOLID, "    ")
     lines += ["", "/* Ohne Transparenz: Glas wird zur deckenden Fläche. */"]
     for cond in ("@media (prefers-reduced-transparency: reduce)",
                  "@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))"):
@@ -174,7 +203,9 @@ def build_ps1(tokens):
             put(("Motion", "DistancePx", path[2]), ps_number(px(v)))
         elif top == "motion" and path[1] == "scale":
             put(("Motion", "Scale", path[2]), ps_number(v))
-        # typography, shadow, glass: in WinForms über Font-Objekte bzw. nicht abbildbar
+        elif top == "typography":
+            put(("Font", "StylePt", path[1]), ps_number(px(v["fontSize"]) * 0.75))
+        # shadow, glass: in WinForms über Font-Objekte bzw. nicht abbildbar
 
     def emit(node, indent):
         pad = "    " * indent
@@ -191,10 +222,11 @@ def build_ps1(tokens):
 
     lines = [
         f"# {HEADER}",
+        "# Profil Desktop: kompakte Maße für Windows-Programme.",
         "#",
         "# Verwendung:  . \"$PSScriptRoot\\c3-theme.ps1\"",
         "#              $form.BackColor = $C3.Color.Bg.Canvas",
-        "#              $font = New-Object System.Drawing.Font($C3.Font.Family.Ui, $C3.Font.SizePt.Md)",
+        "#              $font = New-Object System.Drawing.Font($C3.Font.Family.Ui, $C3.Font.StylePt.Body)",
         "# Schriftgrößen in Punkt, Maße in Pixel bei 96 dpi, Dauer in Millisekunden.",
         "",
         "Add-Type -AssemblyName System.Drawing",
@@ -207,8 +239,17 @@ def build_ps1(tokens):
 
 
 def main():
-    tokens = flatten(json.loads(SRC.read_text(encoding="utf-8")))
-    outputs = {OUT_CSS: build_css(tokens), OUT_PS1: build_ps1(tokens)}
+    tree = json.loads(SRC.read_text(encoding="utf-8"))
+    profile = tree.pop("desktop")
+    tokens = flatten(tree)
+    tree = merge(json.loads(json.dumps(tree)), profile)
+    tree["$description"] = f"C3yPTaX Design Tokens, Profil Desktop. {HEADER}"
+    desktop = flatten(tree)
+    outputs = {
+        OUT_CSS: build_css(tokens, desktop),
+        OUT_PS1: build_ps1(desktop),
+        OUT_DESKTOP: json.dumps(tree, ensure_ascii=False, indent=2) + "\n",
+    }
     if "--check" in sys.argv:
         stale = [p.name for p, text in outputs.items()
                  if not p.exists() or p.read_text(encoding="utf-8-sig") != text]

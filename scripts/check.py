@@ -47,6 +47,8 @@ if r.returncode != 0:
 
 # 3. Kontraste -----------------------------------------------------------------
 tokens = json.loads((ROOT / "tokens" / "tokens.json").read_text(encoding="utf-8"))
+if "color" in tokens["desktop"]:
+    fail("Profil desktop darf keine Farben überschreiben, die Kontraste gelten für beide Profile")
 
 
 def tok(path):

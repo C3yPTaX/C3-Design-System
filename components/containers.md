@@ -7,8 +7,8 @@
 | Fläche | `glass.panel` ohne Unschärfe, ohne Glas `surface.card` |
 | Rahmen | 1 px `glass.edgeLow`, oben `glass.edge`, ohne Glas `border.subtle` |
 | Radius | `lg` |
-| Innenabstand | 24 px, auf dem Handy 20 px |
-| Abstand zwischen Karten | 16 px |
+| Innenabstand | `space.card`: Web 24 px, am Handy 20 px, Desktop 16 px |
+| Abstand zwischen Karten | `space.gap`: Web 16 px, Desktop 12 px |
 | Schatten | keiner |
 
 Kopfzeile: Titel `heading` links, optionale Aktion (Ghost-Button klein) rechts, 16 px Abstand zum Inhalt. Untertitel in `small` und `text.muted` direkt unter dem Titel.
@@ -32,7 +32,7 @@ Ein Panel ist ein fester Bereich des Fensters wie Seitenleiste, Eigenschaftenlei
 | Schatten | `lg` |
 | Abdunklung | `bg.overlay` |
 | Kopf | Titel `heading`, optional Untertitel `small`. Schließen-Symbol rechts oben |
-| Inhalt | 20 px oben und unten, 24 px seitlich, Felder mit 16 px Abstand |
+| Inhalt | 20 px oben und unten, `space.card` seitlich, Felder mit 16 px Abstand |
 | Fuß | Buttons rechtsbündig mit 8 px Abstand, Hauptaktion ganz rechts |
 
 Verhalten:
