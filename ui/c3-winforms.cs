@@ -1429,7 +1429,7 @@ namespace C3Ui
             else if (loading) Motion.Repeat(this, shimmer, Theme.Loop, false, t => { phase = t; Invalidate(); });
         }
         protected override void OnVisibleChanged(EventArgs e) { base.OnVisibleChanged(e); if (loading) Animate(); }
-        protected override void Dispose(bool disposing) { Motion.Stop(shimmer); Motion.Stop(swap); base.Dispose(disposing); }
+        protected override void Dispose(bool disposing) { if (disposing) { Motion.Stop(shimmer); Motion.Stop(swap); } base.Dispose(disposing); }
 
         // Anteil des Inhalts in dieser Zeile
         double Shown(int row)
@@ -1667,7 +1667,7 @@ namespace C3Ui
             else Motion.Stop(spinKey);
         }
         protected override void OnVisibleChanged(EventArgs e) { base.OnVisibleChanged(e); Animate(); }
-        protected override void Dispose(bool disposing) { Motion.Stop(spinKey); Motion.Stop(pressKey); Motion.Stop(dropKey); base.Dispose(disposing); }
+        protected override void Dispose(bool disposing) { if (disposing) { Motion.Stop(spinKey); Motion.Stop(pressKey); Motion.Stop(dropKey); } base.Dispose(disposing); }
         protected override void OnCreateControl() { base.OnCreateControl(); locked = !Enabled; current = target = Wanted; }
         protected override void Trigger(EventArgs e) { if (!busy) base.Trigger(e); }
 
@@ -1746,7 +1746,7 @@ namespace C3Ui
         }
         void Press(double to) { double from = press; Motion.Run(this, pressKey, Theme.Instant, Theme.Standard, t => { press = Motion.Mix(from, to, t); Invalidate(); }); }
         protected override void Trigger(EventArgs e) { if (done) { done = false; return; } base.Trigger(e); }
-        protected override void Dispose(bool disposing) { Motion.Stop(pressKey); base.Dispose(disposing); }
+        protected override void Dispose(bool disposing) { if (disposing) Motion.Stop(pressKey); base.Dispose(disposing); }
 
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -1848,8 +1848,7 @@ namespace C3Ui
         }
         protected override void Dispose(bool disposing)
         {
-            foreach (var k in new[] { valueKey, heatKey, swapKey, faceKey }) Motion.Stop(k);
-            Halt();
+            if (disposing) { foreach (var k in new[] { valueKey, heatKey, swapKey, faceKey }) Motion.Stop(k); Halt(); }
             base.Dispose(disposing);
         }
 
@@ -1931,7 +1930,7 @@ namespace C3Ui
             if (from != to) Motion.Run(this, pressKey, Theme.Normal, Theme.Liquid, t => { press = Motion.Mix(from, to, t); Invalidate(); });
             Invalidate();
         }
-        protected override void Dispose(bool disposing) { Motion.Stop(squashKey); Motion.Stop(pressKey); Motion.Stop(tintKey); base.Dispose(disposing); }
+        protected override void Dispose(bool disposing) { if (disposing) { Motion.Stop(squashKey); Motion.Stop(pressKey); Motion.Stop(tintKey); } base.Dispose(disposing); }
 
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -1982,7 +1981,7 @@ namespace C3Ui
             if (from != to) Motion.Run(this, heatKey, Theme.Fast, Theme.Standard, t => { heat = Motion.Mix(from, to, t); Invalidate(); });
             Invalidate();
         }
-        protected override void Dispose(bool disposing) { Motion.Stop(heatKey); base.Dispose(disposing); }
+        protected override void Dispose(bool disposing) { if (disposing) Motion.Stop(heatKey); base.Dispose(disposing); }
 
         protected RectangleF Box { get { float s = Theme.S(18); return new RectangleF(Ring, (Height - s) / 2f, s, s); } }
         protected virtual float Corner { get { return Theme.RadiusCheck; } }
@@ -2293,7 +2292,7 @@ namespace C3Ui
             double from = heat, to = Armed || Hovered ? 1 : 0;
             if (from != to) Motion.Run(this, heatKey, Theme.Fast, Theme.Standard, t => { heat = Motion.Mix(from, to, t); Invalidate(); });
         }
-        protected override void Dispose(bool disposing) { Motion.Stop(heatKey); base.Dispose(disposing); }
+        protected override void Dispose(bool disposing) { if (disposing) Motion.Stop(heatKey); base.Dispose(disposing); }
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
@@ -2529,7 +2528,7 @@ namespace C3Ui
             Controls.Add(box);
         }
         void Renamed(object s, EventArgs e) { if (eye != null) C3Tip.Set(eye, Texts.Get(shown ? "hide" : "show")); }
-        protected override void Dispose(bool disposing) { Texts.Changed -= Renamed; base.Dispose(disposing); }
+        protected override void Dispose(bool disposing) { if (disposing) Texts.Changed -= Renamed; base.Dispose(disposing); }
 
         // Deaktiviert zeichnet Windows den Text in eigenen Farben, deshalb übernimmt das dann der Rahmen
         protected override void OnEnabledChanged(EventArgs e)
@@ -2708,7 +2707,7 @@ namespace C3Ui
         protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); Halt(); }
         protected override void OnMouseCaptureChanged(EventArgs e) { base.OnMouseCaptureChanged(e); if (!Capture) Halt(); }
         protected override void OnEnabledChanged(EventArgs e) { Halt(); base.OnEnabledChanged(e); }
-        protected override void Dispose(bool disposing) { Halt(); Motion.Stop(heatKey); base.Dispose(disposing); }
+        protected override void Dispose(bool disposing) { if (disposing) { Halt(); Motion.Stop(heatKey); } base.Dispose(disposing); }
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
@@ -2886,10 +2885,12 @@ namespace C3Ui
             if (m.Msg == 0x0021) { m.Result = (IntPtr)3; return; }   // WM_MOUSEACTIVATE: nicht aktivieren
             base.WndProc(ref m);
         }
-        protected override void Dispose(bool disposing) { Motion.Stop(show); if (disposing && image != null) { image.Dispose(); image = null; } base.Dispose(disposing); }
+        // Am Programmende räumt Windows auf. Dann kommt der Aufruf aus dem Finalizer-Thread, und dort darf nichts mehr animieren.
+        protected override void Dispose(bool disposing) { if (disposing) { Motion.Stop(show); if (image != null) { image.Dispose(); image = null; } } base.Dispose(disposing); }
     }
 
     // Menü für Dropdowns, Aktionen und Rechtsklick. Tastatur: Pfeile, Enter, Escape.
+    // Passt es weder unter noch über den Auslöser, nimmt es die größere Seite und scrollt.
     public class C3Menu : IMessageFilter
     {
         class Entry { public string Text, Icon, Keys; public bool Danger, Rule, Chosen; public Action Run; public double Heat; public int Y, H; }
@@ -2931,11 +2932,19 @@ namespace C3Ui
             }
             if (minimum == 0) w = Math.Max(w, text + 2 * pad + Theme.S(24) + (icons ? Theme.S(24) : 0) + (keys > 0 ? keys + Theme.S(24) : 0));
             else w = Math.Max(w, text + 2 * pad + Theme.S(24 + 24));
-            window = new Window(this, host, new Size(w, y + pad), icons);
             var screen = Screen.FromRectangle(near).WorkingArea;
-            int x = right ? near.Right - w : near.Left, top = near.Bottom + Theme.S(4);
-            bool up = top + window.Tall > screen.Bottom && near.Top - Theme.S(4) - window.Tall >= screen.Top;
-            if (up) top = near.Top - Theme.S(4) - window.Tall;
+            int full = y + pad, tall = full, top = near.Bottom + Theme.S(4);
+            int below = screen.Bottom - top, above = near.Top - Theme.S(4) - screen.Top;
+            bool up = full > below && above >= full;
+            if (full > below && full > above)
+            {
+                up = above > below;
+                tall = Math.Min(full, Math.Max(Theme.RowCompact * 3, Math.Max(above, below) - Theme.S(8)));
+                if (minimum == 0) w += Theme.S(8);      // Platz für den Balken
+            }
+            window = new Window(this, host, new Size(w, tall), full, icons);
+            int x = right ? near.Right - w : near.Left;
+            if (up) top = near.Top - Theme.S(4) - tall;
             x = Math.Max(screen.Left, Math.Min(x, screen.Right - w));
             var button = trigger as C3Button; if (button != null) button.Dropped = true;
             var select = trigger as C3Select; if (select != null) select.Dropped = true;
@@ -2974,6 +2983,8 @@ namespace C3Ui
                     case Keys.Up: window.Step(-1); return true;
                     case Keys.Home: window.Jump(false); return true;
                     case Keys.End: window.Jump(true); return true;
+                    case Keys.PageDown: window.Turn(1); return true;
+                    case Keys.PageUp: window.Turn(-1); return true;
                     case Keys.Enter: case Keys.Space: if (window.Hot != null) Pick(window.Hot); return true;
                     case Keys.Escape: Close(); return true;
                     case Keys.Tab: Close(); return false;
@@ -2982,7 +2993,11 @@ namespace C3Ui
             }
             if (m.Msg == 0x0101 || m.Msg == 0x0102) return true;
             bool press = m.Msg == 0x0201 || m.Msg == 0x0204 || m.Msg == 0x0207 || m.Msg == 0x00A1 || m.Msg == 0x00A4;
-            if (m.Msg == 0x020A) { Close(); return false; }
+            if (m.Msg == 0x020A)
+            {
+                if (window.Roll((short)((long)m.WParam >> 16))) return true;
+                Close(); return false;
+            }
             if (!press || m.HWnd == window.Handle) return false;
             bool own = trigger != null && trigger.IsHandleCreated && m.HWnd == trigger.Handle;
             Close();
@@ -2992,21 +3007,62 @@ namespace C3Ui
         class Window : C3Float
         {
             readonly C3Menu menu; readonly bool icons;
+            readonly C3Bar bar;
+            bool rolled;                                    // Rad oder Balken: der Eintrag unter dem Zeiger wird markiert
+            Point mouse = new Point(-1, -1);
             public Entry Hot;
-            public int Tall { get { return Body.Height; } }
-            public Window(C3Menu menu, Form owner, Size size, bool icons) : base(owner) { this.menu = menu; this.icons = icons; Body = size; AccessibleRole = AccessibleRole.MenuPopup; }
-            public void OpenAt(Point p, int from) { At = p; foreach (var e in menu.entries) if (e.Chosen) { Hot = e; e.Heat = 1; } FadeIn(from, Theme.Slow, Theme.Liquid); }
+            public Window(C3Menu menu, Form owner, Size size, int full, bool icons) : base(owner)
+            {
+                this.menu = menu; this.icons = icons; Body = size; AccessibleRole = AccessibleRole.MenuPopup;
+                bar = new C3Bar(this, Moved) { Full = full, View = size.Height, Track = new Rectangle(0, Theme.S(4), size.Width, size.Height - Theme.S(8)), Repaint = Redraw };
+            }
+            public void OpenAt(Point p, int from)
+            {
+                At = p;
+                foreach (var e in menu.entries) if (e.Chosen) { Hot = e; e.Heat = 1; bar.Jump(e.Y + (e.H - bar.View) / 2.0); }
+                FadeIn(from, Theme.Slow, Theme.Liquid);
+            }
             public void Away() { FadeOut(0); }
 
             public void Step(int by)
             {
                 int n = menu.entries.Count, i = Hot == null ? (by > 0 ? -1 : n) : menu.entries.IndexOf(Hot);
-                for (int k = 0; k < n; k++) { i = (i + by + n) % n; if (!menu.entries[i].Rule) { Heat(menu.entries[i]); return; } }
+                for (int k = 0; k < n; k++) { i = (i + by + n) % n; if (!menu.entries[i].Rule) { Heat(menu.entries[i]); Reveal(); return; } }
             }
             public void Jump(bool last)
             {
                 int n = menu.entries.Count;
-                for (int k = 0; k < n; k++) { var e = menu.entries[last ? n - 1 - k : k]; if (!e.Rule) { Heat(e); return; } }
+                for (int k = 0; k < n; k++) { var e = menu.entries[last ? n - 1 - k : k]; if (!e.Rule) { Heat(e); Reveal(); return; } }
+            }
+            // Eine Seite weiter, nur wenn es etwas zu scrollen gibt
+            public void Turn(int by)
+            {
+                if (bar.Max <= 0) return;
+                int from = Hot != null ? Hot.Y : (int)bar.Goal, to = from + by * (bar.View - Theme.RowCompact - Theme.S(8));
+                Entry best = null;
+                foreach (var e in menu.entries) if (!e.Rule && (best == null || Math.Abs(e.Y - to) < Math.Abs(best.Y - to))) best = e;
+                if (best != null) { Heat(best); Reveal(); }
+            }
+            public bool Roll(int delta)
+            {
+                if (bar.Max <= 0) return false;
+                rolled = true;
+                bar.Wheel(new MouseEventArgs(MouseButtons.None, 0, 0, 0, delta));
+                return true;
+            }
+            // Markierten Eintrag samt Rand in den Ausschnitt holen
+            void Reveal()
+            {
+                if (Hot == null || bar.Max <= 0) return;
+                rolled = false;
+                int top = Hot.Y - Theme.S(4), bottom = Hot.Y + Hot.H + Theme.S(4);
+                if (top < bar.Goal) bar.Glide(top); else if (bottom > bar.Goal + bar.View) bar.Glide(bottom - bar.View);
+            }
+            void Moved()
+            {
+                if (!IsHandleCreated) return;               // vor dem Öffnen
+                if (rolled && !bar.Dragging) { var h = Hit(mouse); if (h != null) Heat(h); }
+                Redraw();
             }
             void Heat(Entry next)
             {
@@ -3025,22 +3081,39 @@ namespace C3Ui
             Entry Hit(Point p)
             {
                 p = Local(p);
-                if (p.X < 0 || p.X >= Body.Width) return null;
+                if (p.X < 0 || p.X >= Body.Width || p.Y < 0 || p.Y >= Body.Height || bar.Hit(p)) return null;
+                p.Y += (int)Math.Round(bar.At);
                 foreach (var e in menu.entries) if (!e.Rule && p.Y >= e.Y && p.Y < e.Y + e.H) return e;
                 return null;
             }
-            protected override void OnMouseMove(MouseEventArgs e) { base.OnMouseMove(e); var h = Hit(e.Location); Cursor = h == null ? Cursors.Default : Cursors.Hand; Heat(h); }
-            protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); Heat(null); }
-            protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); var h = Hit(e.Location); if (h != null && !Leaving) menu.Pick(h); }
+            MouseEventArgs Inside(MouseEventArgs e) { var p = Local(e.Location); return new MouseEventArgs(e.Button, e.Clicks, p.X, p.Y, e.Delta); }
+            protected override void OnMouseMove(MouseEventArgs e)
+            {
+                base.OnMouseMove(e);
+                if (e.Location == mouse) return;            // Windows meldet auch einen ruhenden Zeiger, die Tasten gehen vor
+                mouse = e.Location;
+                if (bar.Move(Inside(e))) return;
+                var h = Hit(e.Location); Cursor = h == null ? Cursors.Default : Cursors.Hand; Heat(h);
+            }
+            protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); mouse = new Point(-1, -1); bar.Leave(); Heat(null); }
+            protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); if (bar.Down(Inside(e))) rolled = true; }
+            protected override void OnMouseUp(MouseEventArgs e)
+            {
+                base.OnMouseUp(e);
+                if (bar.Dragging) { bar.Up(); return; }
+                var h = Hit(e.Location); if (h != null && !Leaving) menu.Pick(h);
+            }
+            protected override void Dispose(bool disposing) { if (disposing) bar.Stop(); base.Dispose(disposing); }
 
             protected override void PaintBody(Graphics g, Rectangle r)
             {
-                int pad = Theme.S(4);
+                int pad = Theme.S(4), at = (int)Math.Round(bar.At), wide = r.Width - 2 * pad - (bar.Max > 0 ? Theme.S(8) : 0);
                 foreach (var e in menu.entries)
                 {
-                    int y = r.Y + e.Y;
-                    if (e.Rule) { Draw.Rule(g, r.X + pad, y + e.H / 2, r.Width - 2 * pad); continue; }
-                    var row = new Rectangle(r.X + pad, y, r.Width - 2 * pad, e.H);
+                    int y = r.Y + e.Y - at;
+                    if (y + e.H <= r.Y || y >= r.Bottom) continue;
+                    if (e.Rule) { Draw.Rule(g, r.X + pad, y + e.H / 2, wide); continue; }
+                    var row = new Rectangle(r.X + pad, y, wide, e.H);
                     Draw.Fill(g, row, Theme.RadiusItem, Motion.Fade(Theme.Line, e.Heat));
                     var ink = e.Danger ? Theme.Danger : e.Chosen ? Theme.AccentText : Theme.Text;
                     int x = row.X + Theme.S(12), iy = y + (e.H - Theme.S(16)) / 2;
@@ -3049,6 +3122,9 @@ namespace C3Ui
                     Draw.Middle(g, e.Keys, Theme.Caption, new Rectangle(row.X, y, row.Width - Theme.S(12), e.H), Theme.TextMuted, TextFormatFlags.Right, Theme.Body);
                     if (e.Chosen) Icons.Paint(g, "check", row.Right - Theme.S(12 + 16), iy, Theme.AccentText);
                 }
+                g.TranslateTransform(r.X, r.Y);
+                bar.Paint(g);
+                g.TranslateTransform(-r.X, -r.Y);
             }
         }
     }
@@ -3118,7 +3194,7 @@ namespace C3Ui
             target = to;
             Motion.Run(this, Theme.Fast, Theme.Standard, t => { border = Motion.Lerp(from, to, t); Invalidate(); });
         }
-        protected override void Dispose(bool disposing) { Motion.Stop(dropKey); menu.Close(); base.Dispose(disposing); }
+        protected override void Dispose(bool disposing) { if (disposing) { Motion.Stop(dropKey); menu.Close(); } base.Dispose(disposing); }
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
@@ -3309,9 +3385,12 @@ namespace C3Ui
         protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); if (over) Away(); }
         protected override void Dispose(bool disposing)
         {
-            open.Remove(this); Motion.Stop(slide);
-            if (timer != null) timer.Dispose();
-            host.Move -= Follow; host.Resize -= Follow;
+            if (disposing)
+            {
+                open.Remove(this); Motion.Stop(slide);
+                if (timer != null) timer.Dispose();
+                host.Move -= Follow; host.Resize -= Follow;
+            }
             base.Dispose(disposing);
         }
 
@@ -3723,10 +3802,10 @@ namespace C3Ui
 
         protected override void Dispose(bool disposing)
         {
+            if (!disposing) { base.Dispose(false); return; }
             Motion.Stop(shadeKey);
             if (host != null) host.Activated -= Arrive;
-            base.Dispose(disposing);
-            if (!disposing) return;
+            base.Dispose(true);
             foreach (var l in new[] { scene, dark, image }) if (l != null) l.Dispose();
             scene = dark = image = null;
             if (stage != null) { var s = stage; stage = null; s.Release(); s.Dispose(); }
@@ -3884,7 +3963,7 @@ namespace C3Ui
         public string Ink { get { return ink; } set { if (ink == value) return; ink = value; Invalidate(); } }
         public int FitWidth() { return Theme.S(16) + Draw.Measure(Text, Theme.Caption) + Theme.S(2); }
         protected override void OnTextChanged(EventArgs e) { base.OnTextChanged(e); AccessibleName = Text; Invalidate(); }
-        protected override void Dispose(bool disposing) { Motion.Stop(this); Motion.Stop(pulseKey); base.Dispose(disposing); }
+        protected override void Dispose(bool disposing) { if (disposing) { Motion.Stop(this); Motion.Stop(pulseKey); } base.Dispose(disposing); }
         protected override void OnPaint(PaintEventArgs e)
         {
             Draw.Smooth(e.Graphics);
@@ -3966,7 +4045,7 @@ namespace C3Ui
             public override string Value { get { return c.endless ? "" : Texts.Percent(c.value); } }
         }
         protected override void OnVisibleChanged(EventArgs e) { base.OnVisibleChanged(e); Animate(); }
-        protected override void Dispose(bool disposing) { Motion.Stop(loop); base.Dispose(disposing); }
+        protected override void Dispose(bool disposing) { if (disposing) Motion.Stop(loop); base.Dispose(disposing); }
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
@@ -3990,7 +4069,7 @@ namespace C3Ui
         void Animate() { if (Visible) Motion.Repeat(this, Theme.Spin, true, t => { turn = t; Invalidate(); }); else Motion.Stop(this); }
         protected override void OnVisibleChanged(EventArgs e) { base.OnVisibleChanged(e); Animate(); }
         protected override void OnCreateControl() { base.OnCreateControl(); Animate(); }
-        protected override void Dispose(bool disposing) { Motion.Stop(this); base.Dispose(disposing); }
+        protected override void Dispose(bool disposing) { if (disposing) Motion.Stop(this); base.Dispose(disposing); }
         protected override void OnPaint(PaintEventArgs e)
         {
             Draw.Smooth(e.Graphics);
@@ -4013,8 +4092,9 @@ namespace C3Ui
         public int Full, View;             // Höhe des Inhalts und des Ausschnitts
         public Rectangle Track;            // Bereich, an dessen rechter Kante der Balken steht
         public bool Dragging;
+        public Action Repaint;             // Fenster mit eigener Deckkraft zeichnen nicht über Invalidate
 
-        public C3Bar(Control owner, Action moved) { this.owner = owner; this.moved = moved; }
+        public C3Bar(Control owner, Action moved) { this.owner = owner; this.moved = moved; Repaint = owner.Invalidate; }
         public double Max { get { return Math.Max(0, Full - View); } }
 
         // Sofort dorthin
@@ -4067,7 +4147,7 @@ namespace C3Ui
         {
             if (on == over) return;
             over = on; double from = heat;
-            Motion.Run(owner, warmKey, Theme.Fast, Theme.Standard, t => { heat = Motion.Mix(from, on ? 1 : 0, t); owner.Invalidate(); });
+            Motion.Run(owner, warmKey, Theme.Fast, Theme.Standard, t => { heat = Motion.Mix(from, on ? 1 : 0, t); Repaint(); });
         }
         public bool Hit(Point p) { return Max > 0 && p.X >= Track.Right - Theme.S(14) && p.Y >= Track.Top && p.Y < Track.Bottom; }
         public bool Down(MouseEventArgs e)
@@ -4075,7 +4155,7 @@ namespace C3Ui
             if (e.Button != MouseButtons.Left || !Hit(e.Location)) return false;
             var t = Thumb;
             if (e.Y < t.Top || e.Y > t.Bottom) { Glide(At + Math.Sign(e.Y - t.Top) * View * .9); return true; }
-            Halt(); Dragging = true; dragY = e.Y; dragFrom = At; owner.Invalidate();
+            Halt(); Dragging = true; dragY = e.Y; dragFrom = At; Repaint();
             return true;
         }
         public bool Move(MouseEventArgs e)
@@ -4085,7 +4165,7 @@ namespace C3Ui
             if (room > 0) { Goal = Math.Max(0, Math.Min(Max, dragFrom + (e.Y - dragY) / room * Max)); Set(Goal); }
             return true;
         }
-        public void Up() { if (!Dragging) return; Dragging = false; Warm(false); owner.Invalidate(); }
+        public void Up() { if (!Dragging) return; Dragging = false; Warm(false); Repaint(); }
         public void Leave() { if (!Dragging) Warm(false); }
         public void Stop() { Motion.Stop(glideKey); Motion.Stop(warmKey); }
         public void Paint(Graphics g)
@@ -4243,7 +4323,7 @@ namespace C3Ui
         }
         protected override void Dispose(bool disposing)
         {
-            bar.Stop();
+            if (disposing) bar.Stop();
             base.Dispose(disposing);
             if (disposing && frame != null) { frame.Dispose(); frame = null; }
         }
@@ -4616,9 +4696,12 @@ namespace C3Ui
         }
         protected override void Dispose(bool disposing)
         {
-            Texts.Changed -= Renamed; bar.Stop(); EndDrift();
-            if (late != null) { late.Dispose(); late = null; }
-            if (disposing && menu != null) menu.Close();
+            if (disposing)
+            {
+                Texts.Changed -= Renamed; bar.Stop(); EndDrift();
+                if (late != null) { late.Dispose(); late = null; }
+                if (menu != null) menu.Close();
+            }
             if (font != IntPtr.Zero) { Native.SelectObject(dc, stock); Native.DeleteObject(font); Native.DeleteDC(dc); font = IntPtr.Zero; }
             base.Dispose(disposing);
         }
@@ -4808,7 +4891,7 @@ namespace C3Ui
         void Animate() { if (loading && Visible) Motion.Repeat(this, spinKey, Theme.Spin, true, t => { turn = t; Invalidate(); }); else Motion.Stop(spinKey); }
         protected override void OnVisibleChanged(EventArgs e) { base.OnVisibleChanged(e); if (loading) Animate(); Reach(); }
         void Drop() { if (fitted != null) { fitted.Dispose(); fitted = null; } }
-        protected override void Dispose(bool disposing) { Texts.Changed -= Renamed; Motion.Stop(heatKey); Motion.Stop(spinKey); Drop(); base.Dispose(disposing); }
+        protected override void Dispose(bool disposing) { if (disposing) { Texts.Changed -= Renamed; Motion.Stop(heatKey); Motion.Stop(spinKey); Drop(); } base.Dispose(disposing); }
 
         // Zuschnitt mit runden Ecken einmal in Zielgröße berechnen, gesperrt blasser
         Bitmap Fitted(bool dim)
@@ -4951,7 +5034,7 @@ namespace C3Ui
             foreach (var s in steps) parts.Add(s.Text + ": " + Texts.Get(s.State == "active" ? "stepActive" : s.State == "done" ? "stepDone" : s.State == "error" ? "stepError" : "stepOpen"));
             AccessibleName = string.Join(", ", parts.ToArray());
         }
-        protected override void Dispose(bool disposing) { Texts.Changed -= Renamed; foreach (var s in steps) Motion.Stop(s); base.Dispose(disposing); }
+        protected override void Dispose(bool disposing) { if (disposing) { Texts.Changed -= Renamed; foreach (var s in steps) Motion.Stop(s); } base.Dispose(disposing); }
 
         static int Dot { get { return Theme.S(24); } }
         int TextH(Step s, int width) { return Math.Max(Theme.S(18), Draw.WrapHeight(s.Text, Theme.Label, width)); }
@@ -5069,8 +5152,11 @@ namespace C3Ui
         }
         protected override void Dispose(bool disposing)
         {
-            Motion.Stop(this); Motion.Stop(scrollKey); Motion.Stop(barKey);
-            foreach (var row in rows) { Motion.Stop(row); Motion.Stop(row.Cells); }
+            if (disposing)
+            {
+                Motion.Stop(this); Motion.Stop(scrollKey); Motion.Stop(barKey);
+                foreach (var row in rows) { Motion.Stop(row); Motion.Stop(row.Cells); }
+            }
             base.Dispose(disposing);
         }
         int TopY { get { return Ring + Theme.S(8); } }

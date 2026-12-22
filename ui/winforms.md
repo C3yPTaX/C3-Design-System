@@ -78,7 +78,7 @@ Symbole für `Icon`, dieselben Namen wie im Web: `grid`, `layers`, `window`, `de
 | `C3Number` | wie `C3Field`, dazu `Minimum`, `Maximum`, `Step`, `Value` als `decimal`, `Decimals`, `Unit` rechts im Feld. Grenzen vor dem Wert setzen. Einzelheiten unten | `ValueChanged` |
 | `C3Choice` | Auswahlkarte: `Text` ist der Titel, `Sub`, `Status`, `Tone`, `Badge`, `Icon` oder `Image` mit `ImageSize`, `Checked`, `Locked` mit dem Grund der Sperre, `Loading`, `FitHeight(breite)`. Karten im selben Behälter gehören zusammen | `CheckedChanged`, `Click` auch bei der schon gewählten Karte |
 | `C3Slider` | `Minimum`, `Maximum`, `Step`, `Value` | `ValueChanged` |
-| `C3Select` | `Add(text)`, `SelectedIndex`, `Selected` ist der Text | `SelectedChanged` |
+| `C3Select` | `Add(text)`, `SelectedIndex`, `Selected` ist der Text. Eine lange Liste scrollt wie `C3Menu` und öffnet beim gewählten Eintrag | `SelectedChanged` |
 | `C3Tabs` | `Add(text)`, `Style` (`Track`, `Segment`, `Line`), `Selected`, `Select(index)`, `FitWidth()` | `SelectedChanged` |
 | `C3Nav` | `Add(text, symbol)`, `SetCount(index, text)`, `Selected`, `Select(index)`, `FitHeight` | `SelectedChanged` |
 | `C3Steps` | `Add(text)`, `Active` (davor erledigt, danach offen, `Count` heißt alles erledigt, `-1` keiner aktiv), `SetState(index, zustand)` mit `active`, `done`, `error` oder leer, `GetState(index)`, `SetText(index, text)`, `Vertical`, `FitHeight(breite)`, `Clear()` | |
@@ -133,7 +133,7 @@ Ohne Platz im Fenster:
 | `C3Dialog.Countdown(fenster, titel, text, aktion, sekunden, gefährlich, darüber)` | Rückfrage mit Ablaufzeit, `{0}` im Text ist die Restzeit. Standby zählt nicht mit. Liefert `C3Answer`: `Confirmed`, `Canceled` oder `Elapsed`. `darüber` ist optional: `true` legt sie über alle Fenster |
 | `C3Toast.Show(fenster, ton, titel, text)` | Kurze Rückmeldung. Erfolgsmeldungen immer hierüber, nie als Dialog |
 | `C3Tip.Set(baustein, text)` | Tooltip, erneut aufrufen ändert den Text, leer schaltet ihn ab. Bei Symbol-Buttons ist er auch der Name für Bildschirmleser, sonst eine Ergänzung |
-| `C3Menu` | `Add(text, symbol, kürzel, aktion)`, `AddDanger(text, symbol, aktion)`, `AddRule()`, `Clear()`, `Toggle(button)`, `ShowAt(baustein, punkt)`, `Close()`, `IsOpen` |
+| `C3Menu` | `Add(text, symbol, kürzel, aktion)`, `AddDanger(text, symbol, aktion)`, `AddRule()`, `Clear()`, `Toggle(button)`, `ShowAt(baustein, punkt)`, `Close()`, `IsOpen`. Passt es nicht auf den Bildschirm, scrollt es mit Rad, Balken, Pfeiltasten, Bild auf und ab, Pos1 und Ende |
 | `C3Fade.Run(alt, neu)` | Weicher Wechsel zweier Bereiche an derselben Stelle. In PowerShell besser `Connect-C3Pages` |
 
 **Dialoge erscheinen immer.** Normalerweise liegen sie im Fenster. Fehlt es (`$null`), ist es noch nicht gezeigt, versteckt, minimiert, gesperrt oder kleiner als der Dialog, bekommt der Dialog ein eigenes Fenster in der Mitte des Bildschirms. Das Hauptfenster ist so lange gesperrt. Aufrufe vor dem ersten `Show`, in `FormClosing` und mit `ShowDialog` gehen damit wie bei `MessageBox`.
