@@ -33,6 +33,7 @@ namespace C3Demo
         public static Color Accent, AccentHover, AccentPressed, AccentText, Focus, BorderControl;
         public static Color ControlHover, ControlPressed, Disabled, Success, Warning, Danger;
         public static Font Body, Label, Caption, Heading, Display;
+        public static bool Lights = true;
         public static int RadiusPanel, RadiusItem, RadiusButton;
         public static int Instant, Fast, Normal, Glide, Loop;
         public static double[] Standard, Liquid, Linear;
@@ -49,7 +50,7 @@ namespace C3Demo
 
         public static Color Tone(string tone)
         {
-            return tone == "ok" ? Success : tone == "warn" ? Warning : tone == "error" ? Danger : TextMuted;
+            return tone == "text" ? Text : tone == "secondary" ? TextSecondary : tone == "ok" ? Success : tone == "warn" ? Warning : tone == "error" ? Danger : TextMuted;
         }
     }
 
@@ -188,13 +189,42 @@ namespace C3Demo
 
         public static void Dot(Graphics g, float x, float centerY, Color c)
         {
-            float d = Theme.S(7);
+            float d = Theme.S(8);
             using (var b = new SolidBrush(c)) g.FillEllipse(b, x, centerY - d / 2, d, d);
         }
 
         public static void Text(Graphics g, string text, Font font, Rectangle r, Color c, TextFormatFlags align)
         {
             TextRenderer.DrawText(g, text, font, r, c, align | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+        }
+
+        // Text senkrecht so ausrichten, dass die Großbuchstaben genau in der Mitte stehen.
+        // VerticalCenter rechnet die Unterlängen mit, der Text säße dann etwa 1 px zu tief.
+        // baseline: Texte verschiedener Größe in einer Zeile stehen auf der Grundlinie dieser Schrift.
+        public static void Middle(Graphics g, string text, Font font, Rectangle r, Color c, TextFormatFlags align, Font baseline = null)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            var line = Ink(baseline ?? font);
+            int bottom = (int)Math.Round(r.Y + (r.Height + line.Y - line.X) / 2.0, MidpointRounding.AwayFromZero);
+            Text(g, text, font, new Rectangle(r.X, bottom - Ink(font).Y, r.Width, font.Height + Theme.S(2)), c, align | TextFormatFlags.SingleLine);
+        }
+
+        static readonly Dictionary<Font, Point> inks = new Dictionary<Font, Point>();
+
+        // Oberste und unterste Pixelzeile eines H, einmal pro Schrift gemessen. Schriftmaße allein sind zu ungenau.
+        static Point Ink(Font font)
+        {
+            Point ink;
+            if (inks.TryGetValue(font, out ink)) return ink;
+            using (var b = new Bitmap(font.Height * 2, font.Height * 2, PixelFormat.Format32bppRgb))
+            {
+                using (var g = Graphics.FromImage(b)) { g.Clear(Color.Black); Text(g, "H", font, new Rectangle(0, 0, b.Width, b.Height), Color.White, TextFormatFlags.Left); }
+                int top = -1, bottom = 0;
+                for (int y = 0; y < b.Height; y++)
+                    for (int x = 0; x < b.Width; x++)
+                        if (b.GetPixel(x, y).G > 110) { if (top < 0) top = y; bottom = y + 1; break; }
+                return inks[font] = new Point(Math.Max(0, top), bottom);
+            }
         }
 
         // Symbole im 16er-Raster, gleiche Formen wie in der Web-Vorschau
@@ -207,7 +237,7 @@ namespace C3Demo
             {
                 if (name == "grid")
                     foreach (var q in new[] { new PointF(2, 2), new PointF(9, 2), new PointF(2, 9), new PointF(9, 9) })
-                        using (var p = Rounded(new RectangleF(q.X, q.Y, 5, 5), 1)) g.DrawPath(pen, p);
+                        g.DrawRectangle(pen, q.X, q.Y, 5, 5);
                 else if (name == "device")
                 {
                     using (var p = Rounded(new RectangleF(4, 4, 8, 8), 1.5f)) g.DrawPath(pen, p);
@@ -253,6 +283,18 @@ namespace C3Demo
                      ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
         }
 
+        // Mittlere Farbe der obersten Zeile, damit die native Titelleiste ohne Kante anschließt
+        public static Color TopColor(int w, int h)
+        {
+            if (!Theme.Lights) return Theme.Canvas;
+            using (var b = Render(w, h))
+            {
+                long r = 0, g = 0, bl = 0;
+                for (int x = 0; x < w; x++) { var c = b.GetPixel(x, 0); r += c.R; g += c.G; bl += c.B; }
+                return Color.FromArgb((int)(r / w), (int)(g / w), (int)(bl / w));
+            }
+        }
+
         static double Strength(double x, double y, double cx, double cy, double rx, double ry)
         {
             double dx = (x - cx) / rx, dy = (y - cy) / ry, d = Math.Sqrt(dx * dx + dy * dy) / .12;
@@ -295,6 +337,7 @@ namespace C3Demo
         protected override void OnPaintBackground(PaintEventArgs e)
         {
             if (ClientSize.Width < 1 || ClientSize.Height < 1) return;
+            if (!Theme.Lights) { base.OnPaintBackground(e); return; }
             if (lights == null || lights.Size != ClientSize)
             {
                 if (lights != null) lights.Dispose();
@@ -317,13 +360,79 @@ namespace C3Demo
         }
     }
 
+    // Beschriftung. Die Mitte des Rechtecks ist die Mitte der Großbuchstaben.
+    public class C3Text : C3Page
+    {
+        public string Tone = "text";
+        public C3Text() { AccessibleRole = AccessibleRole.StaticText; }
+        protected override void OnTextChanged(EventArgs e) { base.OnTextChanged(e); AccessibleName = Text; Invalidate(); }
+        protected override void OnPaint(PaintEventArgs e) { Draw.Middle(e.Graphics, Text, Font, ClientRectangle, Theme.Tone(Tone), TextFormatFlags.Left); }
+    }
+
+    // Überblendet beim Seitenwechsel von der alten zur neuen Seite
+    public class C3Fade : Control
+    {
+        Bitmap from, to;
+        double amount;
+
+        C3Fade()
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.Opaque, true);
+            TabStop = false;
+        }
+
+        static Bitmap Shot(Control c)
+        {
+            var b = new Bitmap(c.Width, c.Height, PixelFormat.Format32bppPArgb);
+            c.DrawToBitmap(b, new Rectangle(0, 0, b.Width, b.Height));
+            return b;
+        }
+
+        public static void Run(Control oldPage, Control newPage)
+        {
+            if (!Motion.Enabled || oldPage.Width < 1 || oldPage.Height < 1) { newPage.Visible = true; oldPage.Visible = false; return; }
+            var host = oldPage.Parent;
+            // Läuft noch eine Blende, wird sie durch die neue ersetzt
+            foreach (var running in new List<Control>(OfType(host))) running.Dispose();
+            var f = new C3Fade { Bounds = oldPage.Bounds, Anchor = oldPage.Anchor, from = Shot(oldPage) };
+            host.Controls.Add(f);
+            f.BringToFront();
+            f.Update();
+            newPage.Visible = true; oldPage.Visible = false;
+            f.to = Shot(newPage);
+            Motion.Run(f, Theme.Normal, Theme.Standard, t => { f.amount = t; if (t >= 1) f.Dispose(); else f.Invalidate(); });
+        }
+
+        static IEnumerable<Control> OfType(Control host) { foreach (Control c in host.Controls) if (c is C3Fade) yield return c; }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            e.Graphics.DrawImageUnscaled(from, 0, 0);
+            if (to == null || amount <= 0) return;
+            using (var a = new ImageAttributes())
+            {
+                a.SetColorMatrix(new ColorMatrix { Matrix33 = (float)amount });
+                e.Graphics.DrawImage(to, new Rectangle(0, 0, to.Width, to.Height), 0, 0, to.Width, to.Height, GraphicsUnit.Pixel, a);
+            }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            base.Dispose(disposing);
+            if (disposing) { if (from != null) from.Dispose(); if (to != null) to.Dispose(); }
+        }
+    }
+
     public class C3Card : C3Page
     {
+        public string Title = "";
+
         protected override void OnPaint(PaintEventArgs e)
         {
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             e.Graphics.PixelOffsetMode = PixelOffsetMode.Half;
             Draw.Glass(e.Graphics, new RectangleF(0, 0, Width, Height), Theme.RadiusPanel);
+            Draw.Middle(e.Graphics, Title, Theme.Heading, new Rectangle(Theme.S(16), 0, Width - Theme.S(32), Theme.S(48)), Theme.Text, TextFormatFlags.Left);
         }
     }
 
@@ -343,9 +452,9 @@ namespace C3Demo
                 int x = pad + i * w;
                 var s = stats[i];
                 if (i > 0) using (var b = new SolidBrush(Theme.Line)) e.Graphics.FillRectangle(b, x - pad, pad, Theme.S(1), Height - 2 * pad);
-                Draw.Text(e.Graphics, s[0], Theme.Caption, new Rectangle(x, Theme.S(14), w - pad, Theme.S(18)), Theme.TextMuted, TextFormatFlags.Left);
-                Draw.Text(e.Graphics, s[1], Theme.Display, new Rectangle(x, Theme.S(34), w - pad, Theme.S(34)), Theme.Text, TextFormatFlags.Left);
-                Draw.Text(e.Graphics, s[2], Theme.Caption, new Rectangle(x, Theme.S(70), w - pad, Theme.S(18)), Theme.Tone(s[3]), TextFormatFlags.Left);
+                Draw.Middle(e.Graphics, s[0], Theme.Caption, new Rectangle(x, Theme.S(14), w - pad, Theme.S(16)), Theme.TextMuted, TextFormatFlags.Left);
+                Draw.Middle(e.Graphics, s[1], Theme.Heading, new Rectangle(x, Theme.S(32), w - pad, Theme.S(24)), Theme.Text, TextFormatFlags.Left);
+                Draw.Middle(e.Graphics, s[2], Theme.Caption, new Rectangle(x, Theme.S(58), w - pad, Theme.S(16)), Theme.Tone(s[3]), TextFormatFlags.Left);
             }
         }
     }
@@ -355,7 +464,6 @@ namespace C3Demo
     {
         readonly List<string[]> rows = new List<string[]>();
         double glow;
-        public string Title = "";
         public int Limit = 6;
 
         public void Add(string name, string status, string tone, string value) { rows.Add(new[] { name, status, tone, value }); Invalidate(); }
@@ -374,8 +482,6 @@ namespace C3Demo
             var g = e.Graphics;
             int pad = Theme.S(16), rowH = Theme.S(40), top = Theme.S(48), inner = Width - 2 * pad;
             int nameW = (int)(inner * .40), statusW = (int)(inner * .34);
-            var mid = TextFormatFlags.VerticalCenter;
-            Draw.Text(g, Title, Theme.Heading, new Rectangle(pad, Theme.S(8), inner, Theme.S(36)), Theme.Text, mid);
             for (int i = 0; i < rows.Count; i++)
             {
                 int y = top + i * rowH;
@@ -386,12 +492,17 @@ namespace C3Demo
                 using (var b = new SolidBrush(Theme.Line)) g.FillRectangle(b, pad, y, inner, Theme.S(1));
                 // Lange Namen brechen um, statt abgeschnitten zu werden
                 var nameBox = new Rectangle(pad, y, nameW - Theme.S(8), rowH);
-                bool fits = TextRenderer.MeasureText(g, r[0], Theme.Label, Size.Empty, TextFormatFlags.NoPadding).Width <= nameBox.Width;
-                if (!fits) nameBox = new Rectangle(pad, y + Theme.S(3), nameBox.Width, rowH - Theme.S(3));
-                Draw.Text(g, r[0], Theme.Label, nameBox, Theme.Text, fits ? mid | TextFormatFlags.SingleLine : TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl);
+                var wrap = TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl;
+                if (TextRenderer.MeasureText(g, r[0], Theme.Label, Size.Empty, TextFormatFlags.NoPadding).Width <= nameBox.Width)
+                    Draw.Middle(g, r[0], Theme.Label, nameBox, Theme.Text, TextFormatFlags.Left);
+                else
+                {
+                    int h = TextRenderer.MeasureText(g, r[0], Theme.Label, nameBox.Size, wrap | TextFormatFlags.NoPadding).Height;
+                    Draw.Text(g, r[0], Theme.Label, new Rectangle(pad, y + (rowH - h) / 2, nameBox.Width, h), Theme.Text, wrap);
+                }
                 Draw.Dot(g, pad + nameW, y + rowH / 2f, Theme.Tone(r[2]));
-                Draw.Text(g, r[1], Theme.Caption, new Rectangle(pad + nameW + Theme.S(14), y, statusW, rowH), Theme.TextSecondary, mid);
-                Draw.Text(g, r[3], Theme.Caption, new Rectangle(pad, y, inner, rowH), Theme.TextMuted, mid | TextFormatFlags.Right);
+                Draw.Middle(g, r[1], Theme.Caption, new Rectangle(pad + nameW + Theme.S(16), y, statusW, rowH), Theme.TextSecondary, TextFormatFlags.Left, Theme.Label);
+                Draw.Middle(g, r[3], Theme.Caption, new Rectangle(pad, y, inner, rowH), Theme.TextMuted, TextFormatFlags.Right, Theme.Label);
             }
         }
     }
@@ -497,8 +608,8 @@ namespace C3Demo
             Draw.Fill(g, Face, Theme.RadiusButton, current);
             if (!Primary && Enabled) Draw.Stroke(g, Face, Theme.RadiusButton, Theme.Line, Theme.S(1));
             PaintRing(g, Face, Math.Min(Theme.RadiusButton, Face.Height / 2));
-            Draw.Text(g, Text, Theme.Label, ClientRectangle, !Enabled ? Theme.TextDisabled : Primary ? Theme.OnAccent : Theme.Text,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            Draw.Middle(g, Text, Theme.Label, ClientRectangle, !Enabled ? Theme.TextDisabled : Primary ? Theme.OnAccent : Theme.Text,
+                TextFormatFlags.HorizontalCenter);
         }
     }
 
@@ -548,20 +659,21 @@ namespace C3Demo
     // Navigation mit gleitender Markierung. Pfeiltasten wechseln den Eintrag.
     public class C3Nav : C3Interactive
     {
-        readonly List<string[]> items = new List<string[]>();
+        class Item { public string Text, Icon, Count = ""; public double Heat; }
+        readonly List<Item> items = new List<Item>();
         int selected, hover = -1;
         float top, bottom;
         public event EventHandler SelectedChanged;
 
         public C3Nav() { AccessibleRole = AccessibleRole.PageTabList; }
 
-        static int ItemH { get { return Theme.S(36); } }
+        static int ItemH { get { return Theme.S(32); } }
         static int Step { get { return ItemH + Theme.S(4); } }
         public int Selected { get { return selected; } }
-        public void Add(string text, string icon) { items.Add(new[] { text, icon, "" }); top = 0; bottom = ItemH; Announce(); }
-        public void SetCount(int index, string count) { items[index][2] = count; Invalidate(); }
+        public void Add(string text, string icon) { items.Add(new Item { Text = text, Icon = icon }); top = 0; bottom = ItemH; Announce(); }
+        public void SetCount(int index, string count) { items[index].Count = count; Invalidate(); }
 
-        void Announce() { AccessibleName = "Hauptnavigation, " + items[selected][0]; }
+        void Announce() { AccessibleName = "Hauptnavigation, " + items[selected].Text; }
 
         public void Select(int index)
         {
@@ -582,10 +694,25 @@ namespace C3Demo
         {
             base.OnMouseMove(e);
             int h = Hit(e.Location);
-            if (h == hover) return;
-            hover = h; Cursor = h < 0 ? Cursors.Default : Cursors.Hand; Invalidate();
+            Cursor = h < 0 ? Cursors.Default : Cursors.Hand;
+            SetHover(h);
         }
-        protected override void OnMouseLeave(EventArgs e) { hover = -1; base.OnMouseLeave(e); }
+        protected override void OnMouseLeave(EventArgs e) { SetHover(-1); base.OnMouseLeave(e); }
+
+        void SetHover(int index)
+        {
+            if (index == hover) return;
+            Warm(hover, 0); Warm(index, 1);
+            hover = index;
+        }
+
+        void Warm(int index, double to)
+        {
+            if (index < 0) return;
+            var item = items[index];
+            double from = item.Heat;
+            Motion.Run(item, Theme.Fast, Theme.Standard, t => { item.Heat = Motion.Mix(from, to, t); Invalidate(); });
+        }
         protected override void OnMouseClick(MouseEventArgs e) { base.OnMouseClick(e); if (e.Button == MouseButtons.Left) Select(Hit(e.Location)); }
         protected override bool IsInputKey(Keys k) { return k == Keys.Up || k == Keys.Down || base.IsInputKey(k); }
         protected override void OnKeyDown(KeyEventArgs e)
@@ -605,16 +732,19 @@ namespace C3Demo
             for (int i = 0; i < items.Count; i++)
             {
                 var r = new Rectangle(Ring, Ring + i * Step, (int)w, ItemH);
-                bool active = i == selected, lit = active || i == hover;
-                if (i == hover && !active) Draw.Fill(g, r, Theme.RadiusItem, Theme.Line);
-                Draw.Icon(g, items[i][1], r.X + Theme.S(12), r.Y + (ItemH - Theme.S(16)) / 2f, active ? Theme.AccentText : Theme.TextMuted);
-                Draw.Text(g, items[i][0], Theme.Body, new Rectangle(r.X + Theme.S(38), r.Y, r.Width, r.Height), lit ? Theme.Text : Theme.TextSecondary, TextFormatFlags.VerticalCenter);
-                if (items[i][2] != "")
+                var item = items[i];
+                // Anteil der Markierung über diesem Eintrag, so wechselt die Farbe mit der gleitenden Fläche
+                double on = Math.Max(0, Math.Min(bottom, i * Step + ItemH) - Math.Max(top, i * Step)) / ItemH;
+                if (item.Heat > 0) Draw.Fill(g, r, Theme.RadiusItem, Color.FromArgb((int)(Theme.Line.A * item.Heat * (1 - on)), Theme.Line));
+                Draw.Icon(g, item.Icon, r.X + Theme.S(12), r.Y + (ItemH - Theme.S(16)) / 2, Motion.Lerp(Theme.TextMuted, Theme.AccentText, on));
+                Draw.Middle(g, item.Text, Theme.Body, new Rectangle(r.X + Theme.S(40), r.Y, r.Width - Theme.S(40), r.Height),
+                    Motion.Lerp(Theme.TextSecondary, Theme.Text, Math.Max(on, item.Heat)), TextFormatFlags.Left);
+                if (item.Count != "")
                 {
-                    int cw = Math.Max(Theme.S(20), TextRenderer.MeasureText(g, items[i][2], Theme.Caption, Size.Empty, TextFormatFlags.NoPadding).Width + Theme.S(12));
-                    var c = new Rectangle(r.Right - Theme.S(10) - cw, r.Y + (ItemH - Theme.S(20)) / 2, cw, Theme.S(20));
+                    int cw = Math.Max(Theme.S(20), TextRenderer.MeasureText(g, item.Count, Theme.Caption, Size.Empty, TextFormatFlags.NoPadding).Width + Theme.S(12));
+                    var c = new Rectangle(r.Right - Theme.S(12) - cw, r.Y + (ItemH - Theme.S(20)) / 2, cw, Theme.S(20));
                     Draw.Fill(g, c, c.Height, Theme.Line);
-                    Draw.Text(g, items[i][2], Theme.Caption, c, Theme.TextSecondary, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                    Draw.Middle(g, item.Count, Theme.Caption, c, Theme.TextSecondary, TextFormatFlags.HorizontalCenter, Theme.Body);
                 }
             }
             PaintRing(g, new RectangleF(Ring, Ring + selected * Step, w, ItemH), Theme.RadiusItem);
@@ -630,33 +760,45 @@ namespace C3Demo
             protected override void WndProc(ref Message m)
             {
                 base.WndProc(ref m);
-                if (m.Msg != 0x000F || TextLength > 0 || Placeholder == "") return;   // WM_PAINT
-                using (var g = Graphics.FromHwnd(Handle))
+                // WM_PAINT am Bildschirm, WM_PRINTCLIENT beim Überblenden der Seiten
+                if (m.Msg != 0x000F && m.Msg != 0x0318 || TextLength > 0 || Placeholder == "") return;
+                using (var g = m.Msg == 0x000F ? Graphics.FromHwnd(Handle) : Graphics.FromHdc(m.WParam))
                     TextRenderer.DrawText(g, Placeholder, Font, new Point(0, 0), Theme.TextMuted, BackColor, TextFormatFlags.NoPadding);
             }
         }
 
         readonly Input box = new Input();
         bool error, hover;
+        Color border = Theme.BorderControl, target = Theme.BorderControl;
         public TextBox Box { get { return box; } }
         public string Placeholder { get { return box.Placeholder; } set { box.Placeholder = value; } }
-        public bool Error { get { return error; } set { error = value; Invalidate(); } }
+        public bool Error { get { return error; } set { error = value; StateChanged(); } }
+
+        void StateChanged()
+        {
+            var from = border;
+            var to = error ? Theme.Danger : box.Focused ? Theme.Accent : hover ? Theme.TextMuted : Theme.BorderControl;
+            Invalidate();
+            if (to == target) return;
+            target = to;
+            Motion.Run(this, Theme.Fast, Theme.Standard, t => { border = Motion.Lerp(from, to, t); Invalidate(); });
+        }
 
         public C3Field()
         {
             Cursor = Cursors.IBeam;
             box.BorderStyle = BorderStyle.None;
             box.BackColor = Theme.Field; box.ForeColor = Theme.Text; box.Font = Theme.Body;
-            box.GotFocus += delegate { Invalidate(); };
-            box.LostFocus += delegate { Invalidate(); };
+            box.GotFocus += delegate { StateChanged(); };
+            box.LostFocus += delegate { StateChanged(); };
             box.TextChanged += delegate { if (box.TextLength < 2) box.Invalidate(); };
-            box.MouseEnter += delegate { hover = true; Invalidate(); };
-            box.MouseLeave += delegate { hover = false; Invalidate(); };
+            box.MouseEnter += delegate { hover = true; StateChanged(); };
+            box.MouseLeave += delegate { hover = false; StateChanged(); };
             Controls.Add(box);
         }
 
-        protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); hover = true; Invalidate(); }
-        protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); hover = false; Invalidate(); }
+        protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); hover = true; StateChanged(); }
+        protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); hover = false; StateChanged(); }
         protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); box.Focus(); }
         protected override void OnLayout(LayoutEventArgs e)
         {
@@ -671,8 +813,7 @@ namespace C3Demo
             g.PixelOffsetMode = PixelOffsetMode.Half;
             var r = new RectangleF(0, 0, Width, Height);
             Draw.Fill(g, r, Theme.RadiusItem, Theme.Field);
-            Draw.Stroke(g, r, Theme.RadiusItem, error ? Theme.Danger : box.Focused ? Theme.Accent : hover ? Theme.TextMuted : Theme.BorderControl,
-                Theme.S(box.Focused ? 2 : 1));
+            Draw.Stroke(g, r, Theme.RadiusItem, border, Theme.S(box.Focused ? 2 : 1));
         }
     }
 
@@ -687,8 +828,8 @@ namespace C3Demo
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             int x = tone == "" ? 0 : Theme.S(22);
-            if (x > 0) Draw.Icon(g, tone, 0, (Height - Theme.S(16)) / 2f, Theme.Tone(tone));
-            Draw.Text(g, Text, Theme.Caption, new Rectangle(x, 0, Width - x, Height), Theme.Tone(tone), TextFormatFlags.VerticalCenter);
+            if (x > 0) Draw.Icon(g, tone, 0, (Height - Theme.S(16)) / 2, Theme.Tone(tone));
+            Draw.Middle(g, Text, Theme.Caption, new Rectangle(x, 0, Width - x, Height), Theme.Tone(tone), TextFormatFlags.Left);
         }
     }
 
@@ -700,8 +841,8 @@ namespace C3Demo
         {
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             Draw.Dot(e.Graphics, 0, Height / 2f, Theme.Tone(Tone));
-            Draw.Text(e.Graphics, Text, Theme.Caption, new Rectangle(Theme.S(14), 0, Width, Height), Theme.TextMuted, TextFormatFlags.VerticalCenter);
-            Draw.Text(e.Graphics, Info, Theme.Caption, ClientRectangle, Theme.TextMuted, TextFormatFlags.VerticalCenter | TextFormatFlags.Right);
+            Draw.Middle(e.Graphics, Text, Theme.Caption, new Rectangle(Theme.S(16), 0, Width, Height), Theme.TextMuted, TextFormatFlags.Left);
+            Draw.Middle(e.Graphics, Info, Theme.Caption, ClientRectangle, Theme.TextMuted, TextFormatFlags.Right);
         }
     }
 }
@@ -742,28 +883,35 @@ $T::Body = New-C3Font $C3.Font.StylePt.Body $false
 $T::Label = New-C3Font $C3.Font.StylePt.Label $true
 $T::Caption = New-C3Font $C3.Font.StylePt.Caption $false
 $T::Heading = New-C3Font $C3.Font.StylePt.Heading $true
-$T::Display = New-C3Font $C3.Font.SizePt.'2xl' $true
-$T::RadiusPanel = S $C3.Radius.Xl; $T::RadiusItem = S $C3.Radius.Md; $T::RadiusButton = $C3.Radius.Full
+$T::Display = New-C3Font $C3.Font.StylePt.Display $true
+$T::RadiusPanel = S $C3.Radius.Lg; $T::RadiusItem = S $C3.Radius.Sm; $T::RadiusButton = $C3.Radius.Control
 $T::Instant = $C3.Motion.DurationMs.Instant; $T::Fast = $C3.Motion.DurationMs.Fast; $T::Normal = $C3.Motion.DurationMs.Normal
 $T::Glide = $C3.Motion.DurationMs.Glide; $T::Loop = $C3.Motion.DurationMs.Loop
 $T::Standard = $C3.Motion.Easing.Standard; $T::Liquid = $C3.Motion.Easing.Liquid; $T::Linear = $C3.Motion.Easing.Linear
 
-function New-C3Label([string]$text, $font, $color, [int]$x, [int]$y) {
-    $l = New-Object System.Windows.Forms.Label
-    $l.Text = $text; $l.Font = $font; $l.ForeColor = $color; $l.BackColor = [System.Drawing.Color]::Transparent
-    $l.AutoSize = $true; $l.UseMnemonic = $false; $l.Padding = 0; $l.Margin = 0
-    # Label rückt Text um etwa ein Sechstel der Schriftgröße ein, hier ausgeglichen
-    $l.Location = New-Object System.Drawing.Point(((S $x) - [int][Math]::Round($font.Size / 6)), (S $y))
+# Sind die Transparenzeffekte in Windows aus, gelten deckende Flächen ohne Lichtfelder
+$personalize = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -ErrorAction SilentlyContinue
+if ($personalize.EnableTransparency -eq 0) {
+    $T::Lights = $false
+    $T::Panel = $C3.Color.Surface.Card; $T::Control = $C3.Color.Surface.Control; $T::Field = $C3.Color.Surface.Input
+    $T::Active = $C3.Color.Accent.Subtle; $T::Line = $C3.Color.Border.Subtle
+    $T::Edge = $C3.Color.Border.Subtle; $T::EdgeLow = $C3.Color.Border.Subtle
+}
+
+function New-C3Text([string]$text, $font, [string]$tone, [int]$x, [int]$y, [int]$w, [int]$h) {
+    $l = New-Object C3Demo.C3Text
+    $l.Font = $font; $l.Tone = $tone; $l.Text = $text
+    $l.SetBounds((S $x), (S $y), (S $w), (S $h))
     return $l
 }
 
 # Seite mit Titel und Untertitel. Alle Seiten liegen an derselben Stelle.
 function New-C3Page([string]$title, [string]$sub) {
     $p = New-Object C3Demo.C3Page
-    $p.SetBounds((S 240), 0, (S 660), (S 520))
+    $p.SetBounds((S 240), 0, (S 660), (S 492))
     $p.Anchor = 'Top, Bottom, Left, Right'
-    $p.Controls.Add((New-C3Label $title $T::Display $T::Text 0 16))
-    $p.Controls.Add((New-C3Label $sub $T::Body $T::TextSecondary 0 52))
+    $p.Controls.Add((New-C3Text $title $T::Display 'text' 0 16 644 28))
+    $p.Controls.Add((New-C3Text $sub $T::Body 'secondary' 0 44 644 20))
     return $p
 }
 
@@ -772,37 +920,47 @@ function New-C3Page([string]$title, [string]$sub) {
 $form = New-Object C3Demo.C3Window
 $form.Text = 'C3 Manager'
 $form.AutoScaleMode = 'None'; $form.SizeGripStyle = 'Hide'
-$form.ClientSize = New-Object System.Drawing.Size((S 900), (S 520))
+$form.ClientSize = New-Object System.Drawing.Size((S 900), (S 492))
 $form.StartPosition = 'CenterScreen'
 $form.BackColor = $T::Canvas
 $form.ForeColor = $T::Text
 $form.Font = $T::Body
 $iconPath = Join-Path $PSScriptRoot '..\assets\icon\c3yptax.ico'
 if (Test-Path $iconPath) { $form.Icon = New-Object System.Drawing.Icon($iconPath) }
-$form.Add_HandleCreated({ [C3Demo.Native]::DarkTitleBar($form, $C3.Color.Bg.Canvas) })
+$caption = [C3Demo.C3Window]::TopColor((S 900), (S 492))
+$form.Add_HandleCreated({ [C3Demo.Native]::DarkTitleBar($form, $caption) })
 
-# Seitenleiste
+# Seitenleiste. Logo, Symbole, Überschrift und Status beginnen auf derselben Linie.
 $side = New-Object C3Demo.C3Card
-$side.SetBounds((S 16), (S 16), (S $C3.Size.Sidebar), (S 488))
+$side.SetBounds((S 16), (S 16), (S $C3.Size.Sidebar), (S 460))
 $side.Anchor = 'Top, Bottom, Left'
 $logo = New-Object System.Windows.Forms.PictureBox
-$logo.SetBounds((S 16), (S 16), (S 32), (S 32))
-$logo.SizeMode = 'Zoom'; $logo.BackColor = [System.Drawing.Color]::Transparent
-$logoPath = Join-Path $PSScriptRoot '..\assets\icon\c3yptax-icon-64.png'
-if (Test-Path $logoPath) { $logo.Image = [System.Drawing.Image]::FromFile((Resolve-Path $logoPath)) }
+$logo.SetBounds((S 20), (S 16), (S 32), (S 32))
+$logo.BackColor = [System.Drawing.Color]::Transparent
+$logoPath = Join-Path $PSScriptRoot '..\assets\icon\c3yptax-icon-128.png'
+if (Test-Path $logoPath) {
+    # Einmal in bester Qualität auf die Zielgröße bringen, sonst wirkt das Logo ausgefranst
+    $source = [System.Drawing.Image]::FromFile((Resolve-Path $logoPath))
+    $small = New-Object System.Drawing.Bitmap $logo.Width, $logo.Height
+    $g = [System.Drawing.Graphics]::FromImage($small)
+    $g.InterpolationMode = 'HighQualityBicubic'; $g.PixelOffsetMode = 'HighQuality'
+    $g.DrawImage($source, 0, 0, $small.Width, $small.Height)
+    $g.Dispose(); $source.Dispose()
+    $logo.Image = $small
+}
 $side.Controls.Add($logo)
-$side.Controls.Add((New-C3Label 'C3 Manager' $T::Heading $T::Text 58 21))
-$side.Controls.Add((New-C3Label 'Anwendung' $T::Caption $T::TextMuted 20 63))
+$side.Controls.Add((New-C3Text 'C3 Manager' $T::Heading 'text' 64 16 120 32))
+$side.Controls.Add((New-C3Text 'Anwendung' $T::Caption '' 20 64 160 16))
 
 $nav = New-Object C3Demo.C3Nav
 $nav.Add('Übersicht', 'grid'); $nav.Add('Geräte', 'device'); $nav.Add('Einstellungen', 'settings')
 $nav.SetCount(0, '6')
-$nav.Place((S 8), (S 92), (S 184), (S 116))
+$nav.Place((S 8), (S 88), (S 184), (S 104))
 $side.Controls.Add($nav)
 
 $status = New-Object C3Demo.C3Status
 $status.Text = 'Verbunden'; $status.Info = 'Version 2.0'
-$status.SetBounds((S 20), (S 456), (S 160), (S 20)); $status.Anchor = 'Bottom, Left'
+$status.SetBounds((S 20), (S 424), (S 160), (S 20)); $status.Anchor = 'Bottom, Left'
 $side.Controls.Add($status)
 
 # Übersicht
@@ -811,7 +969,7 @@ $stats = New-Object C3Demo.C3Stats
 $stats.Add('Profile', '6', '1 Entwurf', '')
 $stats.Add('Verbundene Geräte', '1 von 3', 'Controller A aktiv', '')
 $stats.Add('Letzte Synchronisierung', '09:42', 'Erfolgreich', 'ok')
-$stats.SetBounds(0, (S 84), (S 644), (S 100)); $stats.Anchor = 'Top, Left, Right'
+$stats.SetBounds(0, (S 80), (S 644), (S 88)); $stats.Anchor = 'Top, Left, Right'
 $pageHome.Controls.Add($stats)
 
 $list = New-Object C3Demo.C3List
@@ -822,33 +980,43 @@ $list.Add('Streaming', 'Firmware veraltet', 'warn', '12. Nov.')
 $list.Add('Testlauf', 'Entwurf', '', '8. Nov.')
 $list.Add('Aufnahme', 'Getrennt', '', '5. Nov.')
 $list.Add('Schreibtisch', 'Getrennt', '', '2. Nov.')
-$list.SetBounds(0, (S 196), (S 356), (S 308)); $list.Anchor = 'Top, Bottom, Left, Right'
+$list.SetBounds(0, (S 180), (S 356), (S 296)); $list.Anchor = 'Top, Left, Right'
 $pageHome.Controls.Add($list)
 
 $card = New-Object C3Demo.C3Card
-$card.SetBounds((S 368), (S 196), (S 276), (S 194)); $card.Anchor = 'Top, Right'
-$card.Controls.Add((New-C3Label 'Neues Profil' $T::Heading $T::Text 16 14))
-$card.Controls.Add((New-C3Label 'Profilname' $T::Label $T::TextSecondary 16 50))
+$card.Title = 'Neues Profil'
+$card.SetBounds((S 368), (S 180), (S 276), (S 192)); $card.Anchor = 'Top, Right'
+$card.Controls.Add((New-C3Text 'Profilname' $T::Label 'secondary' 16 48 244 18))
 $field = New-Object C3Demo.C3Field
-$field.SetBounds((S 16), (S 73), (S 244), (S $C3.Size.Control.Md))
+$field.SetBounds((S 16), (S 70), (S 244), (S $C3.Size.Control.Md))
 $field.Placeholder = 'Zum Beispiel Turnier'
-$field.Box.MaxLength = 20
+$field.Box.MaxLength = 18
 $field.Box.AccessibleName = 'Profilname'
 $card.Controls.Add($field)
 $hint = New-Object C3Demo.C3Hint
-$hint.SetBounds((S 16), (S 110), (S 244), (S 20))
+$hint.SetBounds((S 16), (S 108), (S 244), (S 20))
 $hintText = 'Später jederzeit änderbar.'
 $hint.Show($hintText, '')
 $card.Controls.Add($hint)
 
+# Beide Buttons gleich breit, zusammen so breit wie das Feld
 $btnCancel = New-Object C3Demo.C3Button
 $btnCancel.Text = 'Abbrechen'
-$btnCancel.Place((S 24), (S 146), (S 104), (S $C3.Size.Control.Md))
+$btnCancel.Place((S 16), (S 144), (S 118), (S $C3.Size.Control.Md))
 $btnSave = New-Object C3Demo.C3Button
 $btnSave.Text = 'Profil anlegen'; $btnSave.Primary = $true
-$btnSave.Place((S 136), (S 146), (S 124), (S $C3.Size.Control.Md))
+$btnSave.Place((S 142), (S 144), (S 118), (S $C3.Size.Control.Md))
 $card.Controls.AddRange(@($btnCancel, $btnSave))
 $pageHome.Controls.Add($card)
+
+$device = New-Object C3Demo.C3Card
+$device.Title = 'Controller A'
+$device.SetBounds((S 368), (S 384), (S 276), (S 92)); $device.Anchor = 'Top, Right'
+$deviceStatus = New-Object C3Demo.C3Status
+$deviceStatus.Text = 'Verbunden'; $deviceStatus.Info = 'Firmware 2.4.1'
+$deviceStatus.SetBounds((S 16), (S 54), (S 244), (S 20))
+$device.Controls.Add($deviceStatus)
+$pageHome.Controls.Add($device)
 
 $script:profiles = 6
 $btnSave.Add_Click({
@@ -881,17 +1049,17 @@ $devices.Title = 'Controller'
 $devices.Add('Controller A', 'Verbunden', 'ok', 'Firmware 2.4.1')
 $devices.Add('Controller B', 'Getrennt', '', 'Firmware 2.4.1')
 $devices.Add('Controller C', 'Update verfügbar', 'warn', 'Firmware 2.2.0')
-$devices.SetBounds(0, (S 84), (S 644), (S 176)); $devices.Anchor = 'Top, Left, Right'
+$devices.SetBounds(0, (S 80), (S 644), (S 176)); $devices.Anchor = 'Top, Left, Right'
 $pageDevices.Controls.Add($devices)
 
 # Einstellungen
 $pageOptions = New-C3Page 'Einstellungen' 'Änderungen gelten sofort'
 $options = New-Object C3Demo.C3Card
-$options.SetBounds(0, (S 84), (S 644), (S 128)); $options.Anchor = 'Top, Left, Right'
+$options.SetBounds(0, (S 80), (S 644), (S 128)); $options.Anchor = 'Top, Left, Right'
 $y = 0
 foreach ($o in @(@('Beim Start laden', 'Aktiv nach jedem Neustart', $true), @('Automatisch sichern', 'Nach jeder Änderung', $false))) {
-    $options.Controls.Add((New-C3Label $o[0] $T::Label $T::Text 16 ($y + 13)))
-    $options.Controls.Add((New-C3Label $o[1] $T::Caption $T::TextMuted 16 ($y + 33)))
+    $options.Controls.Add((New-C3Text $o[0] $T::Label 'text' 16 ($y + 14) 480 18))
+    $options.Controls.Add((New-C3Text $o[1] $T::Caption '' 16 ($y + 33) 480 16))
     $sw = New-Object C3Demo.C3Switch
     $sw.AccessibleName = $o[0]; $sw.Checked = $o[2]
     $sw.Place((S 592), (S ($y + 22)), (S 36), (S 20)); $sw.Anchor = 'Top, Right'
@@ -906,7 +1074,12 @@ $pageOptions.Controls.Add($options)
 
 $pages = @($pageHome, $pageDevices, $pageOptions)
 $pageDevices.Visible = $false; $pageOptions.Visible = $false
-$nav.Add_SelectedChanged({ for ($i = 0; $i -lt $pages.Count; $i++) { $pages[$i].Visible = $i -eq $nav.Selected } })
+$script:page = $pageHome
+$nav.Add_SelectedChanged({
+    $next = $pages[$nav.Selected]
+    [C3Demo.C3Fade]::Run($script:page, $next)
+    $script:page = $next
+})
 
 $form.Controls.AddRange($pages)
 $form.Controls.Add($side)

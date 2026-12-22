@@ -20,7 +20,7 @@ Im Zweifel zeigt [examples/preview.html](examples/preview.html), wie das Ergebni
 - Zuerst das Profil wählen: **Web** für alles im Browser, **Desktop** für jedes Programm in einem Windows-Fenster. Unterschiede in [DESIGN.md](DESIGN.md), Abschnitt Web und Desktop. Nie mischen.
 - Werte ausschließlich aus den Tokens übernehmen. Keine eigenen Farben, Abstände, Radien oder Dauern erfinden. Fehlt ein Wert, den nächstliegenden Token nehmen und das im Ergebnis erwähnen.
 - Token-Dateien ins Zielprojekt kopieren (Web: `c3.css`. Desktop: `c3-theme.ps1` für PowerShell, `tokens-desktop.json` für alles andere) statt Hex-Werte im Code zu verstreuen.
-- Im Web Glas nach [DESIGN.md](DESIGN.md): `bg.canvas` mit einmal `color.light` als Fenster, `glass.panel` für Karten, `glass.float` für Schwebendes, `glass.field` für Eingaben. Am Desktop und ohne Transparenz die deckenden `surface`-Farben.
+- Glas nach [DESIGN.md](DESIGN.md): `bg.canvas` mit einmal `color.light` als Fenster, `glass.panel` für Karten, `glass.float` für Schwebendes, `glass.field` für Eingaben. Gilt für beide Profile. Nur bei abgeschalteter Transparenz die deckenden `surface`-Farben.
 - Radien konzentrisch, Buttons, Tabs und Suche mit `radius.control`.
 - Für Schalter, Tabs, Menüs, Suche, Skeleton, Fortschritt und Löschen die sieben Interaktionen aus [guidelines/motion.md](guidelines/motion.md) nutzen. Am Desktop nur die in [guidelines/platforms.md](guidelines/platforms.md) erlaubten. Im Web `examples/c3-ui.css` und `examples/c3-ui.js` übernehmen statt neu bauen.
 - Cyan (`accent.default`) nur für die eine Hauptaktion pro Bereich, für Fokus, Auswahl und aktive Navigation.

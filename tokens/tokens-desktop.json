@@ -452,23 +452,23 @@
       "$description": "Checkbox, Tooltip, kleine Symbolflächen"
     },
     "sm": {
-      "$value": "6px",
+      "$value": "8px",
       "$description": "Eingabefelder, Navigations- und Menüeinträge"
     },
     "md": {
-      "$value": "8px",
+      "$value": "12px",
       "$description": "Menüs, Toasts, Hinweisboxen"
     },
     "lg": {
-      "$value": "10px",
+      "$value": "16px",
       "$description": "Karten, Seitenleiste"
     },
     "xl": {
-      "$value": "14px",
+      "$value": "20px",
       "$description": "Dialoge"
     },
     "control": {
-      "$value": "6px",
+      "$value": "9999px",
       "$description": "Buttons, Tabs, Suche"
     },
     "full": {

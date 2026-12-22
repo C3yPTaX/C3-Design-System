@@ -19,7 +19,7 @@
   .stat { padding-left: var(--c3-space-6); border-left: 1px solid var(--c3-color-glass-line); }
   .stat:first-child { padding-left: 0; border-left: 0; }
   .stat__label { font: var(--c3-typography-small); color: var(--c3-color-text-muted); }
-  .stat__value { font: var(--c3-typography-display); margin-top: var(--c3-space-2); font-variant-numeric: tabular-nums; }
+  .stat__value { font: var(--c3-typography-title); margin-top: var(--c3-space-2); font-variant-numeric: tabular-nums; }
   .stat__meta { margin-top: var(--c3-space-1); font: var(--c3-typography-caption); color: var(--c3-color-text-muted); }
   .stat__meta--ok { color: var(--c3-color-status-success); }
 
@@ -115,15 +115,17 @@
   .no { color: var(--c3-color-status-danger); }
 
   /* Beispielfenster im Profil Desktop */
-  .win { border: 1px solid var(--c3-color-border-default); border-radius: var(--c3-radius-md); background: var(--c3-color-bg-canvas); box-shadow: var(--c3-shadow-md); overflow: hidden; }
-  .win__title { display: flex; align-items: center; gap: var(--c3-space-2); height: var(--c3-size-titlebar); padding-left: var(--c3-space-3); background: var(--c3-color-bg-subtle); font: var(--c3-typography-caption); color: var(--c3-color-text-secondary); }
+  .win { position: relative; isolation: isolate; border: 1px solid var(--c3-color-border-default); border-radius: var(--c3-radius-md); background: var(--c3-color-bg-canvas); box-shadow: var(--c3-shadow-md); overflow: hidden; }
+  /* Die Lichtfelder rechnen mit der Browsergröße, hier auf das kleinere Fenster verkleinert */
+  .win > .c3-lights { position: absolute; inset: 0 auto auto 0; width: calc(100% / .7); height: calc(100% / .7); scale: .7; transform-origin: 0 0; }
+  .win__title { display: flex; align-items: center; gap: var(--c3-space-2); height: var(--c3-size-titlebar); padding-left: var(--c3-space-3); font: var(--c3-typography-caption); color: var(--c3-color-text-secondary); }
   .win__title img { width: 16px; height: 16px; }
   .win__keys { display: flex; margin-left: auto; color: var(--c3-color-text-muted); }
   .win__keys span { display: grid; place-items: center; width: 46px; }
-  .win__nav { display: flex; align-items: center; gap: var(--c3-space-4); padding: 0 var(--c3-space-page); border-bottom: 1px solid var(--c3-color-border-subtle); background: var(--c3-color-bg-subtle); }
+  .win__nav { display: flex; align-items: center; gap: var(--c3-space-4); padding: 0 var(--c3-space-page); border-bottom: 1px solid var(--c3-color-glass-line); }
   .win__nav .c3-badge { margin-left: auto; }
   .win__body { min-height: 330px; padding: var(--c3-space-page); }
-  .win__status { display: flex; gap: var(--c3-space-4); height: var(--c3-size-row-compact); align-items: center; padding: 0 var(--c3-space-page); border-top: 1px solid var(--c3-color-border-subtle); background: var(--c3-color-bg-subtle); font: var(--c3-typography-caption); color: var(--c3-color-text-muted); }
+  .win__status { display: flex; gap: var(--c3-space-4); height: var(--c3-size-row-compact); align-items: center; padding: 0 var(--c3-space-page); border-top: 1px solid var(--c3-color-glass-line); font: var(--c3-typography-caption); color: var(--c3-color-text-muted); }
   .win__status span:last-child { margin-left: auto; }
   .win__cols { display: grid; grid-template-columns: minmax(0, 1fr) 312px; gap: var(--c3-space-gap); align-items: start; }
   .win__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--c3-space-2); margin-bottom: var(--c3-space-gap); }
@@ -137,7 +139,7 @@
   .setting .c3-input { width: 84px; }
   .setting .c3-select { width: 140px; }
   .compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--c3-space-4); }
-  .compare__side { padding: var(--c3-space-card); border-radius: var(--c3-radius-lg); border: 1px solid var(--c3-color-border-subtle); background: var(--c3-color-surface-card); display: grid; gap: var(--c3-space-4); align-content: start; }
+  .compare__side { padding: var(--c3-space-card); border-radius: var(--c3-radius-lg); background: var(--c3-color-glass-panel); box-shadow: inset 0 0 0 1px var(--c3-color-glass-edge-low), inset 0 1px 0 var(--c3-color-glass-edge); display: grid; gap: var(--c3-space-4); align-content: start; }
 
   @media (max-width: 1279px) { .split { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 1100px) {
@@ -153,6 +155,8 @@
     /* Sechs Seiten: nur der aktive Eintrag zeigt seinen Namen */
     #nav .c3-nav__item:not([aria-current="page"]) { font-size: 0; gap: 0; }
     .win__nav { overflow-x: auto; }
+    .win__bar .c3-search { flex: 1 1 160px; width: auto; }
+    .win__bar .c3-btn { flex: 1 1 40%; margin-left: 0; }
     .win__nav .c3-badge, .win__keys span:not(:last-child) { display: none; }
     .motion-row { grid-template-columns: minmax(0, 1fr); gap: var(--c3-space-2); }
     .type-row { grid-template-columns: minmax(0, 1fr); gap: var(--c3-space-1); }
@@ -301,6 +305,7 @@
         <div class="page__header"><div><h1 class="c3-display">Desktop</h1><p>Dieselbe Designsprache in den Maßen eines Windows-Programms.</p></div></div>
 
         <div class="win" data-c3-profile="desktop">
+          <div class="c3-lights" aria-hidden="true"></div>
           <div class="win__title" aria-hidden="true"><img src="../assets/icon/c3yptax-icon-32.png" alt="">C3 Manager<div class="win__keys"><span><svg class="c3-icon"><path d="M4 8h8" stroke="currentColor"/></svg></span><span><svg class="c3-icon"><path d="M4.5 4.5h7v7h-7z" fill="none" stroke="currentColor"/></svg></span><span><svg class="c3-icon"><use href="#i-x"/></svg></span></div></div>
           <div class="win__nav">
             <div class="c3-tabs c3-tabs--line" role="tablist" aria-label="Bereiche">
@@ -407,8 +412,7 @@
           <div class="fill">
             <h2 class="section-title" style="margin-top:0">Radien</h2>
             <div class="c3-card stack" id="radii" style="gap:var(--c3-space-6)">
-              <div class="variant"><div class="c3-label">Web</div><div class="radii"></div></div>
-              <div class="variant" data-c3-profile="desktop"><div class="c3-label">Desktop</div><div class="radii"></div></div>
+              <div class="radii"></div>
             </div>
           </div>
         </div>
@@ -958,7 +962,7 @@
     tr.setAttribute('aria-selected', 'true');
   });
   /* Vergleichstabelle liest beide Profile direkt aus c3.css */
-  $('#profileTable').innerHTML = [['Button und Eingabefeld', 'size-control-md'], ['Kleiner Button', 'size-control-sm'], ['Tabellenzeile', 'size-row-default'], ['Innenabstand von Karten', 'space-card'], ['Abstand zwischen Karten', 'space-gap'], ['Radius von Karten', 'radius-lg'], ['Radius von Buttons', 'radius-control'], ['Fließtext', 'typography-body'], ['Seitentitel', 'typography-display']].map(([name, token]) => {
+  $('#profileTable').innerHTML = [['Button und Eingabefeld', 'size-control-md'], ['Kleiner Button', 'size-control-sm'], ['Tabellenzeile', 'size-row-default'], ['Innenabstand von Karten', 'space-card'], ['Abstand zwischen Karten', 'space-gap'], ['Fließtext', 'typography-body'], ['Seitentitel', 'typography-display']].map(([name, token]) => {
     const read = el => { const v = getComputedStyle(el).getPropertyValue('--c3-' + token).trim(); return v === '9999px' ? 'rund' : v.match(/(\d+)px/)[1] + ' px'; };
     return `<tr><td class="is-primary">${name}</td><td>${read(document.documentElement)}</td><td>${read($('.win'))}</td></tr>`;
   }).join('');

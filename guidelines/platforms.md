@@ -59,11 +59,18 @@ Kleiner als 9 pt wird nichts.
 
 ### Flächen
 
-WinForms kann keine durchscheinenden Flächen, und im Profil Desktop braucht es sie nicht. Es gelten die deckenden Farben: `Surface.Card` statt Glas, `Surface.Input` für Felder, `Accent.Subtle` für die aktive Auswahl, dazu `Border.Subtle` als Rahmen. Keine Lichtfelder und keine nachgebaute Unschärfe.
+Der Glas-Look funktioniert auch ohne echte Transparenz des Systems:
+
+- Das Fenster zeichnet die drei Lichtfelder (`Color.Light`) einmal pro Größe in ein Bitmap, mit feinem Rauschen gegen Streifen.
+- Karten und Controls setzen `BackColor = Transparent`. WinForms zeichnet dann zuerst das Elternelement, darüber kommt die Füllung aus `Color.Glass`.
+- Karten bekommen `Glass.Panel` und eine Kante in `Glass.EdgeLow`, oben auslaufend in `Glass.Edge`. Die aktive Auswahl ist `Glass.Active`, Linien sind `Glass.Line`.
+- Die native `TextBox` braucht eine deckende Farbe. Dafür `Glass.Field` über `Glass.Panel` über `Bg.Canvas` rechnen.
+- Keine Unschärfe nachbauen. Menüs nehmen `Glass.Float`, das ist fast deckend.
+- Sind die Transparenzeffekte in Windows abgeschaltet, gelten `Surface.Card`, `Surface.Input`, `Accent.Subtle` und `Border.Subtle`, ohne Lichtfelder.
 
 ### Aufbau eines Fensters
 
-- Native Titelleiste, darunter die Hauptnavigation als Tabs mit Linie (`Size.Control.Lg`) oder ab sechs Bereichen eine feste Seitenleiste.
+- Native Titelleiste, darunter die Hauptnavigation als Tabs mit Linie (`Size.Control.Lg`) oder eine schwebende Seitenleiste mit `Space.Page` Abstand zum Rand, ab sechs Bereichen immer die Seitenleiste.
 - Inhalt mit `Space.Page` Rand, Karten mit `Space.Card` innen und `Space.Gap` dazwischen.
 - Einstellungen als Zeilen: links Name und Hinweis, rechts Schalter oder Feld, dazwischen eine Linie in `Border.Subtle`.
 - Unten optional eine Statusleiste (`Size.Row.Compact`) mit Verbindung, Zählern und Version.
@@ -72,8 +79,9 @@ WinForms kann keine durchscheinenden Flächen, und im Profil Desktop braucht es 
 ### Controls
 
 - Standard-Controls von Windows sehen im dunklen Thema uneinheitlich aus. Buttons, Schalter, Checkboxen und Eingaberahmen werden deshalb selbst gezeichnet (`UserControl` oder abgeleitete Klasse mit `OnPaint`).
-- Abgerundete Ecken über `GraphicsPath` mit `SmoothingMode.AntiAlias`. Radius aus `$C3.Radius`, höchstens die halbe Höhe. Buttons, Tabs und Felder nutzen `Radius.Control`, nur Schalter `Radius.Full`, also die halbe Höhe.
+- Abgerundete Ecken über `GraphicsPath` mit `SmoothingMode.AntiAlias`. Radius aus `$C3.Radius`, höchstens die halbe Höhe. Buttons und Tabs nutzen `Radius.Control`, Schalter `Radius.Full`, beides ergibt die halbe Höhe. Felder und Navigationseinträge nutzen `Radius.Sm`.
 - Text mit `TextRenderer.DrawText` zeichnen, nicht mit `Graphics.DrawString`, damit er dem System entspricht. **Kein** `TextFormatFlags.EndEllipsis` für Beschriftungen: Texte werden passend gemacht, nicht abgeschnitten.
+- Text senkrecht nach der Höhe der Großbuchstaben ausrichten, nicht mit `VerticalCenter`. Das rechnet die Unterlängen mit, der Text sitzt dann etwa 1 px zu tief.
 - `DoubleBuffered = $true` und `ControlStyles.OptimizedDoubleBuffer` gegen Flackern.
 - `TextBox` und `ComboBox` behalten ihr natives Verhalten. Sie bekommen `BackColor = $C3.Color.Surface.Input`, `BorderStyle = None` und einen gezeichneten Rahmen im umgebenden Panel.
 - DPI: Anwendung als DPI-bewusst starten (`SetProcessDpiAwareness` oder Manifest) und `AutoScaleMode = Dpi` setzen. Maße aus den Tokens gelten für 96 dpi und werden mit `DeviceDpi / 96` skaliert.
@@ -105,6 +113,7 @@ Nur Animationen, die zuverlässig und ohne spürbare Last laufen:
 | Halten zum Bestätigen | Breite der Füllung über `hold` linear zeichnen |
 | Button wird Fortschritt | Rechteck der Fläche im Button interpolieren |
 | Fortschrittsbalken | Breite des gezeichneten Balkens interpolieren |
+| Seitenwechsel | Beide Seiten als Bitmap überblenden, `normal`, danach das echte Panel zeigen |
 | Dialog ein- und ausblenden | `Form.Opacity` von 0 auf 1, `slow` beim Öffnen, `fast` beim Schließen |
 | Ladekreis | Winkel pro Tick erhöhen |
 

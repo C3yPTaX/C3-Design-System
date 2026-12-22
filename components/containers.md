@@ -19,14 +19,14 @@ Karten werden nicht verschachtelt. Innerhalb einer Karte gliedern Trennlinien (`
 
 ## Panel
 
-Ein Panel ist ein fester Bereich des Fensters wie Seitenleiste, Eigenschaftenleiste oder Statusleiste. Mit Glas schwebt es mit 24 px Abstand zum Rand und sieht aus wie eine Karte. Ohne Glas liegt es fest am Rand: Fläche `bg.subtle`, 1 px Linie in `border.subtle`, ohne Radius.
+Ein Panel ist ein fester Bereich des Fensters wie Seitenleiste, Eigenschaftenleiste oder Statusleiste. Mit Glas schwebt es mit `space.page` Abstand zum Rand und sieht aus wie eine Karte. Ohne Glas liegt es fest am Rand: Fläche `bg.subtle`, 1 px Linie in `border.subtle`, ohne Radius.
 
 ## Dialog
 
 | Eigenschaft | Wert |
 | --- | --- |
 | Breite | 400 bis 560 px, Standard 460 px |
-| Fläche | `surface.popover` mit Lichtkante, am Desktop `surface.card`. Kein Glas, dahinter liegt nur die Abdunklung |
+| Fläche | `surface.popover` mit Lichtkante. Kein Glas, dahinter liegt nur die Abdunklung |
 | Rahmen | Lichtkante, ohne Glas 1 px `border.default` |
 | Radius | `xl` |
 | Schatten | `lg` |

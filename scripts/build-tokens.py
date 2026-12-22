@@ -31,8 +31,6 @@ WINFORMS_FONTS = {"ui": "Segoe UI", "mono": "Consolas"}
 # Deckender Ersatz für Glas, wenn Transparenz abgeschaltet oder nicht verfügbar ist
 GLASS_SOLID = {"panel": "surface.card", "float": "surface.popover", "field": "surface.input",
                "control": "surface.control", "active": "accent.subtle"}
-# Im Desktop-Profil sind Flächen immer deckend, auch Linien und Kanten sind feste Farben
-DESKTOP_SOLID = {**GLASS_SOLID, "line": "border.subtle", "edge": "border.subtle", "edgeLow": "border.subtle"}
 DESKTOP_SEL = '[data-c3-profile="desktop"]'
 
 
@@ -127,12 +125,12 @@ def build_css(tokens, desktop):
         v = resolve(tokens[path][1], tokens)
         lines.append(f"  {css_name(path)}: {css_value(t, v, path, tokens)};")
     lines.append("}")
-    lines += ["", "/* Profil Desktop: dichter, eckiger, deckend. Am html-Element oder an einem Bereich setzen. */",
+    lines += ["", "/* Profil Desktop: kompaktere Maße, gleiche Form und gleiches Glas. Am html-Element oder an einem Bereich setzen. */",
               DESKTOP_SEL + " {"]
     for path, (t, _) in desktop.items():
         if desktop[path] != tokens[path]:
             lines.append(f"  {css_name(path)}: {css_value(t, resolve(desktop[path][1], desktop), path, desktop)};")
-    lines += solid_lines(DESKTOP_SOLID, "  ") + ["}"]
+    lines.append("}")
     lines += [
         "",
         "/* Reduzierte Bewegung: keine Wege und Skalierungen, Farb- und Deckkraftwechsel bleiben. */",

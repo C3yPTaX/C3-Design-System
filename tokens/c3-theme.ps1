@@ -139,11 +139,11 @@ $C3 = @{
     }
     'Radius' = @{
         'Xs' = 4
-        'Sm' = 6
-        'Md' = 8
-        'Lg' = 10
-        'Xl' = 14
-        'Control' = 6
+        'Sm' = 8
+        'Md' = 12
+        'Lg' = 16
+        'Xl' = 20
+        'Control' = 9999
         'Full' = 9999
     }
     'Size' = @{

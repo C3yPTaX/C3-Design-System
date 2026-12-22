@@ -23,15 +23,14 @@ Ein guter Test: Ein Screenshot der Anwendung sollte auch ohne Logo seriös wirke
 
 ### Web und Desktop
 
-Ein Design-System, zwei Profile. Farben, Status, Schriftfamilie, Symbole, Sprache und Dauern sind gleich. Größe, Dichte, Form und Material richten sich danach, wo die Oberfläche läuft.
+Ein Design-System, zwei Profile. Farben, Status, Schriftfamilie, Symbole, Sprache und Dauern sind gleich. Auch Form und Material sind gleich: Glas über Lichtfeldern, runde Buttons, dieselben Radien. Größe und Dichte richten sich danach, wo die Oberfläche läuft.
 
 | | Web | Desktop |
 | --- | --- | --- |
 | Gilt für | Alles im Browser, auch am Handy | Programme in einem Windows-Fenster, egal ob WinForms, WPF oder WebView |
 | Bedienung | Maus und Finger | Maus und Tastatur, viele Werte auf einen Blick |
-| Flächen | Glas über Lichtfeldern | Deckend auf `bg.canvas`, Rahmen in `border.subtle` |
-| Buttons, Tabs, Suche | rund | `radius.control`, 6 px |
-| Navigation | Schwebende Seitenleiste, am Handy unten | Native Titelleiste, darunter Tabs mit Linie oder eine feste Seitenleiste |
+| Maße | Großzügig | Kompakt: 32 px statt 40 px hohe Buttons, engere Abstände |
+| Navigation | Schwebende Seitenleiste, am Handy unten | Native Titelleiste, darunter Tabs mit Linie oder eine schwebende Seitenleiste |
 | Suche | Klappt aus einem Symbol auf | Immer offen |
 | Menüs | Wachsen aus dem Auslöser | Erscheinen in voller Größe |
 
@@ -114,7 +113,7 @@ Regeln:
 - Lichtverläufe laufen über viele Stufen aus und tragen ein feines Rauschen, damit keine Streifen oder Ränder entstehen. Fertig umgesetzt in `c3-lights`.
 - Zusammengehörige Werte stehen in einer Karte mit Trennlinien, nicht in einer Reihe gleicher Karten.
 - Glas liegt nicht auf Glas. In einer Karte gliedern Linien in `glass.line` und vertiefte Flächen in `glass.field`. Nur Schwebendes wie Menüs und Dialoge darf darüber.
-- Ohne Transparenz (WinForms, Systemeinstellung, alte Browser) treten die deckenden Farben aus `surface` an die Stelle. `c3.css` erledigt das selbst.
+- Ohne Transparenz (Systemeinstellung, alte Browser) treten die deckenden Farben aus `surface` an die Stelle. `c3.css` erledigt das selbst, WinForms liest die Einstellung beim Start.
 
 ## 4. Typografie
 
@@ -122,9 +121,9 @@ Systemschriften statt Webfonts: Segoe UI unter Windows, SF Pro unter macOS. Für
 
 | Stil | Web | Desktop | Gewicht | Verwendung |
 | --- | --- | --- | --- | --- |
-| `display` | 28 px | 20 px | Semibold | Seitentitel, einmal pro Ansicht. Kennzahlen |
-| `title` | 20 px | 20 px | Semibold | Anmeldung, Titel in kleinen Fenstern |
-| `heading` | 16 px | 16 px | Semibold | Karten- und Dialogtitel |
+| `display` | 28 px | 20 px | Semibold | Seitentitel, einmal pro Ansicht |
+| `title` | 20 px | 20 px | Semibold | Anmeldung, Titel in kleinen Fenstern, Kennzahlen im Web |
+| `heading` | 16 px | 16 px | Semibold | Karten- und Dialogtitel, Kennzahlen am Desktop |
 | `label` | 13 px | 13 px | Semibold | Feldbeschriftungen, Buttons, Tabs |
 | `body` | 14 px | 13 px | Regular | Fließtext, Tabellen, Eingaben |
 | `small` | 13 px | 12 px | Regular | Hilfetexte, Metadaten |
@@ -133,6 +132,7 @@ Systemschriften statt Webfonts: Segoe UI unter Windows, SF Pro unter macOS. Für
 
 Regeln:
 
+- Kennzahlen sind immer kleiner als der Seitentitel. Sie ordnen sich unter, auch wenn sie wichtig sind.
 - Nur zwei Gewichte: Regular und Semibold. Kein Bold, kein Light.
 - Keine Großbuchstaben-Überschriften und kein gesperrter Text.
 - Satzanfang groß, sonst normale Rechtschreibung. Keine Title Case Überschriften.
@@ -167,17 +167,19 @@ Ausrichtung: Beschriftungen stehen über den Feldern und sind linksbündig. Akti
 
 ## 6. Form
 
-| Radius | Web | Desktop | Für |
-| --- | --- | --- | --- |
-| `xs` | 4 px | 4 px | Checkbox, Tooltip |
-| `sm` | 8 px | 6 px | Eingabefelder, Navigations- und Menüeinträge, ausgewählte Zeilen |
-| `md` | 12 px | 8 px | Menüs, Toasts, Hinweisboxen |
-| `lg` | 16 px | 10 px | Karten, Seitenleiste |
-| `xl` | 20 px | 14 px | Dialoge |
-| `control` | rund | 6 px | Buttons, Tabs, Suche |
-| `full` | rund | rund | Schalter, Radio, Fortschritt, Statuspunkte |
+| Radius | Wert | Für |
+| --- | --- | --- |
+| `xs` | 4 px | Checkbox, Tooltip |
+| `sm` | 8 px | Eingabefelder, Navigations- und Menüeinträge, ausgewählte Zeilen |
+| `md` | 12 px | Menüs, Toasts, Hinweisboxen |
+| `lg` | 16 px | Karten, Seitenleiste |
+| `xl` | 20 px | Dialoge |
+| `control` | rund | Buttons, Tabs, Suche |
+| `full` | rund | Schalter, Radio, Fortschritt, Statuspunkte |
 
-Radien sind konzentrisch: Der innere Radius ist der äußere minus Abstand. Ein Menü mit 12 px und 4 px Innenabstand hat Einträge mit 8 px.
+Radien sind konzentrisch: Der innere Radius ist der äußere minus Abstand. Ein Menü mit 12 px und 4 px Innenabstand hat Einträge mit 8 px, ebenso eine Seitenleiste mit 16 px und 8 px Innenabstand.
+
+Text steht optisch mittig: Die Mitte der Großbuchstaben liegt auf der Mitte von Button, Zeile und Symbol, nicht die Mitte der Zeilenhöhe.
 
 Rahmen sind 1 px breit. Schatten gibt es nur für schwebende Elemente (Menüs, Toasts, Dialoge) und als Hover-Rückmeldung bei Karten. Ruhende Flächen haben keinen Schatten.
 

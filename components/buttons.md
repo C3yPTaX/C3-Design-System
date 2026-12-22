@@ -18,7 +18,7 @@
 | Standard | 40 px | 32 px | 16 px | Überall sonst |
 | Groß | 44 px | 40 px | 20 px | Einzelne Hauptaktion auf leeren Seiten, Touch |
 
-Symbol-Buttons sind so breit wie hoch, mit 16 px Symbol. Radius `control`, im Web also rund, Schrift `label`, Abstand Symbol zu Text 8 px.
+Symbol-Buttons sind so breit wie hoch, mit 16 px Symbol. Radius `control`, also rund, Schrift `label`, Abstand Symbol zu Text 8 px.
 
 ## Zustände
 
