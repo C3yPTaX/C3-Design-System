@@ -70,7 +70,7 @@ Bewegung: wie Dropdown. Öffnen `slow` `liquid`, Schließen `fast` `exit`.
 
 ## Schritte
 
-Für Abläufe mit fester Reihenfolge: Einrichtung, Installation, Bestellung. Im Web `c3-steps`, unter Windows `C3Steps`.
+Für Abläufe mit fester Reihenfolge: Einrichtung, Installation, Bestellung. Im Web `c3-steps`, unter Windows `C3Steps`. Den Satz unter dem Titel gibt es nur im Web.
 
 | Zustand | Marke | Titel |
 | --- | --- | --- |

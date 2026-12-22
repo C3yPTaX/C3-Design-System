@@ -29,7 +29,8 @@ Für Inhalt, der in einem festen Teil des Fensters länger werden kann als der P
 - Wo weiterer Inhalt liegt, läuft der Rand über 24 px weich aus. Ganz oben ist der obere Rand hart, ganz unten der untere. Der Wechsel dauert `normal`.
 - Gibt es etwas zu scrollen, ist der Bereich per Tab erreichbar und mit Pfeiltasten, Bild auf und ab, Pos1 und Ende bedienbar. Passt alles hinein, hält Tab dort nicht an.
 - Der Bereich hat eine Bezeichnung, die sagt, was darin steht.
-- Scrollen wird nicht animiert. Bereiche werden nicht ineinander geschachtelt.
+- Im Web wird Scrollen nicht animiert, unter Windows gleiten Rad und Tasten in `slow`. Bereiche werden nicht ineinander geschachtelt.
+- Unter Windows endet der Bereich mit harter Kante, dort zeigt nur der Balken, dass es weitergeht.
 
 ## Dialog
 
@@ -49,6 +50,7 @@ Verhalten:
 
 - Fokus springt beim Öffnen in das erste Feld oder auf die sichere Aktion. Tab bleibt im Dialog, die Seite dahinter ruht und ist auch für Sprachausgaben nicht da. Beim Schließen kehrt der Fokus zum Auslöser zurück. Gibt es den Auslöser nicht mehr oder ist ein anderer Dialog noch offen, bleibt der Fokus im obersten Dialog, nie auf der Seite dahinter.
 - Ist der Inhalt höher als das Fenster, scrollt nur der Inhalt, als scrollender Bereich mit weichem Rand von 24 px und per Tastatur erreichbar. Kopf und Fuß bleiben stehen. Kurze Dialoge schneiden nichts ab.
+- Kann unter Windows das Hauptfenster den Dialog nicht zeigen, weil es fehlt, minimiert, unsichtbar oder zu klein ist, erscheint er in einem eigenen Fenster in der Mitte des Bildschirms. Die Ecken rundet dort Windows.
 - Escape und Klick auf die Abdunklung schließen, außer bei ungespeicherten Eingaben. Dazu zählen Text, Haken und Wahl. In einer Suche leert Escape zuerst nur die Suche. Wirken die Eingaben eines Dialogs sofort, gibt es nichts Ungespeichertes und Escape schließt immer.
 - Während eine Aktion prüft oder speichert, zeigt ihr Button den Ladezustand und nichts schließt den Dialog. So geht kein Ergebnis verloren.
 - Solange der Dialog ausblendet, treffen ein zweiter Klick und ein zweites Enter nicht die Seite dahinter.
@@ -63,6 +65,7 @@ Verhalten:
 Für Vorgänge, die ohne Antwort von selbst weiterlaufen: Neustart, Herunterfahren, Abmelden. Im Web `C3.confirm` mit `seconds`, unter Windows `C3Dialog.Countdown`.
 
 - Unter dem Text steht der Rest in `label` (`Noch 42 s`), darunter ein 4 px hoher Balken in `accent.default`, der gleichmäßig leer läuft. Unter Windows steht die Restzeit nur im Text, ohne Balken.
+- Zeit in Standby und Ruhezustand zählt nicht mit. Unter Windows liegt die Rückfrage auf Wunsch über allen Fenstern (`Above`) und nimmt dem Programm davor den Fokus nicht.
 - Der Text sagt, was nach Ablauf geschieht. Das Ergebnis unterscheidet bestätigt, abgebrochen und abgelaufen.
 - Gemessen wird die vergangene Zeit, nicht die Zahl der Takte und nicht die Systemuhr. Wird die Uhr verstellt, ändert das nichts.
 - Im Web drosselt der Browser einen verdeckten Tab. Die Frist läuft dort richtig weiter, der Ablauf wird aber erst beim nächsten Takt bemerkt, nach längerer Zeit im Hintergrund bis zu etwa einer Minute zu spät. Wer auf die Sekunde angewiesen ist, prüft die Frist zusätzlich dort, wo die Aktion ausgeführt wird.
