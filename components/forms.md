@@ -68,7 +68,7 @@ Die Beschriftung ist klickbar. Der Haken zeichnet sich in `fast` mit `enter`. Ch
 
 - Web 44 x 26 px, Desktop 36 x 20 px, rund. Spur `surface.controlHover`, aktiv `accent.default`. Knopf 3 px kleiner als die Spur auf jeder Seite, aktiv in `text.onAccent`.
 - Für Einstellungen, die sofort wirken. Wenn erst gespeichert werden muss, ist eine Checkbox richtig.
-- Beschriftung rechts vom Schalter beschreibt den eingeschalteten Zustand.
+- Die Beschriftung nennt den eingeschalteten Zustand. In Einstellungszeilen steht sie links und der Schalter rechts am Rand, ein einzelner Schalter hat sie rechts neben sich.
 - Bewegung: Der Knopf streckt sich unterwegs und wird flacher, siehe [motion.md](../guidelines/motion.md).
 
 ## Zahlenfeld

@@ -1,98 +1,21 @@
 ﻿# C3yPTaX Design System: WinForms-Beispiel
 #
-# Zeigt alle Bausteine aus c3-winforms.cs in einem nativen Windows-Fenster, dazu die Bewegungen
+# Zeigt alle Bausteine aus ui/c3-winforms.cs in einem nativen Windows-Fenster, dazu die Bewegungen
 # aus guidelines/motion.md. Die Seiten entsprechen der Web-Vorschau in preview.html.
 #
 # Start unter Windows mit Windows PowerShell 5.1:
 #   powershell -ExecutionPolicy Bypass -File .\examples\winforms-demo.ps1
 
-Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-. "$PSScriptRoot\..\tokens\c3-theme.ps1"
-Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing, System.Core, Accessibility -TypeDefinition ([IO.File]::ReadAllText("$PSScriptRoot\c3-winforms.cs"))
-
-[C3Ui.Native]::EnableDpi()
-[System.Windows.Forms.Application]::EnableVisualStyles()
-[C3Ui.Theme]::Load($C3)
-
-# Helfer. Alle Maße gelten für 96 dpi und werden hier einmal skaliert. --------------
-
-$T = [C3Ui.Theme]
+. "$PSScriptRoot\..\ui\c3-winforms.ps1"
 $md = $C3.Size.Control.Md
-function S([double]$px) { return [C3Ui.Theme]::S($px) }
-
-# Control anlegen, Eigenschaften setzen, in den Behälter legen
-function Add-C3($parent, [string]$type, [System.Collections.IDictionary]$set) {
-    $c = New-Object "C3Ui.$type"
-    foreach ($k in $set.Keys) { $c.$k = $set[$k] }
-    $parent.Controls.Add($c)
-    return $c
-}
-
-function Set-C3Bounds($c, $x, $y, $w, $h, [string]$anchor = 'Top, Left') {
-    if ($c.Parent -and $c.Parent.Tag -eq 'area') { $x += 8 }
-    # Bedienbares hat außen Platz für den Fokusring, deshalb Place statt SetBounds
-    # Die Breite ergibt sich aus beiden Kanten. So schließen Dinge mit gleicher Kante bei jeder Skalierung bündig ab.
-    $left = S $x; $width = (S ($x + $w)) - $left
-    if ($c -is [C3Ui.C3Interactive]) { $c.Place($left, (S $y), $width, (S $h)) } else { $c.SetBounds($left, (S $y), $width, (S $h)) }
-    $c.Anchor = $anchor
-}
-
-function Add-C3Text($parent, [string]$text, $font, [string]$tone, $x, $y, $w, $h, [switch]$wrap) {
-    $l = Add-C3 $parent 'C3Text' @{ Font = $font; Tone = $tone; Wrap = [bool]$wrap; Text = $text }
-    Set-C3Bounds $l $x $y $w $h
-    return $l
-}
-
-# Ohne Breite richtet sich der Button nach seinem Text
-function Add-C3Button($parent, [string]$text, [string]$kind, [string]$icon, $x, $y, $w = 0, $h = $md) {
-    $b = Add-C3 $parent 'C3Button' @{ Text = $text; Kind = $kind; Icon = $icon }
-    if (-not $w) { $w = $b.FitWidth((S $h)) / $T::Scale }
-    Set-C3Bounds $b $x $y $w $h
-    return $b
-}
-
-function Add-C3Card($parent, [string]$title, $x, $y, $w, $h, [string]$anchor = 'Top, Left') {
-    $c = Add-C3 $parent 'C3Card' @{ Title = $title }
-    Set-C3Bounds $c $x $y $w $h $anchor
-    return $c
-}
-
-# Durchscheinender Bereich. Seiten und Tab-Inhalte liegen jeweils übereinander.
-# Links reicht er 8 px weiter, damit Fokusringe am Rand nicht abgeschnitten werden.
-function Add-C3Area($parent, $x, $y, $w, $h) {
-    $p = Add-C3 $parent 'C3Page' @{ Visible = $false; Tag = 'area' }
-    Set-C3Bounds $p ($x - 8) $y ($w + 8) $h 'Top, Bottom, Left, Right'
-    return $p
-}
-
-# Rechte Kante eines Controls in 96 dpi, für Reihen
-function Get-C3Right($c) { return ($c.Right / $T::Scale) - 4 }
 
 # Fenster --------------------------------------------------------------------------
 
-$form = New-Object C3Ui.C3Window
-$form.Text = 'C3 Manager'
-$form.ClientSize = New-Object System.Drawing.Size((S 900), (S 492))
-$iconPath = Join-Path $PSScriptRoot '..\assets\icon\c3yptax.ico'
-if (Test-Path $iconPath) { $form.Icon = New-Object System.Drawing.Icon($iconPath) }
+$form = New-C3Window 'C3 Manager' 900 492 "$PSScriptRoot\..\assets\icon\c3yptax.ico"
 
 # Seitenleiste. Logo, Symbole, Überschrift und Status beginnen auf derselben Linie.
 $side = Add-C3Card $form '' 16 16 $C3.Size.Sidebar 460 'Top, Bottom, Left'
-$logo = New-Object System.Windows.Forms.PictureBox
-$logo.SetBounds((S 20), (S 12), (S 40), (S 40))
-$logo.BackColor = [System.Drawing.Color]::Transparent
-$logoPath = Join-Path $PSScriptRoot '..\assets\icon\c3yptax-icon-128.png'
-if (Test-Path $logoPath) {
-    # Einmal in bester Qualität auf die Zielgröße bringen, sonst wirkt das Logo ausgefranst
-    $source = [System.Drawing.Image]::FromFile((Resolve-Path $logoPath))
-    $small = New-Object System.Drawing.Bitmap $logo.Width, $logo.Height
-    $g = [System.Drawing.Graphics]::FromImage($small)
-    $g.InterpolationMode = 'HighQualityBicubic'; $g.PixelOffsetMode = 'HighQuality'
-    $g.DrawImage($source, 0, 0, $small.Width, $small.Height)
-    $g.Dispose(); $source.Dispose()
-    $logo.Image = $small
-}
-$side.Controls.Add($logo)
+[void](Add-C3Image $side "$PSScriptRoot\..\assets\icon\c3yptax-icon-128.png" 20 12 40)
 [void](Add-C3Text $side 'C3 Manager' $T::Heading 'text' 72 16 116 32)
 [void](Add-C3Text $side 'Anwendung' $T::Caption '' 20 64 160 16)
 
@@ -446,9 +369,7 @@ $b = Add-C3Button $c 'Profil anlegen' 'Primary' 'plus' 0 228
 $b.Left = [int](((S 316) - $b.Width) / 2); $b.Anchor = 'Top'
 $b.Add_Click({ Show-C3NewProfile })
 
-$parts[0].Visible = $true
-$script:part = $parts[0]
-$tabs.Add_SelectedChanged({ $next = $parts[$tabs.Selected]; $old = $script:part; $script:part = $next; [C3Ui.C3Fade]::Run($old, $next) })
+Connect-C3Pages $tabs $parts
 
 # Bewegung -------------------------------------------------------------------------
 
@@ -512,9 +433,7 @@ $mtText = foreach ($o in 'Belegung der Tasten ändern.', 'Totzone und Kurve eins
     [void](Add-C3Text $a $o $T::Body 'secondary' 0 0 284 20)
     $a
 }
-$mtText[0].Visible = $true
-$script:mtNow = $mtText[0]
-$mt.Add_SelectedChanged({ $next = $mtText[$mt.Selected]; $old = $script:mtNow; $script:mtNow = $next; [C3Ui.C3Fade]::Run($old, $next, 0) })
+Connect-C3Pages $mt $mtText 0
 $btnMenu = Add-C3Button $c 'Aktionen' 'Secondary' '' 16 144
 $btnMenu.Dropdown = $true
 $btnMenu.Width = $btnMenu.FitWidth($btnMenu.Height) + (S 8)
@@ -554,10 +473,7 @@ $reset.Add_Click({
 
 # Start ----------------------------------------------------------------------------
 
-$pages[0].Visible = $true
-$script:page = $pages[0]
-$nav.Add_SelectedChanged({ $next = $pages[$nav.Selected]; $old = $script:page; $script:page = $next; [C3Ui.C3Fade]::Run($old, $next) })
-$form.MinimumSize = $form.Size
+Connect-C3Pages $nav $pages
 $form.ActiveControl = $field.Box
 
 [void]$form.ShowDialog()

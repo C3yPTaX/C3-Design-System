@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- Grundgerüst nach dem C3yPTaX Design System. Alle Bausteine: ui/web.md im Design-System.
+     In einer WebView zusätzlich data-c3-profile="desktop" am html-Element. -->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>C3-Beispiel</title>
+  <link rel="stylesheet" href="c3/c3.css">
+  <link rel="stylesheet" href="c3/c3-ui.css">
+</head>
+<body>
+  <div class="c3-lights" aria-hidden="true"></div>
+  <div class="c3-shell">
+    <aside class="c3-sidebar c3-glass">
+      <div class="c3-sidebar__brand">C3-Beispiel</div>
+      <nav class="c3-nav" aria-label="Hauptnavigation">
+        <span class="c3-glide" aria-hidden="true"></span>
+        <button class="c3-nav__item" data-page="home" aria-current="page"><svg class="c3-icon"><use href="#i-grid"/></svg>Übersicht</button>
+        <button class="c3-nav__item" data-page="options"><svg class="c3-icon"><use href="#i-settings"/></svg>Einstellungen</button>
+      </nav>
+      <div class="c3-sidebar__footer">Version 1.0</div>
+    </aside>
+    <main>
+      <section id="home">
+        <div class="c3-page__header"><div><h1 class="c3-display">Übersicht</h1><p>Profile anlegen und verwalten</p></div></div>
+        <form class="c3-card c3-stack" id="form" novalidate>
+          <h2 class="c3-heading">Neues Profil</h2>
+          <label class="c3-field"><span class="c3-label">Name</span><input class="c3-input" id="name" placeholder="Zum Beispiel Turnier" autocomplete="off">
+            <span class="c3-field__error" id="nameError" hidden><svg class="c3-icon"><use href="#i-error"/></svg>Bitte einen Namen eingeben.</span></label>
+          <div class="c3-row"><button class="c3-btn c3-btn--primary">Speichern</button></div>
+        </form>
+      </section>
+      <section id="options" hidden>
+        <div class="c3-page__header"><div><h1 class="c3-display">Einstellungen</h1><p>Änderungen gelten sofort</p></div></div>
+        <div class="c3-card">
+          <div class="c3-setting"><div><div>Beim Start laden</div><div class="c3-caption">Aktiv nach jedem Neustart</div></div><label class="c3-switch"><input type="checkbox" role="switch" aria-label="Beim Start laden" checked><span class="c3-switch__track"></span></label></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="c3/c3-ui.js"></script>
+  <script>
+    const items = [...document.querySelectorAll('[data-page]')];
+    items.forEach(item => item.addEventListener('click', () => {
+      items.forEach(i => {
+        i === item ? i.setAttribute('aria-current', 'page') : i.removeAttribute('aria-current');
+        document.getElementById(i.dataset.page).hidden = i !== item;
+      });
+      C3.enter(document.getElementById(item.dataset.page));
+    }));
+    const name = document.getElementById('name'), error = document.getElementById('nameError');
+    const invalid = on => { on ? name.setAttribute('aria-invalid', 'true') : name.removeAttribute('aria-invalid'); error.hidden = !on; };
+    name.addEventListener('input', () => invalid(false));
+    document.getElementById('form').addEventListener('submit', e => {
+      e.preventDefault();
+      if (!name.value.trim()) { invalid(true); name.focus(); return; }
+      C3.toast('success', 'Gespeichert', `${name.value.trim()} wurde angelegt.`);
+      name.value = '';
+    });
+  </script>
+</body>
+</html>

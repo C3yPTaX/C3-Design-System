@@ -1,4 +1,4 @@
-﻿# Generiert aus tokens/tokens.json mit scripts/build-tokens.py. Nicht von Hand bearbeiten.
+﻿# Version 2.0.0. Generiert aus tokens/tokens.json mit scripts/build-tokens.py. Nicht von Hand bearbeiten.
 # Profil Desktop: kompakte Maße für Windows-Programme.
 #
 # Verwendung:  . "$PSScriptRoot\c3-theme.ps1"

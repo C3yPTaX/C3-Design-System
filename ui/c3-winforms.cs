@@ -3,13 +3,12 @@
 // Das Gegenstück zu c3-ui.css und c3-ui.js. Darf übernommen, gekürzt und angepasst werden.
 // Läuft in Windows PowerShell 5.1 über Add-Type und in jedem C#-Projekt ab .NET Framework 4.7.
 //
-//   . .\c3-theme.ps1
-//   Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing, System.Core, Accessibility -TypeDefinition ([IO.File]::ReadAllText("$PSScriptRoot\c3-winforms.cs"))
-//   [C3Ui.Native]::EnableDpi()
-//   [C3Ui.Theme]::Load($C3)
+//   PowerShell:  . .\c3-winforms.ps1 lädt diese Datei samt Tokens und Helfern.
+//   C#:          Native.EnableDpi(); Theme.Load(C3Theme.Create()); mit c3-theme.cs aus tokens/
 //
+// Kurzreferenz aller Klassen mit Beispielen: ui/winforms.md
 // Farben, Schriften, Radien, Dauern und die Maße der Bedienelemente kommen aus den Tokens.
-// Maße einzelner Bausteine stehen in components/. Beispiel für jeden Baustein: winforms-demo.ps1
+// Maße einzelner Bausteine stehen in components/. Alles im Einsatz: examples/winforms-demo.ps1
 
 using System;
 using System.Collections;
@@ -219,6 +218,23 @@ namespace C3Ui
             SendMessage(b.Handle, 0x00D3, (IntPtr)3, IntPtr.Zero);
             int lines = (int)SendMessage(b.Handle, 0x00BA, IntPtr.Zero, IntPtr.Zero);
             ShowScrollBar(b.Handle, 1, lines * b.Font.Height > b.ClientSize.Height + Theme.S(4));
+        }
+
+        [DllImport("user32.dll")] static extern bool PrintWindow(IntPtr h, IntPtr dc, int flags);
+
+        // Bild des Fensters samt offenem Dialog, auch wenn es verdeckt oder außerhalb des Bildschirms liegt
+        public static void Picture(Form f, string file)
+        {
+            f.Refresh();
+            using (var b = new Bitmap(f.Width, f.Height))
+            {
+                using (var g = Graphics.FromImage(b))
+                {
+                    IntPtr dc = g.GetHdc();
+                    try { PrintWindow(f.Handle, dc, 2); } finally { g.ReleaseHdc(dc); }
+                }
+                b.Save(file, System.Drawing.Imaging.ImageFormat.Png);
+            }
         }
 
         // Dunkle Bildlaufleisten in mehrzeiligen Feldern
@@ -637,6 +653,10 @@ namespace C3Ui
             { "layers", "M8 2 14 5 8 8 2 5Z|m2 8 6 3 6-3|m2 11 6 3 6-3" },
             { "device", "rect 4 4 8 8 1.5|M6 1.5V4M10 1.5V4M6 12v2.5M10 12v2.5M1.5 6H4M1.5 10H4M12 6h2.5M12 10h2.5" },
             { "blocks", "rect 2 2 12 4 1|rect 2 9 5 5 1|rect 9 9 5 5 1" },
+            { "window", "rect 1.75 2.75 12.5 10.5 1.5|M2 6h12" },
+            { "list", "M5.5 4h8M5.5 8h8M5.5 12h8|dot 2.5 4 1.1|dot 2.5 8 1.1|dot 2.5 12 1.1" },
+            { "palette", "circle 8 8 6|dot 8 5 1.3|dot 5 8 1.3|dot 11 8 1.3" },
+            { "image", "rect 2 3 12 10 1.5|m2.5 11 3.5-3.5 3 3 2-2 2.5 2.5" },
             { "motion", "M2 12c3 0 4-8 7-8s3 4 5 4" },
             { "settings", "circle 8 8 2.25|M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4" },
             { "search", "circle 7 7 4.5|m10.5 10.5 3 3" },
@@ -1718,23 +1738,22 @@ namespace C3Ui
         float top, bottom;
         public event EventHandler SelectedChanged;
 
-        public C3Nav() { AccessibleRole = AccessibleRole.PageTabList; }
+        public C3Nav() { AccessibleRole = AccessibleRole.PageTabList; AccessibleName = "Hauptnavigation"; }
 
         static int ItemH { get { return Theme.ControlMd; } }
         static int Step { get { return ItemH + Theme.S(2); } }
         public int Selected { get { return selected; } }
         public int FitHeight { get { return items.Count * Step - Theme.S(2); } }
-        public void Add(string text, string icon) { items.Add(new Item { Text = text, Icon = icon }); top = 0; bottom = ItemH; Announce(); }
+        public void Add(string text, string icon) { items.Add(new Item { Text = text, Icon = icon }); top = 0; bottom = ItemH; }
         public void SetCount(int index, string count) { items[index].Count = count; Invalidate(); }
 
-        void Announce() { AccessibleName = "Hauptnavigation, " + items[selected].Text; }
+        protected override string ExtraValue { get { return items.Count == 0 ? "" : items[selected].Text; } }
 
         public void Select(int index)
         {
             if (index < 0 || index >= items.Count || index == selected) return;
             selected = index;
-            Announce();
-            if (IsHandleCreated) AccessibilityNotifyClients(AccessibleEvents.NameChange, -1);
+            if (IsHandleCreated) AccessibilityNotifyClients(AccessibleEvents.ValueChange, -1);
             Motion.Slide(this, top, bottom, index * Step, index * Step + ItemH, (a, b) => { top = a; bottom = b; Invalidate(); });
             if (SelectedChanged != null) SelectedChanged(this, EventArgs.Empty);
         }
@@ -1820,7 +1839,8 @@ namespace C3Ui
         int Inset { get { return Style == C3TabStyle.Line ? 0 : Theme.S(3); } }
         int Pad { get { return Theme.S(Style == C3TabStyle.Segment ? 12 : 16); } }
         public int Selected { get { return selected; } }
-        public void Add(string text) { items.Add(text); keys.Add(new object()); heat.Add(0); x0 = -1; AccessibleName = items[selected]; }
+        public void Add(string text) { items.Add(text); keys.Add(new object()); heat.Add(0); x0 = -1; }
+        protected override string ExtraValue { get { return items.Count == 0 ? "" : items[selected]; } }
         public int FitWidth() { int w = 2 * Inset; foreach (var t in items) w += Draw.Measure(t, Theme.Label) + 2 * Pad; return w; }
 
         RectangleF Tab(int index)
@@ -1835,8 +1855,7 @@ namespace C3Ui
             if (index < 0 || index >= items.Count || index == selected) return;
             if (x0 < 0) { var s = Tab(selected); x0 = s.X; x1 = s.Right; }
             selected = index;
-            AccessibleName = items[index];
-            if (IsHandleCreated) AccessibilityNotifyClients(AccessibleEvents.NameChange, -1);
+            if (IsHandleCreated) AccessibilityNotifyClients(AccessibleEvents.ValueChange, -1);
             var to = Tab(index);
             Motion.Slide(this, x0, x1, to.X, to.Right, (a, b) => { x0 = a; x1 = b; Invalidate(); });
             if (SelectedChanged != null) SelectedChanged(this, EventArgs.Empty);
@@ -1976,7 +1995,8 @@ namespace C3Ui
         int current;
         public C3Accordion() { AccessibleRole = AccessibleRole.Outline; }
         static int Head { get { return Theme.RowH; } }
-        public void Add(string title, string text) { parts.Add(new Part { Title = title, Text = text }); AccessibleName = parts[0].Title; }
+        public void Add(string title, string text) { parts.Add(new Part { Title = title, Text = text }); }
+        protected override string ExtraValue { get { return parts.Count == 0 ? "" : parts[current].Title; } }
         int TextH(Part p) { return Draw.WrapHeight(p.Text, Theme.Caption, Width - 2 * Ring - Theme.S(8)) + Theme.S(12); }
 
         public void Toggle(int i)
@@ -2012,7 +2032,8 @@ namespace C3Ui
             if (e.KeyCode == Keys.Up && current > 0) current--;
             else if (e.KeyCode == Keys.Down && current < parts.Count - 1) current++;
             else return;
-            AccessibleName = parts[current].Title; Invalidate();
+            if (IsHandleCreated) AccessibilityNotifyClients(AccessibleEvents.ValueChange, -1);
+            Invalidate();
         }
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -3171,8 +3192,11 @@ namespace C3Ui
         Row selected, hover;
         double scroll, scrollTo, bar; bool dragging, overBar, overMore; int dragY; double dragFrom;
         string query = "", status = "";
+        int sortBy = -1, hotHead = -1; bool sortDown;
+        public bool Sortable = true;                  // Klick auf den Spaltenkopf sortiert, ein dritter Klick hebt es auf
         public string EmptyTitle = "Nichts gefunden", EmptyText = "Ändere die Suche oder den Filter.";
-        public event EventHandler SelectedChanged, ViewChanged;
+        public event EventHandler SelectedChanged, ViewChanged;     // SelectedChanged auch, wenn die Auswahl verloren geht
+        protected override string ExtraValue { get { return selected == null ? "" : string.Join(", ", selected.Cells); } }
         public event Action<Point> MenuRequested;     // Rechtsklick oder Punkte am Zeilenende, Lage am Bildschirm
 
         public C3Table() { AccessibleRole = AccessibleRole.Table; SetStyle(ControlStyles.StandardDoubleClick, true); Cursor = Cursors.Default; }
@@ -3192,7 +3216,7 @@ namespace C3Ui
             for (int c = 0; c < columns.Count; c++)
             {
                 var font = columns[c].Badge ? Theme.Caption : Theme.Body;
-                int m = Draw.Measure(columns[c].Title, Theme.CaptionStrong);
+                int m = Draw.Measure(columns[c].Title, Theme.CaptionStrong) + (Sortable ? Theme.S(14) : 0);
                 foreach (var row in rows) if (c < row.Cells.Length) m = Math.Max(m, Draw.Measure(row.Cells[c], font) + (columns[c].Badge ? Theme.S(16) : 0));
                 need[c] = m + Theme.S(12); total += need[c]; sum += columns[c].Width;
             }
@@ -3234,8 +3258,23 @@ namespace C3Ui
         public void Prepend(string tone, params string[] cells)
         {
             var r = new Row { Tone = tone, Cells = cells };
+            sortBy = -1;   // sonst stünde die neue Zeile nicht oben
             rows.Insert(0, r); widths = null; Apply(); ScrollTo(0);
             Motion.Run(r, Theme.Loop, Theme.Standard, t => { r.Glow = 1 - t; Invalidate(); });
+        }
+        // Zeile mit diesem Namen (erste Zelle) ersetzen, die Auswahl bleibt
+        public bool UpdateRow(string name, string tone, params string[] cells)
+        {
+            var r = rows.Find(x => x.Cells[0] == name);
+            if (r == null) return false;
+            Motion.Stop(r.Cells); r.Heat = 0;
+            r.Tone = tone; r.Cells = cells; widths = null; Apply();
+            return true;
+        }
+        public void Clear()
+        {
+            foreach (var r in rows) { Motion.Stop(r); Motion.Stop(r.Cells); }
+            rows.Clear(); widths = null; scroll = scrollTo = 0; Apply();
         }
         public void RemoveSelected()
         {
@@ -3243,6 +3282,7 @@ namespace C3Ui
             int i = view.IndexOf(selected);
             rows.Remove(selected); selected = null; widths = null; Apply();
             if (view.Count > 0) Choose(view[Math.Min(i, view.Count - 1)]);
+            else if (SelectedChanged != null) SelectedChanged(this, EventArgs.Empty);
         }
         // Text in einer beliebigen Spalte und Status in einer Spalte mit Punkt
         public void Filter(string text, string state) { query = text ?? ""; status = state ?? ""; Apply(); }
@@ -3254,19 +3294,46 @@ namespace C3Ui
                 if (status != "" && Array.IndexOf(r.Cells, status) < 0) return false;
                 return query == "" || Array.Exists(r.Cells, c => CultureInfo.CurrentCulture.CompareInfo.IndexOf(c, query, CompareOptions.IgnoreCase) >= 0);
             });
-            if (selected != null && !view.Contains(selected)) { selected.Chosen = 0; selected = null; }
+            if (sortBy >= 0)
+            {
+                // Zahlen nach Wert, Datum nach Zeit, alles andere nach Alphabet. Bei Gleichstand bleibt die Reihenfolge.
+                var order = new Dictionary<Row, int>();
+                for (int i = 0; i < view.Count; i++) order[view[i]] = i;
+                view.Sort((a, b) =>
+                {
+                    string x = sortBy < a.Cells.Length ? a.Cells[sortBy] : "", y = sortBy < b.Cells.Length ? b.Cells[sortBy] : "";
+                    double p, q; DateTime d, e; int n;
+                    // Ohne Tausenderpunkte, sonst gälte 12.11.2026 als Zahl
+                    if (double.TryParse(x, NumberStyles.Float, CultureInfo.CurrentCulture, out p) && double.TryParse(y, NumberStyles.Float, CultureInfo.CurrentCulture, out q)) n = p.CompareTo(q);
+                    else if (DateTime.TryParse(x, out d) && DateTime.TryParse(y, out e)) n = d.CompareTo(e);
+                    else n = string.Compare(x, y, StringComparison.CurrentCultureIgnoreCase);
+                    return n == 0 ? order[a].CompareTo(order[b]) : sortDown ? -n : n;
+                });
+            }
+            bool lost = selected != null && !view.Contains(selected);
+            if (lost) { selected.Chosen = 0; selected = null; }
             Warm(hover, 0); hover = null;
             scroll = Math.Min(scroll, Max); scrollTo = Math.Min(scrollTo, Max);
             Invalidate();
             if (ViewChanged != null) ViewChanged(this, EventArgs.Empty);
+            if (lost && SelectedChanged != null) SelectedChanged(this, EventArgs.Empty);
+        }
+
+        public void SortBy(int column, bool descending) { sortBy = column; sortDown = descending; Apply(); }
+        int HeadAt(Point p)
+        {
+            if (!Sortable || view.Count == 0 || p.Y < TopY || p.Y >= BodyY) return -1;
+            int left = Ring + Theme.Pad, x = left;
+            var cols = Widths(Width - 2 * left - Theme.S(28));
+            for (int c = 0; c < cols.Length; c++) { if (p.X >= x && p.X < x + cols[c] - Theme.S(12)) return c; x += cols[c]; }
+            return -1;
         }
 
         void Choose(Row r)
         {
             if (r == null || r == selected) return;
             var old = selected; selected = r;
-            AccessibleName = string.Join(", ", r.Cells);
-            if (IsHandleCreated) AccessibilityNotifyClients(AccessibleEvents.NameChange, -1);
+            if (IsHandleCreated) AccessibilityNotifyClients(AccessibleEvents.ValueChange, -1);
             // Alle anderen Zeilen klingen mit aus, sonst bliebe bei schnellen Wechseln eine Markierung stehen
             Motion.Run(this, Theme.Fast, Theme.Standard, t =>
             {
@@ -3276,7 +3343,16 @@ namespace C3Ui
             });
             if (SelectedChanged != null) SelectedChanged(this, EventArgs.Empty);
         }
-        public void SelectRow(int index) { if (index >= 0 && index < view.Count) { Choose(view[index]); Reveal(index); } }
+        // Lage in der gerade sichtbaren Reihenfolge, -1 hebt die Auswahl auf
+        public void SelectRow(int index)
+        {
+            if (index >= 0 && index < view.Count) { Choose(view[index]); Reveal(index); return; }
+            if (index != -1 || selected == null) return;
+            Motion.Stop(this); selected = null;
+            foreach (var r in rows) r.Chosen = 0;
+            Invalidate();
+            if (SelectedChanged != null) SelectedChanged(this, EventArgs.Empty);
+        }
         void Reveal(int i)
         {
             if (i * RowH < scrollTo) ScrollTo(i * RowH);
@@ -3318,8 +3394,9 @@ namespace C3Ui
         void HoverAt(Point p)
         {
             var r = dragging ? null : RowAt(p);
-            bool more = r != null && p.X >= MoreX;
-            if (more != overMore) { overMore = more; Cursor = more ? Cursors.Hand : Cursors.Default; Invalidate(); }
+            bool more = r != null && p.X >= MoreX && MenuRequested != null;
+            int head = dragging ? -1 : HeadAt(p);
+            if (more != overMore || head != hotHead) { overMore = more; hotHead = head; Cursor = more || head >= 0 ? Cursors.Hand : Cursors.Default; Invalidate(); }
             if (r == hover) return;
             Warm(hover, 0); Warm(r, 1); hover = r;
         }
@@ -3353,6 +3430,12 @@ namespace C3Ui
                 var t = Thumb;
                 if (e.Y < t.Top || e.Y > t.Bottom) { ScrollTo(scroll + Math.Sign(e.Y - t.Top) * BodyH * .9); return; }
                 Motion.Stop(scrollKey); dragging = true; dragY = e.Y; dragFrom = scroll; return;
+            }
+            int head = HeadAt(e.Location);
+            if (head >= 0 && e.Button == MouseButtons.Left)
+            {
+                if (sortBy != head) SortBy(head, false); else if (!sortDown) SortBy(head, true); else SortBy(-1, false);
+                return;
             }
             Choose(RowAt(e.Location));
         }
@@ -3397,7 +3480,14 @@ namespace C3Ui
             foreach (var c in columns)
             {
                 int w = cols[columns.IndexOf(c)];
-                Draw.Middle(g, c.Title, Theme.CaptionStrong, new Rectangle(x, TopY, w - Theme.S(12), HeadH), Theme.TextMuted, c.Number ? TextFormatFlags.Right : TextFormatFlags.Left);
+                int n = columns.IndexOf(c);
+                var tint = n == sortBy || n == hotHead ? Theme.TextSecondary : Theme.TextMuted;
+                Draw.Middle(g, c.Title, Theme.CaptionStrong, new Rectangle(x, TopY, w - Theme.S(12), HeadH), tint, c.Number ? TextFormatFlags.Right : TextFormatFlags.Left);
+                if (n == sortBy)
+                {
+                    int t0 = Draw.Measure(c.Title, Theme.CaptionStrong), at = c.Number ? x + w - Theme.S(12) - t0 - Theme.S(14) : x + t0 + Theme.S(4);
+                    Icons.Paint(g, "chevron", at, TopY + (HeadH - Theme.S(10)) / 2, tint, 10, sortDown ? 0 : 180);
+                }
                 x += w;
             }
             Draw.Rule(g, left, BodyY - Theme.S(1), Width - 2 * left);
@@ -3435,7 +3525,7 @@ namespace C3Ui
                     }
                     x += w;
                 }
-                Icons.Paint(g, "more", MoreX + Theme.S(4), y + (RowH - Theme.S(16)) / 2, overMore && r == hover ? Theme.Text : Motion.Fade(Theme.TextMuted, .55 + .45 * Math.Max(r.Heat, r.Chosen)));
+                if (MenuRequested != null) Icons.Paint(g, "more", MoreX + Theme.S(4), y + (RowH - Theme.S(16)) / 2, overMore && r == hover ? Theme.Text : Motion.Fade(Theme.TextMuted, .55 + .45 * Math.Max(r.Heat, r.Chosen)));
             }
             g.Restore(state);
             var t = Thumb;

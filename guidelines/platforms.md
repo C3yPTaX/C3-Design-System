@@ -2,25 +2,20 @@
 
 Dieselbe Designsprache, nicht zwingend dieselben Komponenten. Jede Plattform nutzt ihre eigenen Mittel und liest die Werte aus den Tokens.
 
-| Plattform | Profil | Datei | Einbindung |
+| Plattform | Profil | Art für `install.py` | Referenz |
 | --- | --- | --- | --- |
-| HTML, CSS | Web | `tokens/c3.css` | `<link rel="stylesheet" href="c3.css">`, Werte über `var(--c3-...)` |
-| PowerShell, WinForms | Desktop | `tokens/c3-theme.ps1` | `. .\c3-theme.ps1`, Werte über `$C3.Color.Accent.Default` |
-| HTML in einem Programmfenster (WebView, Electron) | Desktop | `tokens/c3.css` | zusätzlich `<html data-c3-profile="desktop">` |
-| Andere Windows-Programme | Desktop | `tokens/tokens-desktop.json` | Gleiche Pfade wie `tokens.json`, mit jedem JSON-Parser lesbar |
-| Alles andere | Web | `tokens/tokens.json` | W3C Design Tokens, mit jedem JSON-Parser lesbar |
+| Browser | Web | `web` | [ui/web.md](../ui/web.md) |
+| WebView, Electron, Tauri | Desktop | `web`, dazu `<html data-c3-profile="desktop">` | [ui/web.md](../ui/web.md) |
+| WinForms in PowerShell | Desktop | `powershell` | [ui/winforms.md](../ui/winforms.md) |
+| WinForms in C# | Desktop | `csharp` | [ui/winforms.md](../ui/winforms.md) |
+| WPF, Qt und andere Windows-Programme | Desktop | `tokens/tokens-desktop.json` von Hand kopieren | unten, Andere Frameworks |
+| Alles andere | Web | `tokens/tokens.json` von Hand kopieren | unten, Andere Frameworks |
 
-Die Dateien werden in das jeweilige Projekt kopiert, nicht verlinkt. So bleibt jedes Projekt eigenständig. Wann welches Profil gilt, steht in [DESIGN.md](../DESIGN.md). Bei einem Update des Design-Systems werden sie erneut kopiert.
+Die Dateien werden ins Projekt kopiert, nicht verlinkt. So bleibt jedes Projekt eigenständig. Schritt für Schritt, mit Umstellung bestehender Programme und häufigen Fehlern: [adoption.md](adoption.md). Dieses Dokument beschreibt, wie die Bausteine gebaut sind und was beim Erweitern gilt.
 
 ## HTML und CSS
 
-```html
-<link rel="stylesheet" href="tokens/c3.css">
-<link rel="stylesheet" href="c3-ui.css"> <!-- optional: Referenzkomponenten -->
-```
-
 - `c3.css` enthält nur Variablen und die Regeln für reduzierte Bewegung und fehlende Transparenz.
-- [`examples/c3-ui.css`](../examples/c3-ui.css) ist eine fertige Umsetzung aller Komponenten mit dem Präfix `c3-`, [`examples/c3-ui.js`](../examples/c3-ui.js) das Verhalten dazu ohne Abhängigkeiten. Beides darf übernommen, gekürzt oder an ein Framework angepasst werden.
 - Als erstes Element in `body` steht `<div class="c3-lights" aria-hidden="true"></div>`. Ohne die Lichtfelder wirkt das Glas grau.
 - Menüs nutzen das `popover`-Attribut. Ein Element mit `backdrop-filter` bildet eine eigene Ebene, ein normal positioniertes Menü würde unter der nächsten Karte verschwinden.
 - Dialoge blenden über die Hintergrundfarbe der Abdunklung ein, nicht über deren Deckkraft. Sonst fehlt dem Glas während der Animation die Unschärfe.
@@ -29,16 +24,7 @@ Die Dateien werden in das jeweilige Projekt kopiert, nicht verlinkt. So bleibt j
 
 ## PowerShell und WinForms
 
-```powershell
-. "$PSScriptRoot\c3-theme.ps1"
-
-$form.BackColor = $C3.Color.Bg.Canvas
-$form.ForeColor = $C3.Color.Text.Primary
-$form.Font      = New-Object System.Drawing.Font($C3.Font.Family.Ui, $C3.Font.StylePt.Body)
-$form.Icon      = New-Object System.Drawing.Icon("$PSScriptRoot\Resources\c3yptax.ico")
-```
-
-Vollständiges Beispiel: [`examples/winforms-demo.ps1`](../examples/winforms-demo.ps1).
+Die Bausteine stehen fertig in [`ui/c3-winforms.cs`](../ui/c3-winforms.cs). Der folgende Teil erklärt ihre Bauweise. Er gilt für eigene Controls und für alle, die Bausteine nach WPF oder in ein anderes Framework übertragen.
 
 ### Schrift
 
@@ -90,19 +76,7 @@ Der Glas-Look funktioniert auch ohne echte Transparenz des Systems:
 
 ### Titelleiste unter Windows 10 und 11
 
-Die native Titelleiste wird dunkel geschaltet, statt sie nachzubauen:
-
-```powershell
-Add-Type -Namespace C3 -Name Dwm -MemberDefinition @'
-[DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
-'@
-$on = 1
-[C3.Dwm]::DwmSetWindowAttribute($form.Handle, 20, [ref]$on, 4) | Out-Null   # dunkler Modus
-$caption = 0x00100D0A  # Bg.Canvas #0A0D10 als COLORREF (0x00BBGGRR), nur Windows 11
-[C3.Dwm]::DwmSetWindowAttribute($form.Handle, 35, [ref]$caption, 4) | Out-Null
-```
-
-Mit Lichtfeldern bekommt die Titelleiste stattdessen die mittlere Farbe der obersten Bildzeile, dann schließt sie ohne Kante an. `C3Window` erledigt beides. Ältere Windows-Versionen ignorieren die Aufrufe ohne Fehler.
+Die native Titelleiste wird dunkel geschaltet, statt sie nachzubauen. `DwmSetWindowAttribute` mit Attribut 20 für den dunklen Modus und 35 für die Farbe (nur Windows 11), siehe `Native.Caption`. Mit Lichtfeldern bekommt die Titelleiste stattdessen die mittlere Farbe der obersten Bildzeile, dann schließt sie ohne Kante an. `C3Window` erledigt beides. Ältere Windows-Versionen ignorieren die Aufrufe ohne Fehler.
 
 ### Animationen in WinForms
 
@@ -127,39 +101,13 @@ Nur Animationen, die zuverlässig und ohne spürbare Last laufen:
 | Menüs skalieren, Suche aufklappen, Lichtpunkt | Nur im Profil Web |
 | Ein Timer pro Animation, `System.Windows.Forms.Timer` als Takt | Ruckelt, weil er nur alle 15 ms und ungleichmäßig auslöst |
 
-Muster: Ein gemeinsamer Takt für alle Animationen. Ein Hintergrundthread wartet mit `DwmFlush` auf das nächste Bild des Monitors und stößt dann genau einen Schritt im Fenster an. Nach jedem Schritt bleibt mindestens halb so viel Zeit frei, wie er gekostet hat, sonst kommen Eingaben nicht mehr durch. Ohne laufende Animation steht der Takt still. Fertig umgesetzt in `C3Ui.Motion`. Ereignisse am Ende einer Animation werden erst nach dem Schritt ausgelöst (`Motion.Post`). Öffnet der Empfänger einen Dialog, stünde der Takt sonst still. Fortschritt `t` von 0 bis 1 aus der verstrichenen Zeit, dann Kurve anwenden:
-
-```csharp
-// Kubische Bézierkurve wie in CSS. p = Tokenwerte, z. B. motion.easing.standard
-static double Ease(double t, double x1, double y1, double x2, double y2) {
-    double lo = 0, hi = 1, s = t;
-    for (int i = 0; i < 12; i++) {           // x(s) = t per Bisektion lösen
-        s = (lo + hi) / 2;
-        double x = 3*(1-s)*(1-s)*s*x1 + 3*(1-s)*s*s*x2 + s*s*s;
-        if (x < t) lo = s; else hi = s;
-    }
-    return 3*(1-s)*(1-s)*s*y1 + 3*(1-s)*s*s*y2 + s*s*s;
-}
-static Color Lerp(Color a, Color b, double t) =>
-    Color.FromArgb((int)(a.A + (b.A - a.A) * t), (int)(a.R + (b.R - a.R) * t),
-                   (int)(a.G + (b.G - a.G) * t), (int)(a.B + (b.B - a.B) * t));
-```
+Muster: Ein gemeinsamer Takt für alle Animationen. Ein Hintergrundthread wartet mit `DwmFlush` auf das nächste Bild des Monitors und stößt dann genau einen Schritt im Fenster an. Nach jedem Schritt bleibt mindestens halb so viel Zeit frei, wie er gekostet hat, sonst kommen Eingaben nicht mehr durch. Ohne laufende Animation steht der Takt still. Fertig umgesetzt in `C3Ui.Motion`. Ereignisse am Ende einer Animation werden erst nach dem Schritt ausgelöst (`Motion.Post`). Öffnet der Empfänger einen Dialog, stünde der Takt sonst still. Die Bézierkurve aus den Tokens berechnet `Motion.Ease`.
 
 ### Reduzierte Bewegung in Windows
 
-Windows hat die Einstellung `Animationseffekte` (Einstellungen, Barrierefreiheit, Visuelle Effekte). Abfrage:
+Windows hat die Einstellung `Animationseffekte` (Einstellungen, Barrierefreiheit, Visuelle Effekte). `Motion.Enabled` liest sie über `SystemParametersInfo` mit `SPI_GETCLIENTAREAANIMATION`. `SystemInformation.UIEffectsEnabled` ist dafür der falsche Wert, er gehört zu einer anderen Einstellung.
 
-```powershell
-Add-Type -Namespace C3 -Name Spi -MemberDefinition @'
-[DllImport("user32.dll")] public static extern bool SystemParametersInfo(int action, int p, out bool value, int flags);
-'@
-$animate = $true
-[C3.Spi]::SystemParametersInfo(0x1042, 0, [ref]$animate, 0) | Out-Null   # SPI_GETCLIENTAREAANIMATION
-```
-
-`SystemInformation.UIEffectsEnabled` ist dafür der falsche Wert, er gehört zu einer anderen Einstellung.
-
-Ist der Wert `$false`, werden alle Dauern auf 0 gesetzt. Farbwechsel passieren dann sofort, Dialoge erscheinen ohne Einblenden.
+Ist sie aus, werden alle Dauern 0. Farbwechsel passieren dann sofort, Dialoge erscheinen ohne Einblenden.
 
 ## Andere Frameworks
 

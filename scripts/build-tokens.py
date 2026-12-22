@@ -6,6 +6,7 @@
 Ausgaben:
     tokens/c3.css                CSS Custom Properties, Profil Web. Desktop über data-c3-profile="desktop"
     tokens/c3-theme.ps1          Hashtable $C3 für PowerShell und WinForms, Profil Desktop
+    tokens/c3-theme.cs           C3Theme.Create() für C#, dieselben Schlüssel wie $C3
     tokens/tokens-desktop.json   Alle Tokens im Profil Desktop, gleicher Aufbau wie tokens.json
 
 Keine Abhängigkeiten außer Python 3.9 oder neuer.
@@ -20,9 +21,11 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "tokens" / "tokens.json"
 OUT_CSS = ROOT / "tokens" / "c3.css"
 OUT_PS1 = ROOT / "tokens" / "c3-theme.ps1"
+OUT_CS = ROOT / "tokens" / "c3-theme.cs"
 OUT_DESKTOP = ROOT / "tokens" / "tokens-desktop.json"
 
-HEADER = "Generiert aus tokens/tokens.json mit scripts/build-tokens.py. Nicht von Hand bearbeiten."
+VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+HEADER = f"Version {VERSION}. Generiert aus tokens/tokens.json mit scripts/build-tokens.py. Nicht von Hand bearbeiten."
 
 # WinForms kennt keine Fallback-Listen. Diese Schriften sind auf jedem Windows vorhanden.
 WINFORMS_FONTS = {"ui": "Segoe UI", "mono": "Consolas"}
@@ -170,7 +173,8 @@ def px(v):
     return float(str(v).removesuffix("px"))
 
 
-def build_ps1(tokens):
+def theme_tree(tokens):
+    """Verschachtelte Schlüssel wie Color.Accent.Default, die Werte als PowerShell-Ausdruck."""
     tree = {}
 
     def put(keys, value):
@@ -204,12 +208,47 @@ def build_ps1(tokens):
             put(("Font", "StylePt", path[1]), ps_number(px(v["fontSize"]) * 0.75))
         elif top == "shadow":
             put(("Shadow", path[1]), {"Color": ps_color(v["color"]), "Y": ps_number(px(v["offsetY"])), "Blur": ps_number(px(v["blur"]))})
+    return tree
+
+
+def key_name(k):
+    return k[0].upper() + k[1:] if k[0].isalpha() else k
+
+
+def build_cs(tokens):
+    def value(v):
+        v = v.replace("[System.Drawing.Color]::", "Color.")
+        if v.startswith("@("):
+            return "new double[] { " + v[2:-1] + " }"
+        return '"' + v[1:-1] + '"' if v.startswith("'") else v
 
     def emit(node, indent):
         pad = "    " * indent
         out = []
         for k, v in node.items():
-            key = k[0].upper() + k[1:] if k[0].isalpha() else k
+            if isinstance(v, dict):
+                out += [f'{pad}{{ "{key_name(k)}", new Hashtable {{'] + emit(v, indent + 1) + [f"{pad}}} }},"]
+            else:
+                out.append(f'{pad}{{ "{key_name(k)}", {value(v)} }},')
+        return out
+
+    return "\n".join([
+        f"// {HEADER}",
+        "// Profil Desktop für C#. Verwendung: Theme.Load(C3Theme.Create());",
+        "", "using System.Collections;", "using System.Drawing;", "",
+        "namespace C3Ui", "{", "    public static class C3Theme", "    {",
+        "        public static Hashtable Create()", "        {", "            return new Hashtable", "            {",
+        *emit(theme_tree(tokens), 4), "            };", "        }", "    }", "}", ""])
+
+
+def build_ps1(tokens):
+    tree = theme_tree(tokens)
+
+    def emit(node, indent):
+        pad = "    " * indent
+        out = []
+        for k, v in node.items():
+            key = key_name(k)
             if isinstance(v, dict):
                 out.append(f"{pad}'{key}' = @{{")
                 out += emit(v, indent + 1)
@@ -246,6 +285,7 @@ def main():
     outputs = {
         OUT_CSS: build_css(tokens, desktop),
         OUT_PS1: build_ps1(desktop),
+        OUT_CS: build_cs(desktop),
         OUT_DESKTOP: json.dumps(tree, ensure_ascii=False, indent=2) + "\n",
     }
     if "--check" in sys.argv:

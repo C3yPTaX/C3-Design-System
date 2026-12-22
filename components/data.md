@@ -23,7 +23,8 @@ Regeln:
 - Über der Tabelle eine Werkzeugleiste: Suche links, Filter daneben, seltene Aktionen rechts.
 - Am Desktop scrollt die Tabelle in ihrer Karte, die Kopfzeile bleibt stehen. Die Bildlaufleiste ist 4 px breit und wird unter dem Mauszeiger breiter.
 - Unter der Tabelle die Anzahl der Einträge in `caption`.
-- Neue Einträge erscheinen oben, blenden ein und leuchten in `glass.active` auf, das über `loop` ausklingt.
+- Ein Klick auf den Spaltenkopf darf sortieren: aufsteigend, absteigend, ursprünglich. Ein kleiner Chevron zeigt die Richtung.
+- Ist die Tabelle nach Zeit geordnet, erscheinen neue Einträge oben. Sonst dort, wo sie hingehören. Sie blenden ein und leuchten in `glass.active` auf, das über `loop` ausklingt.
 - Leere Tabelle zeigt den leeren Zustand aus [feedback.md](feedback.md), keine leere Kopfzeile.
 
 ## Liste

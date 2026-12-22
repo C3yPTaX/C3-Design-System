@@ -18,7 +18,7 @@ Die Seitenleiste schwebt als Glasfläche mit `space.page` Abstand zum Rand. Im W
 
 Unter 760 px Breite wird aus der Seitenleiste eine schwebende untere Leiste, Symbol über Beschriftung, 52 px hoch. Am besten höchstens fünf Einträge. Sind es mehr, zeigt nur der aktive seinen Namen.
 
-Kleine Werkzeuge mit wenigen Funktionen brauchen keine Seitenleiste. Dann gliedern Tabs unter dem Seitentitel.
+Kleine Werkzeuge bis fünf Bereiche brauchen keine Seitenleiste. Am Desktop stehen dann Tabs mit Linie direkt unter der Titelleiste, ohne Seitentitel. Im Web stehen Tabs mit Spur unter dem Seitentitel.
 
 ## Seitenleiste
 

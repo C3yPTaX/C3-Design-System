@@ -44,3 +44,34 @@ jobs:
           . ./tokens/c3-theme.ps1
           if ($C3.Color.Accent.Default.ToArgb() -ne [System.Drawing.Color]::FromArgb(255, 25, 212, 220).ToArgb()) { throw 'c3-theme.ps1 liefert falsche Werte' }
           Write-Host "PowerShell-Dateien in Ordnung."
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Bausteine in Windows PowerShell 5.1 laden und anlegen
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          . .\ui\c3-winforms.ps1
+          $form = New-C3Window 'Probe' 900 492 'assets\icon\c3yptax.ico'
+          $n = 0
+          foreach ($t in [C3Ui.Theme].Assembly.GetExportedTypes()) {
+              if ($t.IsAbstract -or -not $t.IsSubclassOf([System.Windows.Forms.Control]) -or $t.IsSubclassOf([System.Windows.Forms.Form])) { continue }
+              if (-not $t.GetConstructor([Type]::EmptyTypes)) { continue }
+              $form.Controls.Add([Activator]::CreateInstance($t)); $n++
+          }
+          Write-Host "$n Bausteine angelegt."
+          $form.Dispose()
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Grundgerüst für C# übersetzen
+        shell: powershell
+        run: |
+          python scripts/install.py "$env:RUNNER_TEMP\tool\c3" --fuer csharp --start
+          dotnet build "$env:RUNNER_TEMP\tool" -nologo -warnaserror
+          if ($LASTEXITCODE) { exit 1 }

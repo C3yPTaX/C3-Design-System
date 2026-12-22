@@ -1,17 +1,22 @@
 # Anweisungen für KI-Werkzeuge
 
-Diese Datei richtet sich an Claude und andere KI-Entwicklungswerkzeuge, die eine Oberfläche nach dem C3yPTaX Design System gestalten oder dieses Repository bearbeiten. Die Regeln sind verbindlich.
+Das C3yPTaX Design System ist für die Oberfläche **aller** C3yPTaX-Projekte verbindlich. Diese Datei ist der Einstieg für Claude und andere KI-Werkzeuge. Die Bausteine sind fertig: **übernehmen, nicht nachbauen.**
 
-## Lesereihenfolge
+## Was willst du tun?
 
-1. Diese Datei.
-2. [DESIGN.md](DESIGN.md) für Haltung und Grundregeln.
-3. [tokens/tokens.json](tokens/tokens.json) für alle konkreten Werte.
-4. Die passende Komponentenspezifikation in [components/](components/).
-5. [guidelines/platforms.md](guidelines/platforms.md) für die Umsetzung in der Zieltechnologie.
-6. Bei Texten [guidelines/writing.md](guidelines/writing.md), bei Animationen [guidelines/motion.md](guidelines/motion.md), bei Logos und Icons [guidelines/branding.md](guidelines/branding.md).
+| Aufgabe | Vorgehen |
+| --- | --- |
+| Neues Programm oder neue Seite | [guidelines/adoption.md](guidelines/adoption.md), Abschnitt Neues Projekt. `python scripts/install.py <projekt>/c3 --fuer powershell --start` legt alles an. Statt `powershell` auch `csharp` oder `web` |
+| Bestehendes Tool umstellen | [guidelines/adoption.md](guidelines/adoption.md), Abschnitt Bestehendes Projekt, mit Tabelle alt zu neu |
+| Einen Baustein verwenden | Windows: [ui/winforms.md](ui/winforms.md). Web: [ui/web.md](ui/web.md). Die Quelldateien in `ui/` musst du nicht lesen |
+| Entscheiden, wie etwas aussieht oder heißt | [DESIGN.md](DESIGN.md), dann die passende Datei in [components/](components/), Texte in [guidelines/writing.md](guidelines/writing.md) |
+| Fehler suchen | [guidelines/adoption.md](guidelines/adoption.md), Abschnitt Häufige Fehler |
+| Stand im Projekt prüfen oder erneuern | `python scripts/install.py <projekt>/c3 --pruefen`, ohne `--pruefen` wird erneuert |
+| Dieses Repository ändern | Abschnitt am Ende dieser Datei |
 
-Im Zweifel zeigt [examples/preview.html](examples/preview.html), wie das Ergebnis aussehen soll.
+Vor der ersten Zeile Code liest du: diese Datei, [DESIGN.md](DESIGN.md) und die Referenz deiner Plattform. Den Rest bei Bedarf. Konkrete Werte stehen in [tokens/tokens.json](tokens/tokens.json), Bewegung in [guidelines/motion.md](guidelines/motion.md), Logos und Icons in [guidelines/branding.md](guidelines/branding.md), die Bauweise in [guidelines/platforms.md](guidelines/platforms.md).
+
+Widersprechen sich Quellen, gilt diese Reihenfolge: Tokens, DESIGN.md, `components/`, Bausteine in `ui/`. Den Widerspruch bitte melden.
 
 ## Wenn du eine Oberfläche gestaltest
 
@@ -19,10 +24,12 @@ Im Zweifel zeigt [examples/preview.html](examples/preview.html), wie das Ergebni
 
 - Zuerst das Profil wählen: **Web** für alles im Browser, **Desktop** für jedes Programm in einem Windows-Fenster. Unterschiede in [DESIGN.md](DESIGN.md), Abschnitt Web und Desktop. Nie mischen.
 - Werte ausschließlich aus den Tokens übernehmen. Keine eigenen Farben, Abstände, Radien oder Dauern erfinden. Maße einzelner Bausteine ohne eigenes Token stehen in `components/` und gelten genauso. Fehlt ein Wert, den nächstliegenden Token nehmen und das im Ergebnis erwähnen.
-- Token-Dateien ins Zielprojekt kopieren (Web: `c3.css`. Desktop: `c3-theme.ps1` für PowerShell, `tokens-desktop.json` für alles andere) statt Hex-Werte im Code zu verstreuen.
+- Dateien mit `scripts/install.py` ins Projekt kopieren und dort nie ändern. Keine Hex-Werte, eigenen Schriften oder festen Dauern im Code des Projekts.
 - Glas nach [DESIGN.md](DESIGN.md): `bg.canvas` mit einmal `color.light` als Fenster, `glass.panel` für Karten, `glass.float` für Schwebendes (am Desktop `surface.popover`), `glass.field` für Eingaben. Gilt für beide Profile. Nur bei abgeschalteter Transparenz die deckenden `surface`-Farben.
 - Radien konzentrisch, Buttons, Tabs und Suche mit `radius.control`.
-- Für Schalter, Tabs, Menüs, Suche, Skeleton, Fortschritt und Löschen die sieben Interaktionen aus [guidelines/motion.md](guidelines/motion.md) nutzen. Am Desktop nur die in [guidelines/platforms.md](guidelines/platforms.md) erlaubten. Im Web `examples/c3-ui.css` und `examples/c3-ui.js` übernehmen, für Windows-Programme `examples/c3-winforms.cs`, statt neu bauen.
+- Bausteine aus `ui/` verwenden, auch für Kleinigkeiten wie Tooltip, Rückfrage oder Zahlenfeld. Fehlt einer, aus vorhandenen zusammensetzen und das im Ergebnis erwähnen.
+- Keine Systemdialoge: `C3Dialog.Ask` und `C3Toast` statt `MessageBox`, `C3.confirm` und `C3.toast` statt `confirm` und `alert`.
+- Beim Umstellen bleibt das Verhalten gleich. Nur die Oberfläche ändert sich, keine Funktion verschwindet.
 - Cyan (`accent.default`) nur für die eine Hauptaktion pro Bereich, für Fokus, Auswahl und aktive Navigation.
 - Grün nur als Status (Erfolg, verbunden), nie als Dekoration.
 - Jeder interaktive Zustand ist definiert: Hover, gedrückt, Fokus, deaktiviert, Laden, Fehler.
@@ -75,15 +82,18 @@ Keine privaten Namen, Anschriften, Telefonnummern, privaten E-Mail-Adressen, Ger
 - Designwerte nur in `tokens/tokens.json` ändern, Abweichungen für Windows-Programme unter `desktop`, danach `python scripts/build-tokens.py`. Die generierten Dateien nicht von Hand bearbeiten.
 - Abgeleitete Grafiken nur über `python scripts/build-assets.py` erzeugen.
 - Vor jedem Commit `python scripts/check.py` ausführen. Es muss ohne Fehler durchlaufen.
-- Keine doppelte Dokumentation: Werte stehen in den Tokens, Regeln in DESIGN.md, Details in `guidelines/` und `components/`. Neue Inhalte an der passenden Stelle ergänzen statt neue Dateien anzulegen.
+- Keine doppelte Dokumentation: Werte stehen in den Tokens, Regeln in DESIGN.md und `components/`, Aufrufe in `ui/winforms.md` und `ui/web.md`, Übernahme in `guidelines/adoption.md`.
+- Neue Bausteine entstehen für Web und Windows, mit denselben Namen für Symbole und Zustände. Dazu gehören die Regel in `components/`, der Eintrag in der Referenz und ein Beispiel in Vorschau und Demo. `check.py` meldet fehlende Einträge.
+- `VERSION` erhöhen, sobald sich etwas ändert, das Projekte übernehmen. Umbenennungen und entfernte Schlüssel sind eine neue Hauptversion.
 - Änderungen an Farben oder Kontrasten in `scripts/check.py` mit abdecken, wenn neue Farbkombinationen entstehen.
 
 ## Abnahme einer Oberfläche
 
-Bevor du eine Oberfläche als fertig meldest:
+Bevor du eine Oberfläche als fertig meldest, startest du sie und siehst sie dir an. Wie das auch ohne Bildschirm und Systemeinstellungen geht, steht in [ui/winforms.md](ui/winforms.md), Abschnitt Ansehen und prüfen. Dann prüfst du:
 
 - [ ] Das richtige Profil ist verwendet, Web oder Desktop.
-- [ ] Alle Farben, Abstände, Radien und Dauern stammen aus den Tokens.
+- [ ] `python scripts/install.py <projekt>/c3 --pruefen` meldet nichts.
+- [ ] Alle Farben, Abstände, Radien und Dauern stammen aus den Tokens. Die Suche nach `#` mit sechs Stellen und `FromArgb` im eigenen Code findet nichts.
 - [ ] Pro Bereich höchstens eine primäre Aktion.
 - [ ] Hover, Fokus, deaktiviert, Laden und Fehler sind umgesetzt.
 - [ ] Bedienung per Tastatur funktioniert.

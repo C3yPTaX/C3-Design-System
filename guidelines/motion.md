@@ -44,7 +44,7 @@ Erscheinen dauert länger als Verschwinden. Was geht, soll nicht im Weg stehen.
 
 ## Die sieben Interaktionen
 
-Umgesetzt für das Web in [`examples/c3-ui.css`](../examples/c3-ui.css) und [`examples/c3-ui.js`](../examples/c3-ui.js), für Windows-Programme in [`examples/c3-winforms.cs`](../examples/c3-winforms.cs).
+Umgesetzt für das Web in [`ui/c3-ui.css`](../ui/c3-ui.css) und [`ui/c3-ui.js`](../ui/c3-ui.js), für Windows-Programme in [`ui/c3-winforms.cs`](../ui/c3-winforms.cs).
 
 | Interaktion | Ablauf | Einsatz |
 | --- | --- | --- |
@@ -98,8 +98,8 @@ In CSS erledigt `tokens/c3.css` den größten Teil automatisch über `prefers-re
 
 ## Umsetzung
 
-**HTML und CSS:** `transition` und `@keyframes` mit den CSS-Variablen. Keine Animationsbibliotheken. Referenz: [`examples/c3-ui.css`](../examples/c3-ui.css).
+**HTML und CSS:** `transition` und `@keyframes` mit den CSS-Variablen. Keine Animationsbibliotheken. Referenz: [`ui/c3-ui.css`](../ui/c3-ui.css).
 
-**WinForms:** Eigengezeichnete Controls mit gemeinsamem Bildtakt, ganze Seiten und Dialoge als Bild. Echte Controls werden nie verschoben oder skaliert. Referenz: [`examples/c3-winforms.cs`](../examples/c3-winforms.cs), Regeln in [platforms.md](platforms.md).
+**WinForms:** Eigengezeichnete Controls mit gemeinsamem Bildtakt, ganze Seiten und Dialoge als Bild. Echte Controls werden nie verschoben oder skaliert. Referenz: [`ui/c3-winforms.cs`](../ui/c3-winforms.cs), Regeln in [platforms.md](platforms.md).
 
 **Andere Frameworks:** Die Tokens auf die eingebauten Mittel abbilden (WPF Storyboards, Qt `QPropertyAnimation`, SwiftUI `.animation`). Die Kurven sind kubische Bézierkurven und lassen sich überall direkt eintragen.
