@@ -65,7 +65,7 @@ C3.enter(seite);                                                     // nach dem
 element.addEventListener('c3-hold', löschen); element.addEventListener('c3-hold-tap', nachfragen);
 ```
 
-Symbole: `<svg class="c3-icon"><use href="#i-search"/></svg>`. Den Satz bringt `c3-ui.js` mit: `grid`, `layers`, `window`, `device`, `list`, `palette`, `blocks`, `motion`, `image`, `settings`, `search`, `minus`, `plus`, `chevron`, `check`, `close`, `info`, `warn`, `error`, `ok`, `more`, `download`, `refresh`, `copy`, `edit`, `trash`, `folder`, `cloud-off`.
+Symbole: `<svg class="c3-icon"><use href="#i-search"/></svg>`. Den Satz bringt `c3-ui.js` mit: `grid`, `layers`, `window`, `device`, `list`, `palette`, `blocks`, `motion`, `image`, `settings`, `search`, `minus`, `plus`, `chevron`, `check`, `close`, `info`, `warn`, `error`, `ok`, `more`, `download`, `refresh`, `copy`, `edit`, `trash`, `folder`, `cloud-off`, `play`, `stop`, `pause`, `lock`, `key`, `user`, `eye`, `eye-off`, `bell`, `upload`, `globe`, `external`, `record`, `camera`, `clock`, `power`, `log`, `mouse`, `keyboard`.
 
 ## Bausteine
 
