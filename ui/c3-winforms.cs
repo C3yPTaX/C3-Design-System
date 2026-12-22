@@ -3644,6 +3644,8 @@ namespace C3Ui
         // Der Fokus bleibt im obersten Dialog, auch wenn das Programm dessen Inhalt kurz sperrt.
         // Sonst wanderte er auf das Fenster dahinter und Escape ginge ins Leere.
         protected override void OnLeave(EventArgs e) { base.OnLeave(e); Hold(); }
+        // Nur die Fläche hat den Fokus, etwa nach einem zweiten Dialog: weiter an ein Control mit sichtbarem Rahmen
+        protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); if (body.Enabled) Hold(); }
         void Hold()
         {
             if (closing || stage != null || host == null || !IsHandleCreated) return;
