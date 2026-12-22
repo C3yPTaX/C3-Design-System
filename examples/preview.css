@@ -23,7 +23,7 @@
 .demo { grid-column: span 2; display: flex; flex-direction: column; gap: var(--c3-space-5); min-height: 208px; }
 .demo--wide { grid-column: span 3; }
 .demo__stage { margin: auto 0; min-height: 44px; }
-.demo__ends { display: flex; justify-content: space-between; gap: var(--c3-space-2); }
+.demo__ends { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--c3-space-2); }
 
 .section-title { font: var(--c3-typography-heading); margin: var(--c3-space-8) 0 var(--c3-space-4); }
 .section-title:first-child { margin-top: 0; }

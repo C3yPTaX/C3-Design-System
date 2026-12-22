@@ -47,8 +47,11 @@ Für Inhalt, der in einem festen Teil des Fensters länger werden kann als der P
 
 Verhalten:
 
-- Fokus springt beim Öffnen in das erste Feld oder auf die sichere Aktion. Tab bleibt im Dialog. Beim Schließen kehrt der Fokus zum Auslöser zurück.
-- Escape und Klick auf die Abdunklung schließen, außer bei ungespeicherten Eingaben.
+- Fokus springt beim Öffnen in das erste Feld oder auf die sichere Aktion. Tab bleibt im Dialog, die Seite dahinter ruht und ist auch für Sprachausgaben nicht da. Beim Schließen kehrt der Fokus zum Auslöser zurück. Gibt es den Auslöser nicht mehr oder ist ein anderer Dialog noch offen, bleibt der Fokus im obersten Dialog, nie auf der Seite dahinter.
+- Ist der Inhalt höher als das Fenster, scrollt nur der Inhalt. Kopf und Fuß bleiben stehen.
+- Escape und Klick auf die Abdunklung schließen, außer bei ungespeicherten Eingaben. Dazu zählen Text, Haken und Wahl. In einer Suche leert Escape zuerst nur die Suche.
+- Während eine Aktion prüft oder speichert, zeigt ihr Button den Ladezustand und nichts schließt den Dialog. So geht kein Ergebnis verloren.
+- Solange der Dialog ausblendet, treffen ein zweiter Klick und ein zweites Enter nicht die Seite dahinter.
 - Bestätigungsdialoge für destruktive Aktionen: Titel als Frage (`Profil löschen?`), ein Satz zu den Folgen, Buttons `Abbrechen` und die konkrete Aktion (`Löschen`) als destruktiver Button.
 - Keine Dialoge für reine Erfolgsmeldungen. Dafür gibt es Toasts.
 - Drei Aktionen sind die Ausnahme: Die dritte (`Verwerfen`) steht links als Ghost-Button, getrennt von `Abbrechen` und der Hauptaktion rechts. Mehr als drei gibt es nicht.
@@ -61,7 +64,9 @@ Für Vorgänge, die ohne Antwort von selbst weiterlaufen: Neustart, Herunterfahr
 
 - Unter dem Text steht der Rest in `label` (`Noch 42 s`), darunter ein 4 px hoher Balken in `accent.default`, der gleichmäßig leer läuft. Unter Windows steht die Restzeit nur im Text, ohne Balken.
 - Der Text sagt, was nach Ablauf geschieht. Das Ergebnis unterscheidet bestätigt, abgebrochen und abgelaufen.
-- Gemessen wird an der Uhr. Ein verdecktes oder gedrosseltes Fenster läuft nicht nach.
+- Gemessen wird die vergangene Zeit, nicht die Zahl der Takte und nicht die Systemuhr. Wird die Uhr verstellt, ändert das nichts.
+- Im Web drosselt der Browser einen verdeckten Tab. Die Frist läuft dort richtig weiter, der Ablauf wird aber erst beim nächsten Takt bemerkt, nach längerer Zeit im Hintergrund bis zu etwa einer Minute zu spät. Wer auf die Sekunde angewiesen ist, prüft die Frist zusätzlich dort, wo die Aktion ausgeführt wird.
+- Nach dem Ruhezustand des Geräts läuft die Frist dort weiter, wo sie stand. Sie läuft beim Aufwachen nicht sofort ab.
 - Der Balken bleibt bei reduzierter Bewegung, weil er Zeit anzeigt. Im sparsamen Betrieb rückt er einmal je Sekunde.
 
 Bewegung: Abdunklung blendet in `slow` ein. Der Dialog blendet in `fast` ein, damit sein Text nicht mit dem Hintergrund verschwimmt, wächst dabei von 0,97 auf 1 und rückt 8 px nach oben, `slow` mit `enter`. Schließen in `fast` mit `exit`. Am Desktop entfällt das Wachsen.

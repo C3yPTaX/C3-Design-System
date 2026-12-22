@@ -64,6 +64,8 @@ if (await C3.confirm({ title: 'Profil löschen?', text: 'Das lässt sich nicht r
 const r = await C3.confirm({ title: 'Jetzt neu starten?', text: 'Ohne Antwort startet das Gerät von selbst neu.', action: 'Neu starten', cancel: 'Später', seconds: 60 });
 // Eigener Inhalt und beliebige Knöpfe. Liefert value der gewählten Aktion, null beim Schließen ohne Wahl.
 // kind: primary, danger, ghost. start: true stellt eine dritte Aktion nach links. check hält mit false den Dialog offen.
+// check darf warten (Promise): Solange es läuft, zeigt der Button den Ladezustand und der Dialog bleibt offen.
+// body ist ein Element. Bringt es ein eigenes form mit, legt C3.dialog keines darum. Enter in einem Feld löst die Hauptaktion aus.
 const wahl = await C3.dialog({ title: 'Änderungen speichern?', text: 'Das Profil hat ungespeicherte Änderungen.', body: formular, close: false,
   actions: [{ label: 'Verwerfen', value: 'discard', kind: 'ghost', start: true }, { label: 'Abbrechen', value: 'cancel' }, { label: 'Speichern', value: 'save', kind: 'primary', check: () => pruefen() }] });
 C3.openDialog('dlgNew'); C3.closeDialog('dlgNew');                   // oder data-open="dlgNew", data-close
@@ -99,7 +101,9 @@ Symbole: `<svg class="c3-icon"><use href="#i-search"/></svg>`. Den Satz bringt `
 <label class="c3-field"><span class="c3-label">Name</span><input class="c3-input" placeholder="Zum Beispiel Turnier"><span class="c3-field__hint">Später änderbar.</span></label>
 <label class="c3-field"><span class="c3-label">Port</span><input class="c3-input" aria-invalid="true"><span class="c3-field__error"><svg class="c3-icon"><use href="#i-error"/></svg>Dieser Port ist nicht verfügbar.</span></label>
 <label class="c3-search"><svg class="c3-icon"><use href="#i-search"/></svg><input type="search" placeholder="Profile durchsuchen" aria-label="Profile durchsuchen"></label>
-<!-- Zahlenfeld: step bestimmt Schrittweite und Nachkommastellen (step="0.1", step="0.05"). Die Knöpfe bekommen ihre Bezeichnung aus C3.texts -->
+<!-- Zahlenfeld: step bestimmt Schrittweite und Nachkommastellen (step="0.1", step="0.05"). Die Knöpfe bekommen ihre Bezeichnung aus C3.texts.
+     Mit min zählen ganze Schritte ab dort, ohne min geht es vom aktuellen Wert aus. Wert und disabled dürfen vom Skript gesetzt werden, die Knöpfe folgen.
+     Ein type="number" nimmt je nach Sprache des Browsers nur Komma oder nur Punkt an. Sollen überall beide gelten: type="text" inputmode="decimal". -->
 <span class="c3-number"><input class="c3-input" type="number" min="0" max="500" step="5" value="120" aria-label="Verzögerung in ms"><button type="button" class="c3-number__btn" data-step="-1" tabindex="-1"><svg class="c3-icon"><use href="#i-minus"/></svg></button><button type="button" class="c3-number__btn" data-step="1" tabindex="-1"><svg class="c3-icon"><use href="#i-plus"/></svg></button></span>
 <!-- Verdecktes Feld für Passwort und Key: Das Auge ergänzt C3.init -->
 <label class="c3-field"><span class="c3-label">Passwort</span><span class="c3-secret"><input class="c3-input" type="password" autocomplete="current-password"></span></label>
@@ -125,7 +129,8 @@ Symbole: `<svg class="c3-icon"><use href="#i-search"/></svg>`. Den Satz bringt `
 <label class="c3-switch"><input type="checkbox" role="switch"><span class="c3-switch__track"></span>Beim Start laden</label>
 <div class="c3-segmented" role="group" aria-label="Zeitraum"><span class="c3-glide" aria-hidden="true"></span><button aria-pressed="true">Tag</button><button aria-pressed="false">Woche</button></div>
 
-<!-- Auswahlkarten als Radio-Gruppe. Gesperrt: input disabled und der Grund in c3-choice__reason. c3-choices--list stellt sie untereinander -->
+<!-- Auswahlkarten als Radio-Gruppe. Gesperrt: input disabled und der Grund in c3-choice__reason. c3-choices--list stellt sie untereinander.
+     c3-choices nimmt die ganze Breite seiner Umgebung, in c3-row steht es deshalb allein in einer Zeile. -->
 <div class="c3-choices" role="radiogroup" aria-label="Verbindung">
   <label class="c3-choice"><input type="radio" name="link" value="usb" checked><span class="c3-choice__media"><svg class="c3-icon"><use href="#i-device"/></svg></span>
     <span class="c3-choice__body"><span class="c3-choice__title">Am Kabel</span><span class="c3-choice__text">Reagiert am schnellsten</span></span><span class="c3-choice__status c3-badge c3-badge--success">Verbunden</span></label>
@@ -184,7 +189,8 @@ Symbole: `<svg class="c3-icon"><use href="#i-search"/></svg>`. Den Satz bringt `
 <div class="c3-empty"><div class="c3-empty__icon"><svg class="c3-icon"><use href="#i-list"/></svg></div><div class="c3-heading">Noch kein Verlauf</div><p>Sobald ein Profil verwendet wird, erscheint es hier.</p></div>
 <div class="c3-disclosure"><button class="c3-disclosure__button" aria-expanded="false">Protokoll<svg class="c3-icon"><use href="#i-chevron"/></svg></button><div class="c3-disclosure__panel"><div><div class="c3-disclosure__content">Sieben Tage aufbewahrt.</div></div></div></div>
 
-<!-- Protokoll: leer ins Markup, gefüllt mit C3.log(element). Die Höhe setzt das eigene CSS, sonst 240 px -->
+<!-- Protokoll: leer ins Markup, gefüllt mit C3.log(element). Die Höhe setzt das eigene CSS, sonst 240 px.
+     Die Zeilen (c3-log__row) liegen in Blöcken, nicht direkt in der Liste. Zählen und Auslesen deshalb über die Klasse der Zeile. -->
 <div class="c3-log" id="protokoll" aria-label="Protokoll"></div>
 
 <!-- Scrollender Bereich: die Höhe kommt aus dem eigenen CSS oder vom umgebenden Raster -->

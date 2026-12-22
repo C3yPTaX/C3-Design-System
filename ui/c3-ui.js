@@ -41,7 +41,8 @@
 */
 const C3 = (() => {
   const all = (s, r) => [...(r.matches && r.matches(s) ? [r] : []), ...r.querySelectorAll(s)];
-  const once = el => !el.c3Ready && (el.c3Ready = true);
+  // Jeder Baustein hat seine eigene Marke: Ein Element darf mehrere sein, etwa c3-nav und c3-scroll
+  const once = key => el => !el[key] && (el[key] = true);
   const ms = name => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
   const h = (tag, cls, ...kids) => { const el = document.createElement(tag); if (cls) el.className = cls; el.append(...kids); return el; };
   // Symbol als Element. Anders als C3.icon prüft es den Namen nicht, ein fehlendes Symbol bleibt leer.
@@ -51,6 +52,25 @@ const C3 = (() => {
     s.append(u); return s;
   };
   let uid = 0;
+  // Ein Lauscher am Dokument für alle Bausteine einer Art. Er hält entfernte Elemente nicht fest.
+  const listeners = {};
+  function shared(type, el, fn) {
+    let set = listeners[type];
+    if (!set) {
+      set = listeners[type] = new Set();
+      document.addEventListener(type, e => set.forEach(r => { const x = r.deref(); x && x.c3On[type] ? x.c3On[type](e) : set.delete(r); }));
+    }
+    (el.c3On ||= {})[type] = fn;
+    set.add(new WeakRef(el));
+  }
+  // Der Name eines Felds kommt aus seiner Beschriftung allein. Knöpfe im selben label zählten sonst mit.
+  function nameFrom(input) {
+    if (input.hasAttribute('aria-label') || input.hasAttribute('aria-labelledby')) return;
+    const label = input.closest('label'), caption = label && label.querySelector('.c3-label');
+    if (!caption) return;
+    if (!caption.id) caption.id = 'c3-label-' + (++uid);
+    input.setAttribute('aria-labelledby', caption.id);
+  }
 
   /* Texte: eine Liste je Sprache, gleiche Schlüssel wie Texts unter Windows. Fehlt ein Schlüssel, gilt Deutsch. -- */
   const TEXTS = {
@@ -137,7 +157,7 @@ const C3 = (() => {
   const langOf = () => { const l = (forced || document.documentElement.lang || 'de').toLowerCase().split('-')[0]; return TEXTS[l] ? l : 'en'; };   // unbekannte Sprache: Englisch, wie unter Windows
   const t = (key, values) => {
     let s = TEXTS[langOf()][key] ?? TEXTS.de[key] ?? key;
-    for (const k in values || {}) s = s.replace('{' + k + '}', values[k]);
+    for (const k in values || {}) s = s.replace('{' + k + '}', () => values[k]);   // als Funktion, sonst deutet replace ein $ im Wert
     return s;
   };
   // data-c3-text setzt den Text eines Elements, data-c3-label seine Bezeichnung für Sprachausgaben
@@ -298,10 +318,24 @@ const C3 = (() => {
 
   /* Dialoge ------------------------------------------------------------------- */
   const dialogs = [];
+  let closedAt = -Infinity;
   const node = d => { const el = typeof d === 'string' ? document.getElementById(d) : d; if (!el) throw new Error(`Dialog nicht gefunden: ${d}`); return el; };
   const fields = ov => [...ov.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]), textarea')].filter(f => !f.closest('.c3-menu'));
-  // Mit ungespeicherten Eingaben schließen Escape und ein Klick daneben nicht
-  const dirty = ov => fields(ov).some((f, i) => f.value !== (ov.c3Start || [])[i]);
+  // Mit ungespeicherten Eingaben schließen Escape und ein Klick daneben nicht. Dazu zählen Text, Haken und Wahl, eine Suche nicht.
+  const inputs = ov => [...ov.querySelectorAll('input:not([type="search"]), textarea')].filter(f => !f.closest('.c3-menu'));
+  const stateOf = f => f.type === 'checkbox' || f.type === 'radio' ? f.checked : f.value;
+  const dirty = ov => { const now = inputs(ov), was = ov.c3Start || []; return now.length !== was.length || now.some((f, i) => stateOf(f) !== was[i]); };
+  const usable = el => !!el && document.contains(el) && !el.disabled && !el.closest('[inert]') && el.getClientRects().length > 0;
+  const safe = ov => fields(ov).find(f => !f.disabled && f.offsetParent) || ov.c3Safe || ov.querySelector('.c3-dialog__footer [data-close]') || ov.querySelector('button');
+  // Alles hinter dem obersten Dialog ruht: kein Fokus, kein Klick, für Sprachausgaben nicht da
+  function shield() {
+    const top = dialogs.at(-1);
+    [...document.body.children].forEach(el => {
+      const off = !!top && el !== top && !el.contains(top) && !el.matches('.c3-toasts, .c3-menu, script');
+      if (off && !el.inert) { el.inert = true; el.c3Inert = true; }
+      else if (!off && el.c3Inert) { el.inert = false; el.c3Inert = false; }
+    });
+  }
   function openDialog(d) {
     const ov = node(d);
     if (dialogs.includes(ov)) return;
@@ -309,23 +343,32 @@ const C3 = (() => {
     document.querySelectorAll('.c3-toast').forEach(t => t.c3Brief && t.c3Remove());   // der Dialog braucht die Fläche
     ov.c3From = document.activeElement;
     ov.dispatchEvent(new CustomEvent('c3-open'));
-    ov.c3Start = fields(ov).map(f => f.value);
+    ov.c3Start = inputs(ov).map(stateOf);
     dialogs.push(ov);
+    ov.classList.remove('is-closing');
     ov.style.zIndex = 50 + dialogs.length;
+    shield();
     void ov.offsetWidth;
     ov.classList.add('is-open'); ov.setAttribute('aria-hidden', 'false');
     // Erst nach dem Umschalten der Sichtbarkeit lässt sich der Fokus setzen
-    setTimeout(() => {
-      const first = fields(ov).find(f => !f.disabled && f.offsetParent) || ov.c3Safe || ov.querySelector('.c3-dialog__footer [data-close]') || ov.querySelector('button');
-      if (first && dialogs.at(-1) === ov) first.focus();
-    }, 40);
+    setTimeout(() => { const first = safe(ov); if (first && dialogs.at(-1) === ov) first.focus(); }, 40);
   }
   function closeDialog(d) {
     const ov = node(d), i = dialogs.indexOf(ov);
-    if (i < 0) return;
+    if (i < 0 || ov.c3Busy) return;   // während eine Aktion prüft oder speichert, bleibt der Dialog offen
+    const wasTop = i === dialogs.length - 1;
     dialogs.splice(i, 1);
-    if (ov.c3From && document.contains(ov.c3From)) ov.c3From.focus();
-    ov.classList.remove('is-open'); ov.setAttribute('aria-hidden', 'true');
+    shield();
+    const top = dialogs.at(-1), at = document.activeElement;
+    if (top) {
+      // Ein Dialog bleibt offen: Der Fokus gehört in ihn, nie auf die Seite dahinter
+      if (!top.contains(at) || !usable(at)) { const to = wasTop && top.contains(ov.c3From) && usable(ov.c3From) ? ov.c3From : safe(top); if (to) to.focus(); }
+    } else if (usable(ov.c3From)) ov.c3From.focus();
+    else if (ov.contains(at)) at.blur();   // der Auslöser ist weg oder gesperrt, der Fokus bleibt nicht im geschlossenen Dialog
+    ov.classList.remove('is-open'); ov.classList.add('is-closing'); ov.setAttribute('aria-hidden', 'true');
+    closedAt = performance.now();
+    // Solange der Dialog ausblendet, fängt er Klicks noch ab, damit ein zweiter Klick nicht die Seite dahinter trifft
+    setTimeout(() => ov.classList.remove('is-closing'), ms('--c3-motion-duration-slow'));
     ov.dispatchEvent(new CustomEvent('c3-close'));
   }
   document.addEventListener('click', e => {
@@ -334,13 +377,30 @@ const C3 = (() => {
     if (o) openDialog(o.dataset.open);
   });
   document.addEventListener('mousedown', e => { const ov = dialogs.at(-1); if (ov && e.target === ov && !dirty(ov)) closeDialog(ov); });
+  // Ein zweites Enter direkt nach dem Schließen träfe den Auslöser und öffnete den Dialog erneut.
+  // Ist schon der nächste Dialog offen, gehört die Taste ihm.
+  document.addEventListener('keydown', e => {
+    if (!dialogs.length && (e.key === 'Enter' || e.key === ' ') && performance.now() - closedAt < ms('--c3-motion-duration-slow') && !e.target.matches('input, textarea, select, [contenteditable]')) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
   document.addEventListener('keydown', e => {
     const ov = dialogs.at(-1);
     if (!ov) return;
-    if (e.key === 'Escape' && !dirty(ov)) closeDialog(ov);
+    if (e.key === 'Escape') {
+      const at = document.activeElement;
+      if (e.defaultPrevented) return;   // der Baustein mit dem Fokus hat Escape schon verbraucht, etwa die aufklappende Suche
+      // In einer Suche leert Escape zuerst nur die Suche
+      if (at && ov.contains(at) && at.matches('input[type="search"]') && at.value) { e.preventDefault(); at.value = ''; at.dispatchEvent(new Event('input', { bubbles: true })); return; }
+      if (!dirty(ov)) closeDialog(ov);
+      return;
+    }
     if (e.key !== 'Tab') return;
-    const f = [...ov.querySelectorAll('button, input, select, textarea, a[href], [tabindex="0"]')].filter(x => !x.disabled && x.tabIndex >= 0 && x.offsetParent);
-    const to = e.shiftKey && document.activeElement === f[0] ? f.at(-1) : !e.shiftKey && document.activeElement === f.at(-1) ? f[0] : null;
+    // Von einer Radio-Gruppe erreicht Tab nur das gewählte Radio, ohne Wahl das erste
+    const radios = [...ov.querySelectorAll('input[type="radio"]')].filter(r => !r.disabled);
+    const reach = x => x.type !== 'radio' || x.checked || !radios.some(r => r.name === x.name && r.checked) && radios.find(r => r.name === x.name) === x;
+    const f = [...ov.querySelectorAll('button, input, select, textarea, a[href], [tabindex]')].filter(x => !x.disabled && x.tabIndex >= 0 && x.getClientRects().length && !x.closest('[inert]') && reach(x));
+    const i = f.indexOf(document.activeElement);
+    // Auch von außerhalb der Liste, etwa nach einem Klick auf den Titel, führt Tab in den Dialog
+    const to = e.shiftKey ? (i <= 0 ? f.at(-1) : null) : (i < 0 || i === f.length - 1 ? f[0] : null);
     if (to) { e.preventDefault(); to.focus(); }
   });
 
@@ -348,11 +408,13 @@ const C3 = (() => {
   const EXPIRED = {};
   function build({ title, text = '', body = null, actions, close = false, wide = false, narrow = false, alert = false, seconds = 0 }, done) {
     const id = 'c3-dialog-' + (++uid);
-    const heading = h('h2', 'c3-heading', title), head = h('div', 'c3-dialog__header', heading);
+    const heading = h('h2', 'c3-heading', title ?? ''), head = h('div', 'c3-dialog__header', heading);
     const content = h('div', 'c3-dialog__body'), foot = h('div', 'c3-dialog__footer');
-    const form = h('form', '', head, content, foot);
+    // Bringt der Inhalt ein eigenes form mit, gibt es keins darum: Formulare lassen sich nicht schachteln
+    const own = !!body && body.nodeType === 1 && (body.matches('form') || !!body.querySelector('form'));
+    const form = h(own ? 'div' : 'form', 'c3-dialog__form', head, content, foot);
     const box = h('div', 'c3-dialog' + (wide ? ' c3-dialog--wide' : narrow ? ' c3-dialog--narrow' : ''), form), ov = h('div', 'c3-overlay', box);
-    heading.id = id + '-title'; form.noValidate = true;
+    heading.id = id + '-title'; if (!own) form.noValidate = true;
     box.setAttribute('role', alert ? 'alertdialog' : 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', heading.id);
     ov.setAttribute('aria-hidden', 'true');
     if (close) {
@@ -365,12 +427,14 @@ const C3 = (() => {
     if (body) content.append(body);
 
     let result = null, busy = false, timer = 0;
+    const buttons = new Map();
     const choose = async a => {
-      if (busy) return;
+      if (busy || !dialogs.includes(ov)) return;
       if (a.check) {
-        // check darf prüfen und speichern. false hält den Dialog offen.
-        busy = true;
-        try { if (await a.check(content) === false) return; } finally { busy = false; }
+        // check darf prüfen und speichern. false hält den Dialog offen. Solange es läuft, schließt nichts den Dialog.
+        const b = buttons.get(a), spin = h('span', 'c3-spinner');
+        busy = ov.c3Busy = true; b.setAttribute('aria-busy', 'true'); b.prepend(spin);
+        try { if (await a.check(content) === false) return; } finally { busy = ov.c3Busy = false; b.removeAttribute('aria-busy'); spin.remove(); }
       }
       result = a.value === undefined ? a.label : a.value;
       closeDialog(ov);
@@ -379,32 +443,41 @@ const C3 = (() => {
     const main = actions.find(a => a.kind === 'primary' || a.kind === 'danger');
     actions.forEach(a => {
       const b = h('button', 'c3-btn' + (a.kind ? ' c3-btn--' + a.kind : '') + (a.start ? ' c3-dialog__start' : ''), a.label || '');
-      b.type = a === main ? 'submit' : 'button';
+      b.type = a === main && !own ? 'submit' : 'button';
       if (a.key) b.dataset.c3Text = a.key;
-      if (a !== main) b.addEventListener('click', () => choose(a));
+      if (b.type === 'button') b.addEventListener('click', () => choose(a));
+      buttons.set(a, b);
       foot.append(b);
     });
     // Den Fokus bekommt die sichere Aktion: die neutrale, sonst die erste, die nicht die Hauptaktion ist
     ov.c3Safe = foot.children[actions.findIndex(a => a !== main && !a.kind)] || foot.children[actions.findIndex(a => a !== main)];
-    form.addEventListener('submit', e => { e.preventDefault(); if (main) choose(main); });
+    box.addEventListener('submit', e => { e.preventDefault(); if (main) choose(main); });
+    if (own) content.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || e.isComposing || e.defaultPrevented || !main) return;
+      if (e.target.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="search"]):not([type="button"]):not([type="submit"])')) { e.preventDefault(); choose(main); }
+    });
 
     if (seconds > 0) {
       const label = h('div', 'c3-countdown__text'), bar = h('div', 'c3-countdown__bar');
       const count = h('div', 'c3-countdown', label, h('div', 'c3-countdown__track', bar));
       label.id = id + '-time'; label.setAttribute('role', 'timer');
       content.append(count); described.push(label.id);
-      // Gemessen wird an der Uhr, nicht an der Zahl der Takte: Ein gedrosselter Tab läuft nicht nach.
-      const end = Date.now() + seconds * 1000;
-      let shown = -1;
+      // Gemessen wird die vergangene Zeit, nicht die Zahl der Takte und nicht die Systemuhr: Ein gedrosselter Tab
+      // holt beim nächsten Takt auf, eine verstellte Uhr ändert nichts. Eine Lücke von mehr als anderthalb Minuten
+      // ist Ruhezustand und zählt nicht mit, sonst liefe die Frist beim Aufwachen sofort ab.
+      const total = seconds * 1000;
+      let left = total, last = 0, shown = -1;
       const tick = () => {
-        const left = Math.max(0, end - Date.now()), n = Math.ceil(left / 1000);
-        const changed = n !== shown;
+        const now = performance.now(), gap = now - last;
+        last = now;
+        if (gap > 0 && gap < 90000) left = Math.max(0, left - gap);
+        const n = Math.ceil(left / 1000), changed = n !== shown;
         if (changed) { shown = n; label.textContent = t('remaining', { n }); }
         // Sparsam: der Balken rückt einmal je Sekunde statt bei jedem Takt
-        if (changed || !quietNow) bar.style.setProperty('--left', (left / (seconds * 1000)).toFixed(4));
+        if (changed || !quietNow) bar.style.setProperty('--left', (left / total).toFixed(4));
         if (left <= 0 && dialogs.includes(ov)) { result = EXPIRED; closeDialog(ov); }
       };
-      ov.addEventListener('c3-open', () => { tick(); timer = setInterval(tick, ms('--c3-motion-duration-slow') || 250); });
+      ov.addEventListener('c3-open', () => { last = performance.now(); tick(); timer = setInterval(tick, ms('--c3-motion-duration-slow') || 250); });
       const seen = () => { shown = -1; if (dialogs.includes(ov)) tick(); };
       document.addEventListener('visibilitychange', seen); document.addEventListener('c3-lang', seen);
       ov.addEventListener('c3-close', () => { clearInterval(timer); document.removeEventListener('visibilitychange', seen); document.removeEventListener('c3-lang', seen); });
@@ -517,8 +590,8 @@ const C3 = (() => {
         btn.style.setProperty('--progress', v);
         swap('running', Math.round(v) + ' %');
       },
-      done(s) { btn.removeAttribute('aria-busy'); swap('done', svg('check'), h('span', '', s)); },
-      fail(s) { btn.removeAttribute('aria-busy'); swap('error', h('span', '', s)); },
+      done(s) { btn.removeAttribute('aria-busy'); swap('done', svg('check'), h('span', '', s ?? '')); },
+      fail(s) { btn.removeAttribute('aria-busy'); swap('error', h('span', '', s ?? '')); },
       reset() { btn.removeAttribute('aria-busy'); btn.style.removeProperty('--progress'); btn.style.minWidth = btn.c3MinWidth; swap('idle', ...btn.c3Idle.map(n => n.cloneNode(true))); },
     };
     return api;
@@ -539,19 +612,26 @@ const C3 = (() => {
   }
 
   /* Scrollender Bereich ------------------------------------------------------- */
-  function scroller(el) {
+  function scroller(el, children = true) {
     const own = el.hasAttribute('tabindex');
+    let queued = false;
     const update = () => {
+      queued = false;
       const rest = el.scrollHeight - el.clientHeight - el.scrollTop;
       el.classList.toggle('is-more-up', el.scrollTop > 1);
       el.classList.toggle('is-more-down', rest > 1);
       // Per Tastatur erreichbar, aber nur solange es etwas zu scrollen gibt
       if (!own) el.scrollHeight - el.clientHeight > 1 ? el.setAttribute('tabindex', '0') : document.activeElement !== el && el.removeAttribute('tabindex');
     };
+    // Gemessen wird höchstens einmal je Bild, egal wie viel sich ändert
+    const later = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
     if (!el.hasAttribute('role') && (el.hasAttribute('aria-label') || el.hasAttribute('aria-labelledby'))) el.setAttribute('role', 'region');
     el.addEventListener('scroll', update, { passive: true });
-    new ResizeObserver(update).observe(el);
-    new MutationObserver(update).observe(el, { childList: true, subtree: true, characterData: true });
+    const sizes = new ResizeObserver(later);
+    // Auch der Inhalt wird beobachtet: Er wächst durch Bilder, hidden oder Umbruch, ohne dass sich der Bereich ändert
+    const watch = () => { if (children) [...el.children].forEach(c => sizes.observe(c)); };
+    sizes.observe(el); watch();
+    new MutationObserver(list => { if (list.some(m => m.type === 'childList')) watch(); later(); }).observe(el, { childList: true, subtree: true, characterData: true, attributes: true });
     update();
   }
 
@@ -560,75 +640,115 @@ const C3 = (() => {
   const clock = d => `${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`;
   function log(el, { max = 500 } = {}) {
     if (el.c3Log) return el.c3Log;
-    const list = h('div', 'c3-log__list c3-scroll', ...el.querySelectorAll('.c3-log__row'));
+    const list = h('div', 'c3-log__list c3-scroll'), given = [...el.querySelectorAll('.c3-log__row')];
     list.setAttribute('role', 'log'); list.setAttribute('tabindex', '0');
     ['aria-label', 'aria-labelledby'].forEach(a => { if (el.hasAttribute(a)) { list.setAttribute(a, el.getAttribute(a)); el.removeAttribute(a); } });
     if (!list.hasAttribute('aria-label') && !list.hasAttribute('aria-labelledby')) { list.dataset.c3Label = 'log'; translate(list); }
     const jump = h('button', 'c3-btn c3-btn--sm c3-log__jump', svg('chevron'), h('span'));
     jump.type = 'button'; jump.hidden = true; jump.lastChild.dataset.c3Text = 'toEnd';
     el.replaceChildren(list, jump);
-    translate(jump); scroller(list);
-    let follow = true, queued = false;
-    const end = () => { queued = false; if (follow) list.scrollTop = list.scrollHeight; };
+    list.c3Scroll = true;   // der Scrollbereich wird hier verdrahtet, C3.init soll es nicht noch einmal tun
+    translate(jump); scroller(list, false);
+    let follow = true, queued = false, drag = false, pressed = false, touchY = 0, heldAt = -Infinity;
+    const rest = () => list.scrollHeight - list.clientHeight - list.scrollTop;
+    // Solange die Maustaste im Protokoll unten ist, wird gerade markiert: dann springt nichts unter dem Zeiger weg
+    const end = () => { queued = false; if (follow && !pressed) list.scrollTop = list.scrollHeight; };
     // Ein Sprung pro Bild, egal wie viele Zeilen kommen. Verdeckt wird nichts gezeichnet, also auch nicht gesprungen.
     const queue = () => { if (!queued && follow && !document.hidden) { queued = true; requestAnimationFrame(end); } };
-    // Nur wer selbst scrollt, hält das Protokoll an. Neue und gekürzte Zeilen verschieben es auch, das zählt nicht.
-    let touched = 0, held = false;
-    ['wheel', 'touchmove', 'keydown'].forEach(n => list.addEventListener(n, () => { touched = performance.now(); }, { passive: true }));
-    list.addEventListener('pointerdown', () => { held = true; });
-    document.addEventListener('pointerup', () => { if (held) { held = false; touched = performance.now(); } });
+    // Nur eine Bedienung nach oben hält das Protokoll an: Rad, Finger, Taste oder Ziehen am Balken.
+    // Neue und gekürzte Zeilen verschieben es auch, das zählt nie.
+    const hold = () => { if (list.scrollTop > 0) { follow = false; heldAt = performance.now(); jump.hidden = false; } };
+    list.addEventListener('wheel', e => { if (e.deltaY < 0) hold(); }, { passive: true });
+    list.addEventListener('touchstart', e => { touchY = e.touches[0].clientY; }, { passive: true });
+    list.addEventListener('touchmove', e => { if (e.touches[0].clientY > touchY + 4) hold(); }, { passive: true });
+    list.addEventListener('keydown', e => { if (['ArrowUp', 'PageUp', 'Home'].includes(e.key)) hold(); else if (e.key === 'End') api.follow(); });
+    list.addEventListener('pointerdown', e => { drag = e.target === list && e.clientX - list.getBoundingClientRect().left >= list.clientLeft + list.clientWidth; pressed = !drag && e.pointerType === 'mouse'; });
+    shared('pointerup', el, () => { drag = pressed = false; queue(); });
     list.addEventListener('scroll', () => {
-      if (list.scrollHeight - list.clientHeight - list.scrollTop < 8) follow = true;
-      else if (held || performance.now() - touched < 800) follow = false;
+      // Kurz nach dem Anhalten ist das Ende noch nah, das heißt noch nicht, dass jemand zurück will
+      if (rest() < 8) { if (performance.now() - heldAt > 300) follow = true; }
+      else if (drag) follow = false;
       jump.hidden = follow;
     }, { passive: true });
-    document.addEventListener('visibilitychange', queue);
+    shared('visibilitychange', el, queue);
+    // Wird das Protokoll erst später sichtbar oder ändert sich seine Breite, steht es danach wieder am Ende
+    new ResizeObserver(queue).observe(list);
+    // Die Zeilen liegen in Blöcken zu 50. Kommt unten eine dazu oder fällt oben eine weg, setzt der Browser nur
+    // einen Block neu statt aller Zeilen. Bei tausenden Zeilen ist das der Unterschied zwischen flüssig und zäh.
+    let count = 0, block = null;
+    const put = row => {
+      if (!block || block.children.length >= 50) { block = h('div', 'c3-log__block'); list.append(block); }
+      block.append(row);
+      for (count++; count > max; count--) { const first = list.firstElementChild; first.firstElementChild.remove(); if (!first.firstElementChild) first.remove(); }
+    };
+    given.forEach(put);
     const api = {
       add(text, tone = '', time = new Date()) {
         if (tone && !TONES[tone]) throw new Error(`Unbekannte Art: ${tone}. Möglich: ${Object.keys(TONES).join(', ')}`);
         const mark = h('span', 'c3-log__tone');
         if (tone) { const sr = h('span', 'c3-sr'); sr.dataset.c3Text = tone === 'danger' ? 'error' : tone; sr.textContent = t(sr.dataset.c3Text); mark.append(svg(TONES[tone]), sr); }
         const stamp = h('time', 'c3-log__time', time instanceof Date ? clock(time) : time ?? '');
-        list.append(h('div', 'c3-log__row' + (tone ? ' c3-log__row--' + tone : ''), stamp, mark, h('span', 'c3-log__text', String(text))));
-        while (list.children.length > max) list.firstElementChild.remove();
+        put(h('div', 'c3-log__row' + (tone ? ' c3-log__row--' + tone : ''), stamp, mark, h('span', 'c3-log__text', String(text))));
         queue();
       },
-      clear() { list.replaceChildren(); follow = true; jump.hidden = true; },
-      follow() { follow = true; jump.hidden = true; list.scrollTop = list.scrollHeight; },
+      clear() { list.replaceChildren(); count = 0; block = null; follow = true; jump.hidden = true; },
+      follow() { follow = true; heldAt = -Infinity; pressed = false; jump.hidden = true; end(); queue(); },
     };
     jump.addEventListener('click', () => { api.follow(); list.focus(); });
     end();
     return el.c3Log = api;
   }
 
-  /* Zahlenfeld: rechnet in ganzen Schritten ab dem Minimum, damit 0,1 + 0,2 nicht 0,30000000000000004 wird ---- */
+  /* Zahlenfeld: rechnet mit den Stellen der Schrittweite, damit 0,1 + 0,2 nicht 0,30000000000000004 wird.
+     Mit min zählen ganze Schritte ab dem Minimum, ohne min geht es vom aktuellen Wert aus. ------------------- */
   const places = v => { const s = String(v), e = s.split('e-'); return e[1] ? +e[1] + places(e[0]) : (s.split('.')[1] || '').length; };
+  const inputValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
   function numberField(box) {
     const input = box.querySelector('input'), btns = [...box.querySelectorAll('.c3-number__btn')];
     const attr = a => { const v = input.getAttribute(a); return v === null || v === '' || isNaN(+v) ? null : +v; };
     const spec = () => {
-      const any = input.getAttribute('step') === 'any', step = attr('step') > 0 ? attr('step') : 1, min = attr('min'), max = attr('max');
-      return { any, step, min, max, digits: Math.max(places(step), min === null ? 0 : places(min)) };
+      const any = input.getAttribute('step') === 'any', step = !any && attr('step') > 0 ? attr('step') : 1, min = attr('min'), max = attr('max');
+      const digits = Math.max(places(step), min === null ? 0 : places(min));
+      // Der letzte erlaubte Schritt liegt beim Maximum oder knapp darunter
+      const top = max === null ? null : min === null || any ? max : +(min + Math.floor((max - min) / step + 1e-9) * step).toFixed(digits);
+      return { any, step, min, max, digits, top };
     };
-    const read = () => { const v = parseFloat(String(input.value).replace(',', '.')); return isNaN(v) ? null : v; };
-    const write = (v, s) => {
-      if (s.min !== null && v < s.min) v = s.min;
-      if (s.max !== null && v > s.max) v = s.max;
-      const text = s.any ? String(v) : v.toFixed(s.digits);
-      if (input.value !== text) input.value = text;
+    const read = () => { const v = parseFloat(String(inputValue.get.call(input)).replace(',', '.')); return isNaN(v) ? null : v; };
+    const show = (v, d) => { const text = v.toFixed(Math.min(d, 12)); return +text === 0 ? text.replace('-', '') : text; };
+    // Bringt einen Wert in den Bereich und auf die Stellen. Runden darf nicht wieder über die Grenze führen.
+    const fit = (v, s, d) => {
+      if (s.min !== null && v < s.min) return show(s.min, Math.max(d, places(s.min)));
+      if (s.top !== null && v > s.top) return show(s.top, Math.max(d, places(s.top)));
+      const text = show(v, d);
+      if (s.top !== null && +text > s.top) return show(s.top, Math.max(d, places(s.top)));
+      return s.min !== null && +text < s.min ? show(s.min, Math.max(d, places(s.min))) : text;
     };
+    let own = false;   // die eigene Meldung eines Schritts rundet nicht noch einmal
+    const locked = () => input.matches(':disabled') || input.readOnly;
     const sync = () => {
-      const s = spec(), v = read();
-      btns.forEach(b => { b.disabled = input.disabled || input.readOnly || v !== null && (+b.dataset.step < 0 ? s.min !== null && v <= s.min : s.max !== null && v >= s.max); });
+      const s = spec(), v = read(), off = locked();
+      btns.forEach(b => { b.disabled = off || v !== null && (+b.dataset.step < 0 ? s.min !== null && v <= s.min : s.top !== null && v >= s.top); });
     };
+    const write = text => { if (inputValue.get.call(input) !== text) inputValue.set.call(input, text); sync(); };
     const step = dir => {
-      if (input.disabled || input.readOnly) return;
-      const s = spec(), base = s.min ?? 0, v = read() ?? base;
-      // Liegt der Wert zwischen zwei Schritten, geht es zum nächsten Schritt in der Richtung
-      const k = (v - base) / s.step, n = dir > 0 ? Math.floor(k + 1e-9) + 1 : Math.ceil(k - 1e-9) - 1;
-      write(base + n * s.step, s);
+      if (locked()) return;
+      const s = spec(), v = read() ?? s.min ?? 0, before = inputValue.get.call(input);
+      let next, d = s.digits;
+      if (s.min === null || s.any) { d = Math.max(s.any ? 0 : s.digits, places(v)); next = v + dir * s.step; }
+      else {
+        // Liegt der Wert zwischen zwei Schritten, geht es zum nächsten Schritt in der Richtung
+        const k = (v - s.min) / s.step;
+        next = s.min + (dir > 0 ? Math.floor(k + 1e-9) + 1 : Math.ceil(k - 1e-9) - 1) * s.step;
+      }
+      const text = fit(next, s, d);
+      // Am Ende des Bereichs ändert sich nichts, dann wird auch nichts gemeldet
+      if (text === before || before !== '' && +text === +before) return;
+      write(text);
+      own = true;
       input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true }));
+      own = false;
     };
+    nameFrom(input);
     btns.forEach(b => {
       if (!b.hasAttribute('aria-label')) { b.dataset.c3Label = +b.dataset.step < 0 ? 'less' : 'more'; translate(b); }
       let timer = 0;
@@ -644,7 +764,10 @@ const C3 = (() => {
     });
     input.addEventListener('input', sync);
     // Eigene Eingaben beim Verlassen auf den erlaubten Bereich und die Stellen der Schrittweite bringen
-    input.addEventListener('change', () => { const s = spec(); write(read() ?? s.min ?? 0, s); sync(); });
+    input.addEventListener('change', () => { if (own) return; const s = spec(), v = read() ?? s.min ?? 0; write(fit(v, s, s.any ? places(v) : s.digits)); });
+    // Setzt ein Skript den Wert oder sperrt es das Feld, folgen die Knöpfe ohne weiteres Zutun
+    Object.defineProperty(input, 'value', { configurable: true, enumerable: true, get() { return inputValue.get.call(this); }, set(v) { inputValue.set.call(this, v); sync(); } });
+    new MutationObserver(sync).observe(input, { attributes: true, attributeFilter: ['disabled', 'readonly', 'min', 'max', 'step'] });
     sync();
   }
 
@@ -665,7 +788,7 @@ const C3 = (() => {
       const all = options(), on = all.filter(chosen);
       if (!multi) { if (on[0]) label.textContent = on[0].textContent.trim(); return; }
       label.textContent = !on.length ? sel.dataset.none || t('none') : on.length === all.length && all.length > 1 ? sel.dataset.all || t('all')
-        : on.length <= 2 ? on.map(o => o.textContent.trim()).join(', ') : (sel.dataset.count || t('selected')).replace('{n}', on.length).replace('{all}', all.length);
+        : on.length <= 2 ? on.map(o => o.textContent.trim()).join(', ') : (sel.dataset.count || t('selected')).replace('{n}', () => on.length).replace('{all}', () => all.length);
     };
     const changed = () => { summary(); sel.dispatchEvent(new Event('change', { bubbles: true })); };
     let search = null;
@@ -678,7 +801,7 @@ const C3 = (() => {
       search = h('input', 'c3-input'); search.type = 'search'; search.autocomplete = 'off'; search.spellcheck = false;
       const head = h('div', 'c3-menu__search', h('label', 'c3-input-group', svg('search'), search));
       const name = () => { const s = sel.dataset.search || t('search'); search.placeholder = s; search.setAttribute('aria-label', s); };
-      name(); document.addEventListener('c3-lang', name);
+      name(); sel.c3Name = name;
       empty.dataset.c3Text = 'emptyTitle'; empty.hidden = true; empty.setAttribute('role', 'status');
       const filter = () => {
         const q = search.value.trim().toLowerCase();
@@ -717,7 +840,8 @@ const C3 = (() => {
       else { options().forEach(x => x.setAttribute('aria-selected', String(x === item))); closeMenu(true); }
       changed();
     });
-    if (multi) { summary(); document.addEventListener('c3-lang', summary); }
+    if (multi) summary();
+    if (multi || sel.c3Name) shared('c3-lang', sel, () => { if (sel.c3Name) sel.c3Name(); if (multi) summary(); });
   }
   function values(sel, list) {
     const opts = [...sel.querySelectorAll('[role="option"]')];
@@ -746,9 +870,12 @@ const C3 = (() => {
     // Die Seite darf selbst sortieren, etwa auf dem Server: data-sortable="manual" oder preventDefault
     const go = table.dispatchEvent(new CustomEvent('c3-sort', { bubbles: true, cancelable: true, detail: { column, direction } }));
     if (!go || table.dataset.sortable === 'manual') return;
-    const rows = [...body.rows];
-    // Die ursprüngliche Reihenfolge merken. Zeilen, die später dazukamen, stehen danach oben.
-    rows.forEach((r, i) => { if (!table.c3Sorted) r.c3Order = i; else if (r.c3Order === undefined) r.c3Order = -1; r.classList.remove('is-new'); });
+    arrange(table, column, direction);
+  }
+  function arrange(table, column, direction) {
+    const body = table.tBodies[0], rows = [...body.rows];
+    // Die ursprüngliche Reihenfolge merken, solange noch nichts sortiert ist
+    rows.forEach((r, i) => { if (!table.c3Sorted || r.c3Order === undefined) r.c3Order = table.c3Sorted ? -1 : i; r.classList.remove('is-new'); });
     table.c3Sorted = column >= 0;
     const text = new Intl.Collator(langOf(), { sensitivity: 'base' });
     const keys = new Map(rows.map(r => [r, sortKey(r.cells[column])]));
@@ -771,6 +898,22 @@ const C3 = (() => {
       // Aufsteigend, absteigend, dann wieder die ursprüngliche Reihenfolge
       b.addEventListener('click', () => sort(table, i, { none: 'ascending', ascending: 'descending', descending: 'none' }[th.getAttribute('aria-sort')] || 'ascending'));
     });
+    // Kommt während einer Sortierung eine Zeile dazu, wird sie einsortiert. Gemerkt wird, wo die Seite sie hingestellt hat:
+    // vorn, hinten oder hinter ihrer Nachbarin. Dort steht sie nach dem Zurücksetzen wieder.
+    const body = table.tBodies[0];
+    new MutationObserver(list => {
+      if (!table.c3Sorted) return;
+      const fresh = list.flatMap(m => [...m.addedNodes]).filter(r => r.nodeType === 1 && r.parentNode === body && r.c3Order === undefined);
+      if (!fresh.length) return;
+      const known = [...body.rows].map(r => r.c3Order).filter(o => o !== undefined);
+      fresh.forEach(r => {
+        const before = r.previousElementSibling, after = r.nextElementSibling;
+        r.c3Order = !before ? Math.min(0, ...known) - 1 : !after ? Math.max(0, ...known) + 1 : (before.c3Order ?? 0) + 0.5;
+        known.push(r.c3Order);
+      });
+      const heads = [...table.tHead.rows[0].cells], col = heads.findIndex(th => /^(a|de)scending$/.test(th.getAttribute('aria-sort') || ''));
+      if (col >= 0) arrange(table, col, heads[col].getAttribute('aria-sort'));
+    }).observe(body, { childList: true });
   }
 
   /* Verdecktes Feld ----------------------------------------------------------- */
@@ -780,12 +923,16 @@ const C3 = (() => {
     if (!btn) { btn = h('button', 'c3-secret__btn'); btn.type = 'button'; box.append(btn); }
     input.spellcheck = false; input.setAttribute('autocapitalize', 'off');
     if (!input.hasAttribute('autocomplete')) input.setAttribute('autocomplete', 'off');
+    nameFrom(input);
     const set = shown => {
       input.type = shown ? 'text' : 'password';
       btn.replaceChildren(svg(shown ? 'eye-off' : 'eye'));
       btn.dataset.c3Label = shown ? 'hide' : 'show'; translate(btn);
     };
     btn.addEventListener('click', () => set(input.type === 'password'));
+    // In einem Dialog ist der Wert bei jedem Öffnen wieder verdeckt
+    const ov = box.closest('.c3-overlay');
+    if (ov) ['c3-open', 'c3-close'].forEach(n => ov.addEventListener(n, () => set(false)));
     set(input.type === 'text');
   }
 
@@ -796,17 +943,23 @@ const C3 = (() => {
     if (!reason.id) reason.id = 'c3-reason-' + (++uid);
     if (!reason.querySelector('svg')) reason.prepend(svg('lock'));
     const sync = () => {
-      const locked = input ? input.disabled : card.getAttribute('aria-disabled') === 'true';
-      if (locked) target.setAttribute('aria-describedby', reason.id);
-      else if (target.getAttribute('aria-describedby') === reason.id) target.removeAttribute('aria-describedby');
+      // :disabled gilt auch, wenn ein fieldset darum gesperrt ist. Eine vorhandene Beschreibung bleibt stehen.
+      const locked = input ? input.matches(':disabled') : card.getAttribute('aria-disabled') === 'true';
+      const was = target.getAttribute('aria-describedby') || '', ids = was.split(/\s+/).filter(x => x && x !== reason.id);
+      if (locked) ids.push(reason.id);
+      const now = ids.join(' ');
+      if (now !== was) now ? target.setAttribute('aria-describedby', now) : target.removeAttribute('aria-describedby');
     };
-    new MutationObserver(sync).observe(target, { attributes: true, attributeFilter: ['disabled', 'aria-disabled'] });
+    const seen = new MutationObserver(sync), group = card.closest('fieldset');
+    seen.observe(target, { attributes: true, attributeFilter: ['disabled', 'aria-disabled'] });
+    for (let f = group; f; f = f.parentElement.closest('fieldset')) seen.observe(f, { attributes: true, attributeFilter: ['disabled'] });
     sync();
   }
-  // Gesperrte Links und Knöpfe bleiben erreichbar, damit der Grund vorgelesen wird, lösen aber nichts aus
-  document.addEventListener('click', e => {
+  // Gesperrte Links und Knöpfe bleiben erreichbar, damit der Grund vorgelesen wird, lösen aber nichts aus.
+  // auxclick ist der Mittelklick, der einen Link sonst in einem neuen Tab öffnet.
+  ['click', 'auxclick'].forEach(n => document.addEventListener(n, e => {
     if (e.target.closest && e.target.closest('.c3-choice[aria-disabled="true"]')) { e.preventDefault(); e.stopPropagation(); }
-  }, true);
+  }, true));
 
   /* Schritte: data-state ist die einzige Wahrheit, Nummer und Symbol folgen ihm -- */
   const STEPS = { open: '', active: '', done: 'check', error: 'close' };
@@ -882,14 +1035,14 @@ const C3 = (() => {
   /* Verdrahten ---------------------------------------------------------------- */
   function init(root = document) {
     translate(root);
-    all('.c3-lights', root).filter(once).forEach(lights);
-    all('.c3-nav, .c3-tabs, .c3-segmented', root).filter(once).forEach(box => {
+    all('.c3-lights', root).filter(once('c3Wired1')).forEach(lights);
+    all('.c3-nav, .c3-tabs, .c3-segmented', root).filter(once('c3Wired2')).forEach(box => {
       glide(box, true);
       resized.observe(box);
       // aria-Zustand ist die einzige Wahrheit, die Markierung folgt ihm
       new MutationObserver(() => glide(box)).observe(box, { subtree: true, attributes: true, attributeFilter: ['aria-selected', 'aria-pressed', 'aria-current'] });
     });
-    all('.c3-segmented button', root).filter(once).forEach(b => b.addEventListener('click', () => {
+    all('.c3-segmented button', root).filter(once('c3Wired3')).forEach(b => b.addEventListener('click', () => {
       b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     }));
     all('.c3-tabs', root).filter(t => !t.c3Tabs && (t.c3Tabs = true)).forEach(tabs => {
@@ -910,19 +1063,19 @@ const C3 = (() => {
         });
       });
     });
-    all('.c3-switch input', root).filter(once).forEach(i => i.addEventListener('change', () => i.closest('.c3-switch').classList.add('is-live')));
-    all('.c3-search input', root).filter(once).forEach(i => i.addEventListener('keydown', e => {
+    all('.c3-switch input', root).filter(once('c3Wired4')).forEach(i => i.addEventListener('change', () => i.closest('.c3-switch').classList.add('is-live')));
+    all('.c3-search input', root).filter(once('c3Wired5')).forEach(i => i.addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;
       e.preventDefault();
       if (i.value) { i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); } else i.blur();
     }));
-    all('.c3-btn--hold', root).filter(once).forEach(hold);
-    all('.c3-number', root).filter(once).forEach(numberField);
-    all('.c3-secret', root).filter(once).forEach(secret);
-    all('.c3-choice', root).filter(once).forEach(choice);
-    all('.c3-steps', root).filter(once).forEach(steps);
-    all('.c3-scroll', root).filter(once).forEach(scroller);
-    all('.c3-range', root).filter(once).forEach(range => {
+    all('.c3-btn--hold', root).filter(once('c3Wired6')).forEach(hold);
+    all('.c3-number', root).filter(once('c3Wired7')).forEach(numberField);
+    all('.c3-secret', root).filter(once('c3Wired8')).forEach(secret);
+    all('.c3-choice', root).filter(once('c3Wired9')).forEach(choice);
+    all('.c3-steps', root).filter(once('c3Wired10')).forEach(steps);
+    all('.c3-scroll', root).filter(once('c3Scroll')).filter(once('c3Wired11')).forEach(scroller);
+    all('.c3-range', root).filter(once('c3Wired12')).forEach(range => {
       const fill = () => {
         const min = +range.min || 0, max = range.max === '' ? 100 : +range.max;
         range.style.setProperty('--fill', (max > min ? (range.value - min) / (max - min) * 100 : 0) + '%');
@@ -930,7 +1083,7 @@ const C3 = (() => {
       range.addEventListener('input', fill); fill();
     });
     // Fortschritt: aria-valuenow ist der Wert, die Breite des Balkens folgt ihm
-    all('.c3-progress[role="progressbar"]', root).filter(once).forEach(p => {
+    all('.c3-progress[role="progressbar"]', root).filter(once('c3Wired13')).forEach(p => {
       const bar = p.querySelector('.c3-progress__bar');
       const set = () => {
         if (!p.hasAttribute('aria-valuenow')) { bar.style.removeProperty('width'); return; }
@@ -940,17 +1093,17 @@ const C3 = (() => {
       new MutationObserver(set).observe(p, { attributes: true, attributeFilter: ['aria-valuenow', 'aria-valuemin', 'aria-valuemax'] });
       set();
     });
-    all('.c3-select', root).filter(once).forEach(select);
-    all('table.c3-table[data-sortable]', root).filter(once).forEach(sortable);
+    all('.c3-select', root).filter(once('c3Wired14')).forEach(select);
+    all('table.c3-table[data-sortable]', root).filter(once('c3Wired15')).forEach(sortable);
     // data-menu="id": Aktionsmenü, das sich mehrere Auslöser teilen dürfen
-    all('[data-menu]', root).filter(once).forEach(btn => {
+    all('[data-menu]', root).filter(once('c3Wired16')).forEach(btn => {
       const m = document.getElementById(btn.dataset.menu);
       m.setAttribute('popover', 'manual');
       btn.setAttribute('aria-haspopup', 'menu'); btn.setAttribute('aria-expanded', 'false');
       btn.addEventListener('click', () => toggleMenu(m, btn));
-      if (once(m)) m.addEventListener('click', e => { if (e.target.closest('.c3-menu__item')) closeMenu(true); });
+      if (once('c3Shared')(m)) m.addEventListener('click', e => { if (e.target.closest('.c3-menu__item')) closeMenu(true); });
     });
-    all('.c3-disclosure__button', root).filter(once).forEach(b => b.addEventListener('click', () =>
+    all('.c3-disclosure__button', root).filter(once('c3Wired17')).forEach(b => b.addEventListener('click', () =>
       b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true'))));
   }
 

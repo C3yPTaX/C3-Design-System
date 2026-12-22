@@ -814,12 +814,14 @@ p { text-wrap: pretty; }
     background-color var(--c3-motion-duration-fast) var(--c3-motion-easing-exit),
     visibility 0s linear var(--c3-motion-duration-fast);
 }
+/* Beim Ausblenden fängt die Fläche Klicks noch ab, damit ein zweiter Klick nicht die Seite dahinter trifft */
+.c3-overlay.is-closing { visibility: visible; pointer-events: auto; }
 .c3-overlay.is-open {
   background: var(--c3-color-bg-overlay); visibility: visible; pointer-events: auto;
   transition: background-color var(--c3-motion-duration-slow) var(--c3-motion-easing-enter), visibility 0s;
 }
 .c3-dialog {
-  width: min(460px, 100%); max-height: calc(100dvh - 2 * var(--c3-space-4)); overflow-y: auto;
+  display: flex; flex-direction: column; width: min(460px, 100%); max-height: calc(100dvh - 2 * var(--c3-space-4));
   /* Deckend: Hinter dem Dialog liegt nur die Abdunklung, Glas hätte dort nichts zu zeigen */
   background: var(--c3-color-surface-popover);
   border-radius: var(--c3-radius-xl);
@@ -838,6 +840,10 @@ p { text-wrap: pretty; }
     opacity var(--c3-motion-duration-fast) var(--c3-motion-easing-enter),
     transform var(--c3-motion-duration-slow) var(--c3-motion-easing-enter);
 }
+/* Ist der Inhalt höher als das Fenster, scrollt nur er. Kopf und Fuß bleiben stehen, und nichts am Dialog wird abgeschnitten. */
+.c3-dialog > form, .c3-dialog__form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.c3-dialog__header, .c3-dialog__footer { flex: none; }
+.c3-dialog__body { min-height: 0; overflow-y: auto; }
 .c3-dialog__header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--c3-space-4); padding: var(--c3-space-5) var(--c3-space-card) 0; }
 .c3-dialog__header > .c3-btn--icon { margin: calc(var(--c3-space-1) * -1) calc(var(--c3-space-2) * -1) 0 0; }
 .c3-dialog__body { display: grid; gap: var(--c3-space-4); padding: var(--c3-space-5) var(--c3-space-card); }
@@ -931,7 +937,7 @@ p { text-wrap: pretty; }
    Als Radio-Gruppe (label mit input), als Link oder als Button. Gewählt ist, was :checked,
    aria-pressed="true" oder aria-current trägt. Gesperrt: input disabled oder aria-disabled="true". */
 
-.c3-choices { container-type: inline-size; display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: var(--c3-space-3); margin: 0; padding: 0; border: 0; min-width: 0; }
+.c3-choices { container-type: inline-size; width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: var(--c3-space-3); margin: 0; padding: 0; border: 0; min-width: 0; }
 .c3-choices--list { grid-template-columns: minmax(0, 1fr); gap: var(--c3-space-2); }
 .c3-choice {
   --choice-edge: var(--c3-color-glass-line);
@@ -953,11 +959,11 @@ p { text-wrap: pretty; }
 .c3-choice__media { display: grid; place-items: center; flex: none; width: 40px; height: 40px; color: var(--c3-color-text-muted); transition: color var(--c3-motion-duration-fast) var(--c3-motion-easing-standard); }
 .c3-choice__media .c3-icon { width: var(--c3-size-icon-md); height: var(--c3-size-icon-md); }
 .c3-choice__media img { display: block; width: 100%; height: 100%; border-radius: var(--c3-radius-sm); object-fit: cover; }
-.c3-choice__body { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.c3-choice__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; flex: 1; min-width: 0; }
 .c3-choice__title { font: var(--c3-typography-label); color: var(--c3-color-text-primary); overflow-wrap: break-word; }
 .c3-choice__text { font: var(--c3-typography-caption); color: var(--c3-color-text-muted); overflow-wrap: break-word; }
 .c3-choice__status { flex: none; }
-.c3-choice__reason { display: none; align-items: center; gap: 6px; font: var(--c3-typography-caption); color: var(--c3-color-text-muted); }
+.c3-choice__reason { display: none; align-items: center; gap: 6px; min-width: 0; font: var(--c3-typography-caption); color: var(--c3-color-text-muted); overflow-wrap: anywhere; }
 .c3-choice__reason .c3-icon { width: 12px; height: 12px; }
 /* Marke am Ende: ein Ring, gewählt mit Punkt. Reine Links ohne Auswahl haben keine. */
 .c3-choice:has(> input)::after, .c3-choice[aria-pressed]::after {
@@ -973,6 +979,8 @@ p { text-wrap: pretty; }
 }
 .c3-choice:has(> input:checked) .c3-choice__media, .c3-choice[aria-pressed="true"] .c3-choice__media,
 .c3-choice[aria-current]:not([aria-current="false"]) .c3-choice__media { color: var(--c3-color-accent-text); }
+/* Auf der getönten Fläche braucht der kleine Text die hellere Farbe, sonst reicht der Kontrast nicht */
+:is(.c3-choice:has(> input:checked), .c3-choice[aria-pressed="true"], .c3-choice[aria-current]:not([aria-current="false"])) :is(.c3-choice__text, .c3-choice__reason) { color: var(--c3-color-text-secondary); }
 .c3-choice:has(> input:checked)::after, .c3-choice[aria-pressed="true"]::after {
   border: 6px solid var(--c3-color-accent-default); background: var(--c3-color-text-on-accent);
 }
@@ -1001,13 +1009,26 @@ p { text-wrap: pretty; }
 .c3-choices:not(.c3-choices--list) > .c3-choice:not(.c3-choice--tile) > .c3-choice__status { grid-row: 2; grid-column: 1 / -1; }
 .c3-choices:not(.c3-choices--list) > .c3-choice:not(.c3-choice--tile):has(> .c3-choice__media) > .c3-choice__status { grid-column: 2 / -1; }
 .c3-choices:not(.c3-choices--list) > .c3-choice:not(.c3-choice--tile)::after { grid-row: 1; grid-column: -2; align-self: center; }
+/* Unter dem Text darf der Status umbrechen, lange Wörter eingeschlossen */
+:is(.c3-choices:not(.c3-choices--list), .c3-choices--list) > .c3-choice:not(.c3-choice--tile) > .c3-choice__status { min-width: 0; overflow-wrap: anywhere; }
+.c3-choices:not(.c3-choices--list) > .c3-choice:not(.c3-choice--tile) > .c3-choice__status { white-space: normal; }
 @container (max-width: 380px) {
+  .c3-choices--list > .c3-choice:not(.c3-choice--tile) > .c3-choice__status { white-space: normal; }
   .c3-choices--list > .c3-choice:not(.c3-choice--tile) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--c3-space-1) var(--c3-space-3); }
   .c3-choices--list > .c3-choice:not(.c3-choice--tile):has(> .c3-choice__media) { grid-template-columns: auto minmax(0, 1fr) auto; }
   .c3-choices--list > .c3-choice:not(.c3-choice--tile) > .c3-choice__media { grid-row: 1 / span 2; align-self: start; }
   .c3-choices--list > .c3-choice:not(.c3-choice--tile) > .c3-choice__status { grid-row: 2; grid-column: 1 / -1; }
   .c3-choices--list > .c3-choice:not(.c3-choice--tile):has(> .c3-choice__media) > .c3-choice__status { grid-column: 2 / -1; }
   .c3-choices--list > .c3-choice:not(.c3-choice--tile)::after { grid-row: 1; grid-column: -2; align-self: center; }
+}
+
+/* Erzwungene Farben (Kontrastdesign): Schatten und Flächen entfallen dort. Ein echter Rahmen zeigt die Karte,
+   ein dicker in der Auswahlfarbe die gewählte. */
+@media (forced-colors: active) {
+  .c3-choice::before { content: ""; position: absolute; inset: 0; z-index: 1; border: 1px solid ButtonText; border-radius: inherit; box-shadow: none; pointer-events: none; }
+  :is(.c3-choice:has(> input:checked), .c3-choice[aria-pressed="true"], .c3-choice[aria-current]:not([aria-current="false"]))::before { border: 3px solid Highlight; }
+  :is(.c3-choice:has(> input:disabled), .c3-choice[aria-disabled="true"])::before { border-color: GrayText; }
+  .c3-choice:has(> input:checked)::after, .c3-choice[aria-pressed="true"]::after { border-color: Highlight; }
 }
 
 /* Schritte --------------------------------------------------------------------
@@ -1047,6 +1068,10 @@ p { text-wrap: pretty; }
 .c3-log { container-type: inline-size; position: relative; height: 240px; border-radius: var(--c3-radius-sm); background: var(--c3-color-glass-field); }
 .c3-log__list { height: 100%; padding: var(--c3-space-2) 0; border-radius: inherit; }
 .c3-log__row { display: grid; grid-template-columns: auto 14px minmax(0, 1fr); gap: var(--c3-space-2); align-items: start; padding: 2px var(--c3-space-3); font: var(--c3-typography-code); font-size: var(--c3-font-size-xs); color: var(--c3-color-text-secondary); }
+/* Zeilen liegen in Blöcken. Blöcke außerhalb des sichtbaren Teils setzt und zeichnet der Browser nicht, so bleibt ein langes Protokoll flüssig. */
+.c3-log__block { content-visibility: auto; contain-intrinsic-size: auto 1070px; }
+/* Die letzten beiden Blöcke sind immer gesetzt: So stimmt die Höhe am Ende, und der Sprung dorthin landet genau */
+.c3-log__block:nth-last-child(-n+2) { content-visibility: visible; }
 .c3-log__time { color: var(--c3-color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .c3-log__tone { display: grid; place-items: center; height: 1.45em; }
 .c3-log__tone .c3-icon { width: 14px; height: 14px; }
@@ -1088,12 +1113,14 @@ p { text-wrap: pretty; }
 @property --c3-fade-down { syntax: "<length>"; inherits: false; initial-value: 0px; }
 .c3-scroll {
   --c3-fade-up: 0px; --c3-fade-down: 0px;
-  overflow-y: auto; overscroll-behavior: contain;
+  position: relative; overflow-y: auto;
   scrollbar-width: thin; scrollbar-color: var(--c3-color-border-strong) transparent;
   -webkit-mask-image: linear-gradient(to bottom, transparent, black var(--c3-fade-up), black calc(100% - var(--c3-fade-down)), transparent);
   mask-image: linear-gradient(to bottom, transparent, black var(--c3-fade-up), black calc(100% - var(--c3-fade-down)), transparent);
   transition: --c3-fade-up var(--c3-motion-duration-normal) var(--c3-motion-easing-standard), --c3-fade-down var(--c3-motion-duration-normal) var(--c3-motion-easing-standard);
 }
+/* Die Seite scrollt nur dann nicht mit, wenn es hier etwas zu scrollen gibt */
+.c3-scroll:is(.is-more-up, .is-more-down) { overscroll-behavior: contain; }
 .c3-scroll.is-more-up { --c3-fade-up: var(--c3-space-6); }
 .c3-scroll.is-more-down { --c3-fade-down: var(--c3-space-6); }
 /* Der Ring liegt innen, weil der Bereich an seinem Rand abschneidet. Mit Fokus per Tastatur bleibt der Rand hart, sonst verschwände der Ring mit. */

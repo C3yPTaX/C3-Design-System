@@ -135,6 +135,7 @@ backdrops = {
     "Glas, Feld": over(tok("color.glass.field"), panel),
     "Glas, Button": over(tok("color.glass.control"), panel),
     "Glas, aktiv": over(tok("color.glass.active"), panel),
+    "Auswahlkarte, gewählt": over(tok("color.glass.active"), over(tok("color.glass.field"), panel)),
     "Glas, schwebend über Cyan": over(tok("color.glass.float"), saturate(tok("color.accent.default"), tokens["glass"]["saturate"]["$value"])),
 }
 glass = [(fg, name) for name in backdrops for fg in ("text.primary", "text.secondary", "accent.text")]
@@ -292,6 +293,15 @@ for p in (ROOT / "examples").rglob("*.html"):
     text = p.read_text(encoding="utf-8")
     for n in sorted(set(re.findall(r"href=\"#i-([a-z-]+)", text)) - web_icons):
         fail(f"{p.relative_to(ROOT)}: Symbol {n} gibt es nicht")
+# Symbole, die c3-ui.js selbst einsetzt: svg('name') prüft den Namen zur Laufzeit nicht, ein Tippfehler bliebe unsichtbar.
+# Dazu zählen auch die Namen in den Tabellen TONES und STEPS, aus denen svg() gespeist wird.
+own_icons = set(n for call in re.findall(r"\bsvg\(([^()]*)\)", js) for n in re.findall(r"'([a-z-]+)'", call))
+for table in re.findall(r"const (?:TONES|STEPS) = \{([^}]*)\}", js):
+    own_icons |= set(re.findall(r": '([a-z-]+)'", table))
+for n in sorted(own_icons - web_icons):
+    fail(f"ui/c3-ui.js: svg('{n}') nennt ein Symbol, das es nicht gibt")
+if not own_icons >= {"eye", "eye-off", "lock", "check", "close"}:
+    fail("check.py findet die Symbolnamen in svg('…') nicht mehr, die Prüfung greift ins Leere")
 
 # 10. Tokennamen in der Dokumentation -------------------------------------------
 GROUPS = tuple(k for k in tokens["color"] if not k.startswith("$"))

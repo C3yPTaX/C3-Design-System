@@ -87,7 +87,9 @@ Die Beschriftung ist klickbar. Der Haken zeichnet sich in `fast` mit `enter`. Ch
 - Eingabefeld, rechts Minus und Plus als Symbole mit 24 px Fläche. Am Ende des Bereichs wird das jeweilige Symbol `text.disabled`.
 - Pfeiltasten und Mausrad ändern den Wert, gehaltene Symbole laufen weiter. Eigene Eingaben werden beim Verlassen auf den erlaubten Bereich gebracht.
 - Die Einheit steht in der Beschriftung (`Verzögerung in ms`), unter Windows wahlweise mit `Unit` im Feld.
-- Die Schrittweite bestimmt die Nachkommastellen: Bei 0,1 steht immer eine Stelle (`1.0`), bei 0,05 zwei. Gerechnet wird in ganzen Schritten ab dem Minimum, aus 0,1 und 0,2 wird 0,3. Liegt der Wert zwischen zwei Schritten, führt Plus oder Minus im Web zum nächsten Schritt. Unter Windows zählt das Feld vom aktuellen Wert aus: 0,83 plus 0,1 ergibt 0,93.
+- Die Schrittweite bestimmt die Nachkommastellen: Bei 0,1 steht immer eine Stelle (`1.0`), bei 0,05 zwei. Aus 0,1 und 0,2 wird 0,3, ohne Rundungsfehler.
+- Im Web mit Minimum zählen ganze Schritte ab dort: Liegt der Wert zwischen zwei Schritten, führt Plus oder Minus zum nächsten Schritt, und der letzte erlaubte Schritt liegt beim Maximum oder knapp darunter (Minimum 0, Maximum 12, Schritt 5: bei 10 ist Schluss). Ohne Minimum zählt das Feld vom aktuellen Wert aus (120 plus 50 ergibt 170), ohne Schrittweite um 1. Unter Windows zählt das Feld immer vom aktuellen Wert aus: 0,83 plus 0,1 ergibt 0,93.
+- Am Ende des Bereichs ändert sich nichts, dann wird auch nichts gemeldet. Setzt das Programm den Wert oder sperrt es das Feld, folgen Plus und Minus von selbst.
 - Jeder Schritt meldet die Änderung sofort, eine eigene Eingabe beim Verlassen. Im Web `step="0.1"` am Feld, unter Windows `C3Number` mit `Step` und `Decimals`.
 
 ## Verdecktes Feld
@@ -95,7 +97,7 @@ Die Beschriftung ist klickbar. Der Haken zeichnet sich in `fast` mit `enter`. Ch
 Für Passwort und Key. Im Web `c3-secret`, unter Windows `C3Field` mit `Secret`.
 
 - Eingabefeld mit einem Auge rechts, Fläche 32 px, am Desktop 24 px. Das Symbol ist `eye`, bei sichtbarem Wert `eye-off`.
-- Der Wert ist beim Öffnen immer verdeckt. Das Auge zeigt ihn, bis man es wieder drückt. Die Bezeichnung nennt, was der Knopf tut: `Anzeigen` oder `Verbergen`.
+- Der Wert ist beim Öffnen immer verdeckt, in einem Dialog bei jedem Öffnen wieder. Das Auge zeigt ihn, bis man es wieder drückt. Die Bezeichnung nennt, was der Knopf tut: `Anzeigen` oder `Verbergen`.
 - Das Auge ist per Tab erreichbar, Enter und Leertaste schalten um. Der Fokus bleibt auf dem Auge.
 - Keine Rechtschreibprüfung und keine Großschreibung von selbst. Der Wert erscheint nie in Meldungen, Protokollen oder Tooltips.
 
@@ -110,14 +112,15 @@ Für eine Wahl aus wenigen Möglichkeiten, die Bild, Erklärung oder Status brau
 | Inhalt | Symbol 20 px oder Bild 40 px links, Titel `label`, Untertitel `caption` in `text.muted`, Status als Badge, rechts die Marke |
 | Kachel | Bild oben über die ganze Breite im Verhältnis 16 zu 9, darunter Titel und Untertitel |
 | Hover | Rahmen `border.control` |
-| Gewählt | Fläche `glass.active`, Rahmen `accent.default`, Symbol `accent.text`, Marke gefüllt mit Punkt |
+| Gewählt | Fläche `glass.active`, Rahmen `accent.default` rundum, bei der Kachel auch über dem Bild. Symbol `accent.text`, Untertitel `text.secondary`, Marke gefüllt mit Punkt |
 | Gesperrt | Titel `text.disabled`, Symbol blass, statt des Untertitels steht der Grund mit dem Symbol `lock` |
 | Fokus | 2 px Ring `border.focus` um die ganze Karte |
 
 - Als Gruppe verhält sie sich wie Radios: Tab führt zur gewählten Karte, Pfeiltasten wechseln und wählen, gesperrte werden übersprungen.
 - Als Link oder Button löst die Karte sofort etwas aus. Die Marke entfällt bei Links, gewählt ist dann die Karte der aktuellen Seite.
 - Eine gesperrte Karte nennt immer ihren Grund in einem kurzen Satz (`Im Tarif nicht enthalten`). Der Grund gehört für Sprachausgaben zur Beschreibung der Karte.
-- Gewählt ist nie nur Farbe: Die Marke oder der Rahmen zeigt es zusätzlich.
+- Gewählt ist nie nur Farbe: Die Marke oder der Rahmen zeigt es zusätzlich. Mit erzwungenen Farben (Kontrastdesign) hat jede Karte einen Rahmen von 1 px, die gewählte einen von 3 px in der Auswahlfarbe des Systems.
+- Lange Wörter in Titel, Status und Grund brechen um, nichts ragt über die Karte.
 - Karten einer Gruppe sind gleich aufgebaut. Im Raster und in Listen unter 380 px Breite rückt der Status unter den Text.
 - Unter Windows gibt es keine Kachel mit Bild oben. Der Status steht dort als eigene Zeile mit Punkt statt als Badge, `Badge` steht hinter dem Titel.
 
