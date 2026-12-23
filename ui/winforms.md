@@ -80,7 +80,7 @@ Symbole für `Icon`, dieselben Namen wie im Web: `grid`, `layers`, `window`, `de
 | `C3Slider` | `Minimum`, `Maximum`, `Step`, `Value` | `ValueChanged` |
 | `C3Select` | `Add(text)`, `SelectedIndex`, `Selected` ist der Text. Eine lange Liste scrollt wie `C3Menu` und öffnet beim gewählten Eintrag | `SelectedChanged` |
 | `C3Tabs` | `Add(text)`, `Style` (`Track`, `Segment`, `Line`), `Selected`, `Select(index)`, `FitWidth()`, `SetEnabled(index, bool)` und `IsEnabled(index)` für einzelne Tabs | `SelectedChanged` |
-| `C3Nav` | `Add(text, symbol)`, `SetCount(index, text)`, `Selected`, `Select(index)`, `FitHeight`, `SetEnabled(index, bool)`, `IsEnabled(index)`, `SetTip(index, text)` für den Tooltip eines Eintrags, etwa den Grund der Sperre | `SelectedChanged` |
+| `C3Nav` | `Add(text, symbol)`, `SetCount(index, text)`, `Selected`, `Select(index)`, `FitHeight`, `SetEnabled(index, bool)`, `IsEnabled(index)`, `OffIcon` für ein kleines Symbol rechts an gesperrten Einträgen, `SetTip(index, text)` für den Tooltip eines Eintrags, etwa den Grund der Sperre | `SelectedChanged` |
 | `C3Steps` | `Add(text)`, `Active` (davor erledigt, danach offen, `Count` heißt alles erledigt, `-1` keiner aktiv), `SetState(index, zustand)` mit `active`, `done`, `error` oder leer, `GetState(index)`, `SetText(index, text)`, `Vertical`, `FitHeight(breite)`, `Clear()` | |
 | `C3Hint` | `Show(text, ton)` unter einem Feld | |
 | `C3Status` | `Text`, `Tone` für den Punkt, `Info` rechts, `Ink`, `FitWidth()` | |

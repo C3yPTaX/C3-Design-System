@@ -2081,6 +2081,9 @@ namespace C3Ui
         readonly List<Item> items = new List<Item>();
         int selected, hover = -1;
         float top, bottom;
+        string offIcon = "";
+        // Symbol rechts an gesperrten Einträgen, zum Beispiel "lock". Das eigene Symbol bleibt links stehen.
+        public string OffIcon { get { return offIcon; } set { offIcon = value ?? ""; Invalidate(); } }
         public event EventHandler SelectedChanged;
 
         public C3Nav() { AccessibleRole = AccessibleRole.PageTabList; }
@@ -2184,6 +2187,7 @@ namespace C3Ui
                 Icons.Paint(g, item.Icon, r.X + Theme.S(12), r.Y + (ItemH - Theme.S(16)) / 2, dim ? Theme.TextDisabled : Motion.Lerp(Theme.TextMuted, Theme.AccentText, on));
                 Draw.Middle(g, item.Text, Theme.Body, new Rectangle(r.X + Theme.S(40), r.Y, r.Width - Theme.S(40), r.Height),
                     dim ? Theme.TextDisabled : Motion.Lerp(Theme.TextSecondary, Theme.Text, Math.Max(on, item.Heat)), TextFormatFlags.Left);
+                if (item.Off && offIcon != "" && item.Count == "") Icons.Paint(g, offIcon, r.Right - Theme.S(12 + 12), r.Y + (ItemH - Theme.S(12)) / 2f, Theme.TextMuted, 12, 0);
                 if (item.Count == "") continue;
                 int h = Theme.S(18), cw = Math.Max(Theme.S(20), Draw.Measure(item.Count, Theme.Caption) + Theme.S(12));
                 var c = new Rectangle(r.Right - Theme.S(12) - cw, r.Y + (ItemH - h) / 2, cw, h);
