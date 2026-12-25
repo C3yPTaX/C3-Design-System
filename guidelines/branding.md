@@ -35,10 +35,29 @@ Die Wallpaper gibt es in Full HD, WQHD und 4K, jeweils mit und ohne Schriftzug. 
 
 - Das Logo bleibt unverändert und steht kleiner in der Mitte.
 - Der Grund ist ruhig: `color.brand.deep` mit einem weichen Lichthof in `color.brand.glow`.
-- Keine Schaltkreislinien, keine Lichtkeile, keine HUD-Leiste.
+- Keine Schaltkreislinien, keine Lichtkeile, keine HUD-Leiste. Ausnahme ist das animierte Motiv Code.
 - Die Ränder bleiben frei, damit Desktopsymbole und Taskleiste nichts verdecken.
 
 Auch die 4K-Fassung ist echt. Der Grund wird in jeder Auflösung neu berechnet, und das Logo wird nirgends hochskaliert: In 4K ist es 900 px breit, das Original hat 1254 px.
+
+### Animiert
+
+`wallpaper/` enthält dasselbe Wallpaper in Bewegung, als kleines Windows-Programm. Der Aufbau ist gleich, dazu kommen langsame Lichtschleier in `color.brand.glow`, `color.brand.teal` und `color.accent.default`.
+
+- **Motiv Licht:** nur die Lichtschleier, der ruhige Standard.
+- **Motiv Code:** dazu Coderegen, Leiterbahnen mit laufenden Signalen und Bausteine. Das ist die einzige Ausnahme von der Regel ohne Schaltkreislinien und gilt nur für dieses Wallpaper. `color.brand.green` färbt dort einen Teil der Zeichen.
+- Das Logo bewegt sich nicht und bekommt keine Effekte. Um Logo und Schriftzug bleibt es ruhig, der Streifen der Taskleiste bleibt frei von Zeichen und Linien.
+- Benachbarte Desktopsymbole bilden eine Gruppe mit Glas darunter. Im Motiv Code ist jede Gruppe ein Chip, an dem die Leiterbahnen vom Logo enden. Verschobene Symbole nehmen beides mit. Mit dem Schalter Symbole ausrichten bekommen alle Flächen 24 px Rand und gleiche Abstände.
+- Die Bewegung ist so langsam, dass sie neben der Arbeit nicht ablenkt. Die Regeln aus [motion.md](motion.md) gelten für Oberflächen, nicht für das Wallpaper.
+- Unter dem Mauszeiger wird das Bild etwas heller.
+- Das Bild steht still, wenn ein Fenster den Desktop verdeckt, der PC gesperrt ist, der Energiesparmodus läuft oder Windows die Animationseffekte abgeschaltet hat.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File wallpaper\build.ps1
+wallpaper\App\C3-Wallpaper.exe --einrichten
+```
+
+`--einrichten` sichert den bisherigen Hintergrund, setzt ein passendes Standbild und den Autostart. `--entfernen` macht beides rückgängig. Ein Klick auf das Symbol im Infobereich öffnet die Einstellungen.
 
 ## Marken-Icon
 
@@ -52,7 +71,7 @@ Beide Varianten stecken gemeinsam in `c3yptax.ico` (16, 20, 24, 32, 40, 48, 64, 
 Verwendung:
 
 - EXE-Dateien, Taskleiste, Fenstersymbol, Startmenü: nur für Produkte ohne eigenes Produkt-Icon (siehe unten).
-- Ordner wie `App`: **kein** eigenes Ordnersymbol, keine `desktop.ini`.
+- Ordner wie `App`: **kein** eigenes Ordnersymbol, keine `desktop.ini`. Ausnahme ist der Schalter Farbige Ordner in `wallpaper/`: Er färbt auf Wunsch die Ordner auf dem Desktop und nimmt das vollständig zurück.
 - In WinForms: `$form.Icon = New-Object System.Drawing.Icon($pfad)`. Beispiel in [`examples/winforms-demo.ps1`](../examples/winforms-demo.ps1).
 - Im Web: `icon/c3yptax-icon-32.png` und `-64.png` als Favicon.
 
