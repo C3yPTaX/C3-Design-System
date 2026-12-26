@@ -6,7 +6,7 @@
 
 Die gemeinsame Designgrundlage aller C3yPTaX-Projekte: Farben, Schrift, Abstände, Bewegung, Komponentenregeln und Branding. Technologieunabhängig, mit einem Profil für Weboberflächen und einem für Windows-Programme.
 
-**Glas über weichem Licht, fließende Bewegung, Cyan als einziger Akzent.** Das Logo darf auffallen, die Oberfläche hält sich zurück.
+**Glas über weichem Licht, fließende Bewegung, Cyan als einziger Akzent.** Logo, Icons und Oberfläche teilen sich dasselbe Material.
 
 ## Schnellstart
 
@@ -52,11 +52,11 @@ scripts/         Übernehmen, Erzeugen, Prüfen
 3. `python scripts/check.py` ausführen. Prüft Kontraste, Sprachregeln, Originale, Links und ob Tokens, Referenz und Code zusammenpassen.
 4. `VERSION` erhöhen.
 
-Neue Grafiken kommen nach `assets/originals/`, danach `python scripts/build-assets.py` (benötigt Pillow) und die Prüfsumme in `SHA256SUMS` ergänzen.
+Logos, Icons und Profilbild erzeugt `python scripts/build-assets.py` aus den Formen in `scripts/marke.py`.
 
-Die Wallpaper erzeugt `python scripts/build-wallpapers.py` (benötigt Pillow und NumPy). Der Lauf dauert ein bis zwei Minuten.
+Die Wallpaper erzeugt `python scripts/build-wallpapers.py`.
 
-Das Programmicon eines Produkts erzeugt `python scripts/build-product-icon.py <zeichen.svg> <zielordner>` (benötigt Pillow und resvg-py). Regeln für das Zeichen in [guidelines/branding.md](guidelines/branding.md).
+Das Programmicon eines Produkts erzeugt `python scripts/build-product-icon.py <zeichen.svg> <zielordner>`. Alle drei benötigen Pillow und resvg-py. Regeln für das Zeichen in [guidelines/branding.md](guidelines/branding.md).
 
 Die Prüfung läuft auch automatisch bei jedem Push über GitHub Actions.
 

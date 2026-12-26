@@ -42,7 +42,7 @@ Widersprechen sich Quellen, gilt diese Reihenfolge: Tokens, DESIGN.md, `componen
 ### Verboten
 
 - Neon-Flächen, Glow um Karten oder Text, dauerhaft pulsierende oder leuchtende Elemente.
-- HUD-Elemente, Fadenkreuze, Schaltkreislinien, Scanlinien oder Chip-Rahmen in gewöhnlichen Oberflächen. Diese Motive gehören nur ins Logo.
+- HUD-Elemente, Fadenkreuze, Schaltkreislinien, Scanlinien oder Chip-Rahmen. Auch Logo und Icons kommen ohne aus.
 - Wallpaper oder Logos als Hintergrund hinter Formularen, Tabellen oder Text.
 - Farbverläufe auf Flächen und Buttons. Ausnahmen sind die ruhenden Lichtfelder, und der Lichtpunkt aus den Tokens.
 - Reihen gleich aussehender Karten für einzelne Werte, farbige Symbolkreise, getönte Flächen nur zur Dekoration.
@@ -80,7 +80,7 @@ Keine privaten Namen, Anschriften, Telefonnummern, privaten E-Mail-Adressen, Ger
 
 - `assets/originals/` niemals verändern. Neue Originale hinzufügen und `SHA256SUMS` ergänzen.
 - Designwerte nur in `tokens/tokens.json` ändern, Abweichungen für Windows-Programme unter `desktop`, danach `python scripts/build-tokens.py`. Die generierten Dateien nicht von Hand bearbeiten.
-- Abgeleitete Grafiken nur über `python scripts/build-assets.py` erzeugen.
+- Grafiken nur über die Skripte erzeugen: `build-assets.py`, `build-wallpapers.py`, `build-product-icon.py`. Die Formen stehen in `scripts/marke.py`.
 - Vor jedem Commit `python scripts/check.py` ausführen. Es muss ohne Fehler durchlaufen.
 - Keine doppelte Dokumentation: Werte stehen in den Tokens, Regeln in DESIGN.md und `components/`, Aufrufe in `ui/winforms.md` und `ui/web.md`, Übernahme in `guidelines/adoption.md`.
 - Neue Bausteine entstehen für Web und Windows, mit denselben Namen für Symbole und Zustände. Dazu gehören die Regel in `components/`, der Eintrag in der Referenz und ein Beispiel in Vorschau und Demo. `check.py` meldet fehlende Einträge.

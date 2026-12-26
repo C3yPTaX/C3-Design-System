@@ -8,7 +8,7 @@ Prüft:
     3. Kontraste der festgelegten Farbpaare (WCAG 2.2)
     4. Sprachregeln in Dokumentation und Beispielen
     5. Keine privaten Daten (E-Mail-Adressen, Telefonnummern)
-    6. ICO-Datei enthält alle Größen
+    6. ICO-Dateien enthalten alle Größen, Produktzeichen sind gültig
     7. Wallpaper vollständig und in der richtigen Größe
     8. Links und genannte Dateien vorhanden
     9. Referenzen in ui/ passen zum Code, Symbole heißen im Web und unter Windows gleich
@@ -198,10 +198,20 @@ for p in ROOT.rglob("*"):
 # 6. ICO -----------------------------------------------------------------------
 try:
     from PIL import Image
-    ico = Image.open(ROOT / "assets" / "icon" / "c3yptax.ico")
     want = {(s, s) for s in (16, 20, 24, 32, 40, 48, 64, 128, 256)}
-    if set(ico.info["sizes"]) != want:
-        fail(f"ICO-Größen unvollständig: {sorted(ico.info['sizes'])}")
+    for f in (ROOT / "assets").rglob("*.ico"):
+        sizes = Image.open(f).info["sizes"]
+        if set(sizes) != want:
+            fail(f"{f.name}: ICO-Größen unvollständig, {sorted(sizes)}")
+    try:
+        import marke
+        for f in (ROOT / "assets" / "product-icon").glob("*/produktzeichen.svg"):
+            try:
+                marke.lies_zeichen(f)
+            except SystemExit as e:
+                fail(f"{f.parent.name}/{e}")
+    except ImportError:
+        print("resvg-py fehlt, Prüfung der Produktzeichen übersprungen.")
 
     # 7. Wallpaper -------------------------------------------------------------
     for tag in ("", "-wordmark"):
