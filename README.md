@@ -43,8 +43,6 @@ guidelines/      Übernahme, Sprache, Bewegung, Bauweise, Branding
 examples/        Vorschau, Windows-Demo und Grundgerüste
 assets/          Logos, Icons, Wallpaper
 scripts/         Übernehmen, Erzeugen, Prüfen
-wallpaper/       Animiertes Wallpaper für Windows, siehe guidelines/branding.md
-taskleiste/      Glas-Taskleiste, Teil des Wallpaper-Programms
 ```
 
 ## Werte ändern
