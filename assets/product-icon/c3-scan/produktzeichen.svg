@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Produktzeichen C3-Scan: Schild mit Scan-Linie. Raster 100 x 100, Klassen nach guidelines/branding.md im C3yPTaX Design System. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <g id="gross">
+    <path class="hinten" d="M50,7 C61,16 74,20 88,21 V48 C88,70 73,85 50,94 C27,85 12,70 12,48 V21 C26,20 39,16 50,7 Z"/>
+    <rect class="vorn" x="4" y="44" width="92" height="13" rx="6.5"/>
+  </g>
+  <g id="klein">
+    <path class="hinten" d="M50,8 C61,16 74,20 88,21 V48 C88,70 73,85 50,93 C27,85 12,70 12,48 V21 C26,20 39,16 50,8 Z"/>
+    <rect class="vorn" x="4" y="42" width="92" height="16" rx="7"/>
+  </g>
+</svg>
