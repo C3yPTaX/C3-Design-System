@@ -1,4 +1,4 @@
-﻿# Version 2.1.0. Generiert aus tokens/tokens.json mit scripts/build-tokens.py. Nicht von Hand bearbeiten.
+﻿# Version 3.0.0. Generiert aus tokens/tokens.json mit scripts/build-tokens.py. Nicht von Hand bearbeiten.
 # Profil Desktop: kompakte Maße für Windows-Programme.
 #
 # Verwendung:  . "$PSScriptRoot\c3-theme.ps1"
@@ -11,11 +11,16 @@ Add-Type -AssemblyName System.Drawing
 $C3 = @{
     'Color' = @{
         'Brand' = @{
+            'TileTop' = [System.Drawing.Color]::FromArgb(255, 46, 54, 63)
+            'TileMid' = [System.Drawing.Color]::FromArgb(255, 22, 27, 33)
+            'Letter' = [System.Drawing.Color]::FromArgb(255, 203, 216, 223)
+            'MarkTop' = [System.Drawing.Color]::FromArgb(255, 111, 240, 244)
+            'MarkBottom' = [System.Drawing.Color]::FromArgb(255, 20, 188, 196)
+            'Ice' = [System.Drawing.Color]::FromArgb(255, 213, 253, 254)
+            'Deep' = [System.Drawing.Color]::FromArgb(255, 1, 7, 12)
             'Cyan' = [System.Drawing.Color]::FromArgb(255, 7, 252, 253)
             'Teal' = [System.Drawing.Color]::FromArgb(255, 6, 208, 196)
             'Green' = [System.Drawing.Color]::FromArgb(255, 72, 247, 98)
-            'Ice' = [System.Drawing.Color]::FromArgb(255, 213, 253, 254)
-            'Deep' = [System.Drawing.Color]::FromArgb(255, 1, 7, 12)
             'Glow' = [System.Drawing.Color]::FromArgb(255, 6, 59, 61)
         }
         'Bg' = @{

@@ -1,13 +1,18 @@
-/* Version 2.1.0. Generiert aus tokens/tokens.json mit scripts/build-tokens.py. Nicht von Hand bearbeiten. */
+/* Version 3.0.0. Generiert aus tokens/tokens.json mit scripts/build-tokens.py. Nicht von Hand bearbeiten. */
 
 :root {
   color-scheme: dark;
 
+  --c3-color-brand-tile-top: #2E363F;
+  --c3-color-brand-tile-mid: #161B21;
+  --c3-color-brand-letter: #CBD8DF;
+  --c3-color-brand-mark-top: #6FF0F4;
+  --c3-color-brand-mark-bottom: #14BCC4;
+  --c3-color-brand-ice: #D5FDFE;
+  --c3-color-brand-deep: #01070C;
   --c3-color-brand-cyan: #07FCFD;
   --c3-color-brand-teal: #06D0C4;
   --c3-color-brand-green: #48F762;
-  --c3-color-brand-ice: #D5FDFE;
-  --c3-color-brand-deep: #01070C;
   --c3-color-brand-glow: #063B3D;
   --c3-color-bg-canvas: #0A0D10;
   --c3-color-bg-subtle: #0E1215;

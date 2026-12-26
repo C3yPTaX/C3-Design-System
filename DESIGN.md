@@ -6,9 +6,9 @@ Dieses Dokument beschreibt die verbindlichen Regeln. Die konkreten Werte stehen 
 
 ## 1. Haltung
 
-**Das Logo darf auffallen. Die Oberfläche hält sich zurück.**
+**Logo und Oberfläche sprechen dieselbe Sprache: Glas, ruhiges Licht, ein Akzent.**
 
-Die Markengrafiken von C3yPTaX sind bewusst futuristisch: Chip-Rahmen, Leuchtkonturen, Schaltkreislinien. Die Benutzeroberflächen übernehmen davon nur die Farbwelt und die Präzision, nicht die Effekte. Vorbild sind die aktuellen Oberflächen von Apple: durchscheinende Flächen, runde Formen, fließende Bewegung.
+Logo und Icons sitzen auf einer dunklen Glaskachel mit feiner Lichtkante. Die Benutzeroberflächen nutzen dasselbe Material. Vorbild sind die aktuellen Oberflächen von Apple: durchscheinende Flächen, runde Formen, fließende Bewegung.
 
 | Wir wollen | Wir vermeiden |
 | --- | --- |
@@ -87,7 +87,7 @@ Die neutralen Grautöne sind leicht in Richtung des kühlen Blauschwarz der Mark
 | Fehler | `color.status.danger` | `#FF6B70` | Fehlertext und Symbole |
 | Destruktiv | `color.status.dangerSolid` | `#C8373E` | Fläche von Lösch-Buttons |
 
-Die Farben unter `color.brand` sind **nur für Logo, Splash und Marketing**. Sie kommen in normalen Bedienelementen nicht vor.
+Die Farben unter `color.brand` sind **nur für Logo, Icons, Splash und Marketing**. Sie kommen in normalen Bedienelementen nicht vor.
 
 ### Regeln
 

@@ -1,5 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Produktzeichen C3-DesignSystem: Bausteine. Raster 100 x 100, eine Farbe, Löcher über fill-rule evenodd. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
-  <path fill-rule="evenodd" d="M14,8 L38,8 L44,14 L44,38 L38,44 L14,44 L8,38 L8,14 Z M14,56 L38,56 L44,62 L44,86 L38,92 L14,92 L8,86 L8,62 Z M62,56 L86,56 L92,62 L92,86 L86,92 L62,92 L56,86 L56,62 Z M74,6 L94,26 L74,46 L54,26 Z"/>
+<!-- Produktzeichen C3-DesignSystem: vier Bausteine, einer in Bewegung. Raster 100 x 100, Klassen nach guidelines/branding.md im C3yPTaX Design System. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <g id="gross">
+    <rect class="hinten" x="8" y="8" width="37" height="37" rx="9"/>
+    <rect class="hinten" x="8" y="55" width="37" height="37" rx="9"/>
+    <rect class="hinten" x="55" y="55" width="37" height="37" rx="9"/>
+    <rect class="vorn" x="56" y="8" width="34" height="34" rx="8" transform="rotate(45 73 25)"/>
+  </g>
+  <g id="klein">
+    <rect class="hinten" x="8" y="8" width="32" height="32" rx="7"/>
+    <rect class="hinten" x="8" y="60" width="32" height="32" rx="7"/>
+    <rect class="hinten" x="60" y="60" width="32" height="32" rx="7"/>
+    <rect class="vorn" x="59" y="7" width="35" height="35" rx="7" transform="rotate(45 76.5 24.5)"/>
+  </g>
 </svg>

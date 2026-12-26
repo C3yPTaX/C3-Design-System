@@ -1,127 +1,115 @@
-"""Erzeugt die Wallpaper aus assets/originals.
-
-Die Originale werden nur gelesen. Aufruf aus dem Repository-Wurzelordner:
+"""Erzeugt die Wallpaper in Full HD, WQHD und 4K, jeweils mit und ohne Schriftzug.
 
     python scripts/build-wallpapers.py
 
-Aufbau: unverändertes Kompaktlogo, kleiner und mittig, auf ruhigem Grund mit
-weichem Lichthof. Die Variante mit Schriftzug setzt den Schriftzug aus dem
-Hauptlogo darunter. Das Logo wird in keiner Auflösung hochskaliert.
-
-Benötigt Pillow und NumPy (pip install pillow numpy).
+Aufbau: Kompaktlogo mittig auf dunklem Grund mit schwachem Lichthof und ruhigen
+Höhenlinien. Alles ist Vektor und wird in jeder Auflösung neu gezeichnet.
+Benötigt Pillow und resvg-py (pip install pillow resvg-py).
 """
 
-from pathlib import Path
+import math
+import random
 
-import numpy as np
-from PIL import Image
+from PIL import Image, ImageChops
 
-ROOT = Path(__file__).resolve().parent.parent
-ORIG = ROOT / "assets" / "originals"
+import marke
+from marke import CANVAS, CYAN, ROOT, dokument, render
+
 OUT = ROOT / "assets" / "wallpaper"
-
-# Token color.brand.deep und color.brand.glow
-DEEP = np.array([1, 7, 12], float)
-GLOW = np.array([6, 59, 61], float)
-
-# Alle Maße gelten für die Bezugsbreite und werden pro Auflösung skaliert.
-BASE_WIDTH = 3840
 SIZES = [(3840, 2160), (2560, 1440), (1920, 1080)]
 
-MARK_SIZE = 900          # Kantenlänge des Kompaktlogos, kleiner als das Original
-WORD_WIDTH = 620         # Breite des Schriftzugs
-WORD_GAP = 40            # Abstand zwischen Logo und Schriftzug
-CROP_WORD = (200, 955, 1054, 1082)  # Schriftzug in c3yptax-logo.webp (1254 x 1254)
-
-CENTER_Y = 0.5           # Höhe der Logomitte ohne Schriftzug
-CENTER_Y_WORD = 0.44     # mit Schriftzug etwas höher, damit das Paar mittig sitzt
-
-BLACK_POINT = 16         # Schwarzwert der Grafiken, wird vor dem Aufhellen entfernt
-FEATHER_MARK = 0.06      # weicher Rand, Anteil der kürzeren Kante
-FEATHER_WORD = 0.15
-
-HALO_RADIUS = (0.42, 0.62)      # Lichthof, Anteil von Breite und Höhe
-HALO_FALLOFF = 2.2
-HALO_STRENGTH = 0.55
-VIGNETTE_RADIUS = (0.95, 1.1)
-VIGNETTE_FALLOFF = 0.6
-VIGNETTE_FLOOR = 0.72           # Helligkeit am äußersten Rand
-
-# Rauschen gegen Ringe im Verlauf. Startwert und Reihenfolge nicht ändern,
-# sonst ändern sich alle Bilder.
-NOISE_SEED = 3
-NOISE_LUMA = 1.1
-NOISE_CHROMA = 0.6
+# Alle Maße gelten für 1920 x 1080
+B, H = 1920, 1080
+LOGO = 250               # Kantenlänge des Kompaktlogos
+MITTE, MITTE_WORT = 528, 490
+WORT_Y, WORT_SCALE = 676, .46
+LINIEN = 17              # Anzahl der Höhen, jede fünfte in Cyan
+SAAT_LINIEN, SAAT_KORN = 31, 3   # nicht ändern, sonst ändern sich alle Bilder
 
 
-def lift(img: Image.Image, black: int = BLACK_POINT) -> np.ndarray:
-    """Schwarzen Grund der Grafik entfernen, damit sie per Screen sauber aufgeht."""
-    a = np.asarray(img.convert("RGB"), float)
-    return np.clip((a - black) / (255 - black), 0, 1)
+def hoehenlinien() -> str:
+    """Höhenlinien einer weichen Zufallslandschaft (Marching Squares), als Vektorpfade."""
+    z = random.Random(SAAT_LINIEN)
+    huegel = [(z.uniform(-.1, 1.1) * B / H, z.uniform(-.1, 1.1), z.uniform(.15, .34),
+               z.choice((-1, 1)) * z.uniform(.6, 1)) for _ in range(15)]
+    nx, ny = 256, 144
+    dx, dy = B / H / nx, 1 / ny
+    gitter = [[sum(a * math.exp(-((i * dx - p) ** 2 + (j * dy - q) ** 2) / (2 * r * r)) for p, q, r, a in huegel)
+               for i in range(nx + 1)] for j in range(ny + 1)]
+    tief, hoch = min(map(min, gitter)), max(map(max, gitter))
+    return "".join(linie(gitter, tief + (hoch - tief) * k / (LINIEN + 1), dx, dy, k % 5 == 0) for k in range(1, LINIEN + 1))
 
 
-def radial(w: int, h: int, cx: float, cy: float, rx: float, ry: float) -> np.ndarray:
-    y, x = np.mgrid[0:h, 0:w]
-    d = np.sqrt(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2)
-    return np.clip(1 - d, 0, 1)
+def linie(gitter, v, dx, dy, betont) -> str:
+    def punkt(a, b):
+        (i1, j1), (i2, j2) = sorted((a, b))
+        g1, g2 = gitter[j1][i1], gitter[j2][i2]
+        t = (v - g1) / (g2 - g1)
+        return round((i1 + (i2 - i1) * t) * dx * H, 2), round((j1 + (j2 - j1) * t) * dy * H, 2)
+
+    stuecke = []
+    for j in range(len(gitter) - 1):
+        for i in range(len(gitter[0]) - 1):
+            ecken = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+            schnitt = [punkt(a, b) for a, b in zip(ecken, ecken[1:] + ecken[:1])
+                       if (gitter[a[1]][a[0]] > v) != (gitter[b[1]][b[0]] > v)]
+            stuecke += zip(schnitt[::2], schnitt[1::2])
+
+    nachbarn = {}
+    for n, (a, b) in enumerate(stuecke):
+        nachbarn.setdefault(a, []).append(n)
+        nachbarn.setdefault(b, []).append(n)
+    offen = set(range(len(stuecke)))
+
+    def verfolge(p):
+        weg = [p]
+        while (n := next((n for n in nachbarn[p] if n in offen), None)) is not None:
+            offen.discard(n)
+            a, b = stuecke[n]
+            p = b if a == p else a
+            weg.append(p)
+        return weg
+
+    # Offene Linien beginnen am Rand, danach folgen die geschlossenen
+    d = ""
+    for start in [p for p, n in nachbarn.items() if len(n) == 1] + [a for a, _ in stuecke]:
+        weg = verfolge(start)
+        if len(weg) > 2:
+            d += "M" + " L".join(f"{x},{y}" for x, y in weg)
+    f, a, w = (CYAN, .30, 1.6) if betont else (marke.farbe("text.secondary"), .11, 1.1)
+    return f'<path d="{d}" fill="none" stroke="{f}" stroke-opacity="{a}" stroke-width="{w}" stroke-linejoin="round"/>'
 
 
-def background(w: int, h: int, cy: float) -> np.ndarray:
-    g = radial(w, h, w / 2, cy, w * HALO_RADIUS[0], h * HALO_RADIUS[1]) ** HALO_FALLOFF
-    bg = DEEP + (GLOW - DEEP) * HALO_STRENGTH * g[..., None]
-    v = radial(w, h, w / 2, h / 2, w * VIGNETTE_RADIUS[0], h * VIGNETTE_RADIUS[1]) ** VIGNETTE_FALLOFF
-    bg *= (VIGNETTE_FLOOR + (1 - VIGNETTE_FLOOR) * v)[..., None]
-    return bg / 255
+def bild(linien: str, mit_wort: bool) -> str:
+    cy = MITTE_WORT if mit_wort else MITTE
+    svg = f'''<defs><radialGradient id="hof" cx=".5" cy=".48" r=".62"><stop offset="0" stop-color="{CYAN}" stop-opacity=".10"/><stop offset="1" stop-color="{CYAN}" stop-opacity="0"/></radialGradient>
+<radialGradient id="ruhe" gradientUnits="userSpaceOnUse" cx="{B / 2}" cy="545" r="520"><stop offset=".45" stop-color="#000"/><stop offset="1" stop-color="#FFF"/></radialGradient>
+<mask id="mitte" maskUnits="userSpaceOnUse" x="0" y="0" width="{B}" height="{H}"><rect width="{B}" height="{H}" fill="url(#ruhe)"/></mask></defs>
+<rect width="{B}" height="{H}" fill="{CANVAS}"/><rect width="{B}" height="{H}" fill="url(#hof)"/><g mask="url(#mitte)">{linien}</g>
+<svg x="{(B - LOGO) / 2}" y="{cy - LOGO / 2}" width="{LOGO}" height="{LOGO}" viewBox="0 0 128 128">{marke.zeichen_c3()}</svg>'''
+    if mit_wort:
+        wort, breite = marke.schriftzug()
+        svg += f'<g transform="translate({(B - breite * WORT_SCALE) / 2},{WORT_Y}) scale({WORT_SCALE})">{wort}</g>'
+    return dokument(svg, f"0 0 {B} {H}")
 
 
-def screen(bg: np.ndarray, layer: np.ndarray, x: int, y: int) -> None:
-    h, w = layer.shape[:2]
-    reg = bg[y:y + h, x:x + w]
-    bg[y:y + h, x:x + w] = 1 - (1 - reg) * (1 - layer)
-
-
-def feather(layer: np.ndarray, edge: float) -> np.ndarray:
-    h, w = layer.shape[:2]
-    y, x = np.mgrid[0:h, 0:w]
-    d = np.minimum.reduce([x, y, w - 1 - x, h - 1 - y]) / (min(w, h) * edge)
-    return layer * np.clip(d, 0, 1)[..., None]
-
-
-def dither(bg: np.ndarray) -> Image.Image:
-    """Dreieckig verteiltes Rauschen plus feines Korn, damit der Verlauf in 8 Bit keine Ringe bildet."""
-    rng = np.random.default_rng(NOISE_SEED)
-    luma = (rng.random(bg.shape[:2]) - rng.random(bg.shape[:2]))[..., None] * NOISE_LUMA
-    chroma = (rng.random(bg.shape) - rng.random(bg.shape)) * NOISE_CHROMA
-    out = bg * 255 + luma + chroma
-    return Image.fromarray(np.clip(out, 0, 255).round().astype("uint8"))
-
-
-def build(mark: Image.Image, word: Image.Image, w: int, h: int, with_word: bool) -> Image.Image:
-    scale = w / BASE_WIDTH
-    size = round(MARK_SIZE * scale)
-    cy = h * (CENTER_Y_WORD if with_word else CENTER_Y)
-    bg = background(w, h, cy)
-    m = feather(lift(mark.resize((size, size), Image.LANCZOS)), FEATHER_MARK)
-    screen(bg, m, (w - size) // 2, int(cy - size / 2))
-    if with_word:
-        ww = round(WORD_WIDTH * scale)
-        wh = round(word.height * ww / word.width)
-        wl = feather(lift(word.resize((ww, wh), Image.LANCZOS)), FEATHER_WORD)
-        screen(bg, wl, (w - ww) // 2, int(cy + size / 2 + WORD_GAP * scale))
-    # Das Rauschen kommt pro Auflösung ganz zum Schluss auf das fertige Bild.
-    return dither(bg)
+def korn(w: int, h: int) -> Image.Image:
+    """Feines Rauschen um 128, damit der dunkle Verlauf in 8 Bit keine Ringe bildet."""
+    z = random.Random(SAAT_KORN)
+    roh = [Image.frombytes("L", (w, h), z.randbytes(w * h)) for _ in range(2)]
+    grau = ImageChops.add(*(r.point([v * 6 // 256 for v in range(256)]) for r in roh)).point(lambda v: v + 123)
+    return Image.merge("RGB", [grau] * 3)
 
 
 def main() -> None:
-    mark = Image.open(ORIG / "c3yptax-mark.jpg")
-    word = Image.open(ORIG / "c3yptax-logo.webp").crop(CROP_WORD)
-
     OUT.mkdir(exist_ok=True)
+    linien = hoehenlinien()
+    svg = {"": bild(linien, False), "-wordmark": bild(linien, True)}
     for w, h in SIZES:
-        for with_word, tag in ((False, ""), (True, "-wordmark")):
-            name = f"c3yptax-wallpaper{tag}-{w}x{h}.png"
-            build(mark, word, w, h, with_word).save(OUT / name, optimize=True)
-
+        rauschen = korn(w, h)
+        for tag, text in svg.items():
+            fertig = ImageChops.add(render(text, w, h).convert("RGB"), rauschen, 1, -128)
+            fertig.save(OUT / f"c3yptax-wallpaper{tag}-{w}x{h}.png", optimize=True)
     print("Wallpaper erzeugt.")
 
 

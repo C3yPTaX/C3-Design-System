@@ -1,28 +1,48 @@
 {
-  "$description": "C3yPTaX Design Tokens, Profil Desktop. Version 2.1.0. Generiert aus tokens/tokens.json mit scripts/build-tokens.py. Nicht von Hand bearbeiten.",
+  "$description": "C3yPTaX Design Tokens, Profil Desktop. Version 3.0.0. Generiert aus tokens/tokens.json mit scripts/build-tokens.py. Nicht von Hand bearbeiten.",
   "color": {
     "$type": "color",
     "brand": {
-      "$description": "Gemessene Markenfarben aus den Logos. Nur für Logo, Splash und Marketing, nicht für normale Bedienelemente.",
-      "cyan": {
-        "$value": "#07FCFD",
-        "$description": "Leuchtendes Cyan der Logo-Konturen"
+      "$description": "Farben der Marke. Nur für Logo, Icons, Wallpaper, Splash und Marketing, nicht für normale Bedienelemente.",
+      "tileTop": {
+        "$value": "#2E363F",
+        "$description": "Glaskachel von Logo und Icons, oben"
       },
-      "teal": {
-        "$value": "#06D0C4",
-        "$description": "Türkis der Schaltkreislinien"
+      "tileMid": {
+        "$value": "#161B21",
+        "$description": "Glaskachel, Mitte. Unten endet sie in bg.subtle"
       },
-      "green": {
-        "$value": "#48F762",
-        "$description": "Grüner Kern im Zentrum des Logos"
+      "letter": {
+        "$value": "#CBD8DF",
+        "$description": "Helle Buchstaben, unten. Oben sind sie weiß"
+      },
+      "markTop": {
+        "$value": "#6FF0F4",
+        "$description": "Cyan in Logo und Produktzeichen, oben"
+      },
+      "markBottom": {
+        "$value": "#14BCC4",
+        "$description": "Cyan in Logo und Produktzeichen, unten"
       },
       "ice": {
         "$value": "#D5FDFE",
-        "$description": "Helle Lichtkante der Buchstaben"
+        "$description": "Helle Lichtkante der Kachel"
       },
       "deep": {
         "$value": "#01070C",
-        "$description": "Hintergrund der Originalgrafiken"
+        "$description": "Schatten im Logo, Grund von Splash und Medien"
+      },
+      "cyan": {
+        "$value": "#07FCFD",
+        "$description": "Leuchtendes Cyan, nur für bewegte Grafik und Video"
+      },
+      "teal": {
+        "$value": "#06D0C4",
+        "$description": "Türkis, nur für bewegte Grafik und Video"
+      },
+      "green": {
+        "$value": "#48F762",
+        "$description": "Grün, nur für bewegte Grafik und Video"
       },
       "glow": {
         "$value": "#063B3D",

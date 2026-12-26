@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Produktzeichen C3-CleanUp: Papierkorb. Raster 100 x 100, eine Farbe, Löcher über fill-rule evenodd. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
-  <path fill-rule="evenodd" d="M14.8,17.8 L38.3,17.8 L38.3,8 L61.7,8 L61.7,17.8 L85.2,17.8 L85.2,27.5 L14.8,27.5 Z M24.6,35.3 L75.4,35.3 L81.3,41.2 L81.3,86.1 L75.4,92 L24.6,92 L18.7,86.1 L18.7,41.2 Z M30.5,45.1 L38.3,45.1 L38.3,82.2 L30.5,82.2 Z M46.1,45.1 L53.9,45.1 L53.9,82.2 L46.1,82.2 Z M61.7,45.1 L69.5,45.1 L69.5,82.2 L61.7,82.2 Z"/>
+<!-- Produktzeichen C3-CleanUp: Papierkorb. Raster 100 x 100, Klassen nach guidelines/branding.md im C3yPTaX Design System. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <g id="gross">
+    <path class="linie-hinten" d="M38,22 V14 Q38,8 44,8 H56 Q62,8 62,14 V22"/>
+    <path class="hinten" d="M20,36 H80 L75,83 Q74,92 65,92 H35 Q26,92 25,83 Z"/>
+    <path class="linie-hinten" d="M41,53 V74 M59,53 V74"/>
+    <rect class="vorn" x="8" y="20" width="84" height="14" rx="7"/>
+  </g>
+  <g id="klein">
+    <path class="hinten" d="M21,42 H79 L75,82 Q74,92 65,92 H35 Q26,92 25,82 Z"/>
+    <rect class="vorn" x="37" y="4" width="26" height="16" rx="6"/>
+    <rect class="vorn" x="6" y="13" width="88" height="19" rx="8"/>
+  </g>
 </svg>

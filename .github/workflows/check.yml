@@ -17,8 +17,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Pillow, NumPy und resvg-py installieren
-        run: pip install pillow numpy resvg-py
+      - name: Pillow und resvg-py installieren
+        run: pip install pillow resvg-py
 
       - name: Design-System prüfen
         run: python scripts/check.py
