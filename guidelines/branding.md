@@ -14,7 +14,7 @@ Die Formen stehen als Vektor in `scripts/marke.py`, die Farben in `color.brand`.
 | Marken-Icon | `icon/c3yptax.ico` | Zeichen der Marke, Programmicon für Produkte ohne eigenes Produkt-Icon |
 | Marken-Icon als PNG | `icon/c3yptax-icon-{16 bis 256}.png` | Favicon, Web-Manifest, plattformübergreifende Apps |
 | Icon des Design-Systems | `product-icon/c3-designsystem/` | Produkt-Icon von C3-DesignSystem mit seinem Zeichen |
-| Icons ohne eigenes Repository | `product-icon/c3-cleanup/`, `product-icon/c3-television/` | Quelle für Produkte, die ihr Icon noch nicht selbst führen |
+| Icons ohne eigenes Repository | `product-icon/c3-cleanup/`, `product-icon/c3-scan/`, `product-icon/c3-television/` | Quelle für Produkte, die ihr Icon noch nicht selbst führen |
 | Profilbild | `profile/c3yptax-avatar-{256,512,1024}.jpg` | GitHub, Foren, Social Media |
 | Wallpaper mit Schriftzug | `wallpaper/c3yptax-wallpaper-wordmark-{1920x1080,2560x1440,3840x2160}.png` | Desktop, Präsentationstitel |
 | Wallpaper ohne Schriftzug | `wallpaper/c3yptax-wallpaper-{1920x1080,2560x1440,3840x2160}.png` | Desktop, Hintergrund für Titelfolien mit eigenem Text |
