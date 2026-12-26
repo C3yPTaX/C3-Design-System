@@ -27,7 +27,7 @@ FILES = {
 START = {
     "powershell": {"programm.ps1": "programm.ps1"},
     "csharp": {"Program.cs": "Program.cs", "programm.csproj": "programm.csproj"},
-    "web": {"index.html": "index.html"},
+    "web": {"index.html": "index.html", "app.js": "app.js"},
 }
 INFO = "HERKUNFT.txt"
 
